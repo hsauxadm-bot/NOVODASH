@@ -143,6 +143,76 @@ const Clientes = () => {
     }
   };
 
+  const handlePdfFileChange = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      if (!file.name.endsWith('.pdf')) {
+        toast.error('Por favor, selecione um arquivo .pdf');
+        return;
+      }
+      setSelectedPdfFile(file);
+      setPdfData(null); // Limpar dados anteriores
+    }
+  };
+
+  const handleProcessPdf = async () => {
+    if (!selectedPdfFile) {
+      toast.error('Por favor, selecione um arquivo PDF');
+      return;
+    }
+
+    setImportingPdf(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', selectedPdfFile);
+
+      const response = await axios.post(`${API}/clientes/import-pdf`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+
+      setPdfData(response.data.cliente);
+      toast.success('PDF processado com sucesso! Revise os dados e confirme.');
+    } catch (error) {
+      console.error('Erro ao processar PDF:', error);
+      toast.error(error.response?.data?.detail || 'Erro ao processar PDF');
+    } finally {
+      setImportingPdf(false);
+    }
+  };
+
+  const handleConfirmPdfImport = async () => {
+    if (!pdfData) {
+      toast.error('Nenhum dado para importar');
+      return;
+    }
+
+    try {
+      // Criar cliente com os dados extraídos do PDF
+      const clientePayload = {
+        nome: pdfData.razao_social,
+        tipo: 'comercial', // Assumindo comercial por padrão
+        email: pdfData.email || '',
+        telefone: pdfData.telefone || '',
+        endereco: pdfData.endereco
+      };
+
+      await axios.post(`${API}/clientes`, clientePayload);
+      
+      toast.success('Cliente importado do PDF com sucesso!');
+      setImportPdfDialogOpen(false);
+      setSelectedPdfFile(null);
+      setPdfData(null);
+      
+      // Recarregar clientes
+      fetchClientes();
+    } catch (error) {
+      console.error('Erro ao criar cliente:', error);
+      toast.error(error.response?.data?.detail || 'Erro ao criar cliente');
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-96">
