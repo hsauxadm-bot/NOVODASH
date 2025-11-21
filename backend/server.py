@@ -796,7 +796,11 @@ async def importar_obras_sheets(sheet_url: str, user: User = Depends(require_rol
                 logger.error(f"Erro ao importar linha: {str(e)}")
                 continue
         
-        return {\n            'message': 'Importação concluída',\n            'obras_importadas': obras_importadas,\n            'clientes_importados': clientes_importados\n        }
+        return {
+            'message': 'Importação concluída',
+            'obras_importadas': obras_importadas,
+            'clientes_importados': clientes_importados
+        }
         
     except Exception as e:
         logger.error(f"Erro na importação: {str(e)}")
