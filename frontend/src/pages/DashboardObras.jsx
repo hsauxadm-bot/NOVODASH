@@ -17,9 +17,18 @@ import { toast } from 'sonner';
 import '@/styles/dashboard-obras.css';
 
 const ETAPAS_OBRA = [
-  'OS RECEBIDA', 'DATA LIMITE', 'CONTATO', 'VISITA', 'RGCO',
-  'CROQUI', 'CONSTRUIR ABRIGO', 'LIBERAR B190', 'ENTREGAR B190',
-  'AGENDAR MONTAGEM', 'EXECUÇÃO', 'ENVIAR PASTA', 'FATURAR'
+  'OS RECEBIDA',
+  'PRIMEIRO CONTATO',
+  'VISITA',
+  'ENVIO DADOS ULTRAGAZ',
+  'ENVIO PROJETO CLIENTE',
+  'CONSTRUIR ABRIGO',
+  'LIBERAR B190',
+  'ENTREGUE B190',
+  'AGENDAR MONTAGEM',
+  'EXECUÇÃO',
+  'ENVIAR PASTA',
+  'FATURAMENTO'
 ];
 
 const DashboardObras = ({ user }) => {
