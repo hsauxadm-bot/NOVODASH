@@ -69,7 +69,7 @@ class Cliente(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     nome: str
     tipo: Literal["residencial", "comercial", "industrial"]
-    email: Optional[EmailStr] = None
+    email: Optional[str] = None
     telefone: str
     endereco: str
     latitude: Optional[float] = None
