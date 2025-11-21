@@ -320,6 +320,16 @@ const DashboardObras = ({ user }) => {
         </div>
         
         <div className="header-actions">
+          {isAdmin && (
+            <Button
+              className="btn-header btn-success"
+              onClick={() => setShowImportar(true)}
+              data-testid="btn-importar-obras"
+            >
+              <TrendingUp className="btn-icon" />
+              Importar Obras
+            </Button>
+          )}
           {canViewFinancial && (
             <>
               <Button
