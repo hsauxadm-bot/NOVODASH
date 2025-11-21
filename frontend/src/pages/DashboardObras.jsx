@@ -41,7 +41,10 @@ const DashboardObras = ({ user }) => {
   const [showDetalhes, setShowDetalhes] = useState(false);
   const [showNotasFiscais, setShowNotasFiscais] = useState(false);
   const [showResumoMensal, setShowResumoMensal] = useState(false);
+  const [showImportar, setShowImportar] = useState(false);
   const [mesDespesas, setMesDespesas] = useState('corrente');
+  const [urlImportacao, setUrlImportacao] = useState('https://docs.google.com/spreadsheets/d/1miOJdu8k2MFGCBAp2mMBEooeBdQbzTO4/edit?pli=1&gid=427694482#gid=427694482');
+  const [importando, setImportando] = useState(false);
 
   const canViewFinancial = ['admin', 'financeiro'].includes(user?.role);
   const isAdmin = user?.role === 'admin';
