@@ -839,64 +839,111 @@ async def importar_cliente_pdf(file: UploadFile = File(...), user: User = Depend
         
         # Função auxiliar para extrair dados com regex
         def extract_field(pattern, text, group=1):
-            match = re.search(pattern, text, re.IGNORECASE | re.MULTILINE)
+            match = re.search(pattern, text, re.IGNORECASE | re.MULTILINE | re.DOTALL)
             return match.group(group).strip() if match else ""
         
-        # Extrair dados do cliente
-        razao_social = extract_field(r'Razão Social[:\s]*([^\n]+)', full_text)
-        if not razao_social:
-            razao_social = extract_field(r'IDENTIFICAÇÃO DO CLIENTE[^)]*\n\s*([^\n]+)', full_text)
+        # Extrair dados do cliente da seção IDENTIFICAÇÃO DO CLIENTE
+        # O formato é: "Razão Social Nome Fantasia (SCC)\nWB SANTOS... PAULISTA DRINKS"
+        id_cliente_match = re.search(
+            r'Razão Social\s+Nome Fantasia\s*\(SCC\)\s*\n\s*([A-Z0-9\s]+?)\s+([A-Z\s]+?)(?=\s*\n|$)',
+            full_text,
+            re.IGNORECASE | re.MULTILINE
+        )
         
-        nome_fantasia = extract_field(r'(?:Nome Fantasia|SCC)[:\s]*([^\n]+)', full_text)
+        if id_cliente_match:
+            razao_social = id_cliente_match.group(1).strip()
+            nome_fantasia = id_cliente_match.group(2).strip()
+        else:
+            # Fallback: tentar extrair de forma simples
+            razao_social = extract_field(r'IDENTIFICAÇÃO DO CLIENTE.*?Razão Social.*?\n\s*([^\n]+)', full_text)
+            nome_fantasia = extract_field(r'Nome Fantasia\s*\(SCC\).*?\n\s*([^\n]+)', full_text)
         
-        cnpj_cpf = extract_field(r'(?:CNPJ|CPF)[/:\s]*([0-9]{2,14})', full_text)
+        # Extrair CNPJ
+        cnpj_cpf = extract_field(r'CNPJ\s*\n\s*([0-9]{14})', full_text)
         if cnpj_cpf and len(cnpj_cpf) == 14:
             # Formatar CNPJ: 12345678000190 -> 12.345.678/0001-90
             cnpj_cpf = f"{cnpj_cpf[:2]}.{cnpj_cpf[2:5]}.{cnpj_cpf[5:8]}/{cnpj_cpf[8:12]}-{cnpj_cpf[12:]}"
         
-        # Extrair endereço
-        logradouro = extract_field(r'Logradouro[:\s]*([^\n]+)', full_text)
-        numero = extract_field(r'Número do Endereço[:\s]*([^\n]+)', full_text)
-        bairro = extract_field(r'Bairro[:\s]*([^\n]+)', full_text)
-        cidade = extract_field(r'Cidade[:\s]*([^\n]+)', full_text)
-        cep = extract_field(r'CEP[:\s]*([0-9]{5,8})', full_text)
+        # Extrair endereço da seção ENDEREÇO DA OBRA
+        # Formato: "Logradouro Número do Endereço Bairro\nRUA EPINAL 188 CONCEICAO"
+        endereco_match = re.search(
+            r'Logradouro\s+Número do Endereço\s+Bairro\s*\n\s*([A-Z\s]+?)\s+(\d+)\s+([A-Z\s]+?)(?=\s*\n)',
+            full_text,
+            re.IGNORECASE | re.MULTILINE
+        )
+        
+        if endereco_match:
+            logradouro = endereco_match.group(1).strip()
+            numero = endereco_match.group(2).strip()
+            bairro = endereco_match.group(3).strip()
+        else:
+            logradouro = ""
+            numero = ""
+            bairro = ""
+        
+        # Extrair Cidade, CEP e Telefone
+        # Formato: "Cidade CEP Telefone comercial\nITABUNA 45605-335 (73) 98800-7835"
+        cidade_match = re.search(
+            r'Cidade\s+CEP\s+Telefone comercial\s*\n\s*([A-Z\s]+?)\s+([\d-]+)\s+(\([0-9]{2}\)\s*[0-9]{4,5}-?[0-9]{4})',
+            full_text,
+            re.IGNORECASE | re.MULTILINE
+        )
+        
+        if cidade_match:
+            cidade = cidade_match.group(1).strip()
+            cep = cidade_match.group(2).strip()
+            telefone = cidade_match.group(3).strip()
+        else:
+            cidade = ""
+            cep = ""
+            telefone = ""
+        
+        # Extrair Email
+        # Formato: "Email Nome completo\npixixica188@gmail.com WILSON..."
+        email_match = re.search(
+            r'Email\s+Nome completo\s*\n\s*([^\s]+@[^\s]+)',
+            full_text,
+            re.IGNORECASE | re.MULTILINE
+        )
+        email = email_match.group(1).strip() if email_match else ""
         
         endereco_completo = f"{logradouro}, {numero} - {bairro}, {cidade} - CEP: {cep}"
         
-        email = extract_field(r'Email[:\s]*([^\s\n]+@[^\s\n]+)', full_text)
-        telefone = extract_field(r'Telefone[:\s]*\(?\s*(\d{2})\s*\)?\s*(\d{4,5})-?(\d{4})', full_text)
-        if telefone:
-            telefone = f"({telefone})"
+        # Extrair central (VASILHAME)
+        # Formato: "VASILHAME BRANCO B190 (420LBS) 190 KG - UN 1075 GLP 2.1 1 245,000"
+        central_match = re.search(
+            r'VASILHAME\s+[A-Z]+\s+(B\d+)[^0-9]*(\d+)\s*KG.*?(\d+)\s+GLP',
+            full_text,
+            re.IGNORECASE | re.DOTALL
+        )
         
-        # Extrair central (tipo e quantidade de cilindros)
-        central_match = re.search(r'CENTRAL[^)]*VASILHAME[^)]*([B0-9]+)\s+([0-9]+)KG.*?Quantidade[:\s]*([0-9]+)', full_text, re.IGNORECASE | re.DOTALL)
         if central_match:
             tipo_cilindro = central_match.group(1)
             capacidade = central_match.group(2)
             qt_cilindros = central_match.group(3)
             central_info = f"{qt_cilindros} x VASILHAME {tipo_cilindro} {capacidade}KG"
         else:
-            central_info = extract_field(r'VASILHAME[^)]*([B0-9]+\s+[0-9]+KG)', full_text)
+            central_info = extract_field(r'VASILHAME[^)]*([B0-9]+\s+\d+\s*KG)', full_text)
         
         # Extrair kit de materiais
         kit_materiais = []
-        kit_matches = re.finditer(r'TUBO[^)]*\n?\s*([0-9]+)', full_text, re.IGNORECASE)
-        for match in kit_matches:
-            material_line = full_text[max(0, match.start()-100):match.start()+50]
-            material_desc = extract_field(r'(TUBO[^)]*(?:RL\.[0-9]+M\))?)', material_line)
-            quantidade = match.group(1)
-            if material_desc:
-                kit_materiais.append(f"{material_desc} - {quantidade}m")
+        # Buscar linhas após "KIT" que contenham "TUBO"
+        kit_section = re.search(r'KIT\s*\n\s*Material Aproximado\s*\n(.*?)(?=\n[A-Z]{2,}\s|$)', full_text, re.DOTALL | re.IGNORECASE)
+        if kit_section:
+            kit_text = kit_section.group(1)
+            # Buscar todas as linhas com TUBO
+            tubo_matches = re.findall(r'(TUBO[^\n]+)\s+(\d+)', kit_text, re.IGNORECASE)
+            for material_desc, quantidade in tubo_matches:
+                kit_materiais.append(f"{material_desc.strip()} - {quantidade}")
         
         materiais_previstos = " | ".join(kit_materiais) if kit_materiais else central_info
         
         # Extrair data prevista
-        data_prevista = extract_field(r'Data Prevista[^)]*?([0-9]{2}/[0-9]{2}/[0-9]{4})', full_text)
+        data_prevista = extract_field(r'Data Prevista\s+Inicio de Consumo.*?\n\s*([0-9]{2}/[0-9]{2}/[0-9]{4})', full_text)
         
         # Extrair consultor
-        consultor = extract_field(r'(?:Consultor|Responsável)[^)]*?([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)', full_text)
-        if not consultor:
-            consultor = extract_field(r'([A-Z][a-z]+\s+[A-Z][a-z]+\s+[A-Z][a-z]+)(?=.*@ultragaz)', full_text)
+        consultor_match = re.search(r'Consultor\s+Telefone.*?\n\s*([A-Z][a-z]+(?:\s+[a-z]+)*(?:\s+[A-Z][a-z]+)*)', full_text, re.IGNORECASE | re.MULTILINE)
+        consultor = consultor_match.group(1).strip() if consultor_match else ""
         
         # Montar dados do cliente
         cliente_data = {
