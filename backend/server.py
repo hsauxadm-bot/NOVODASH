@@ -786,7 +786,10 @@ async def importar_obras_sheets(sheet_url: str, user: User = Depends(require_rol
                     obras_importadas += 1
                 else:
                     # Atualizar obra existente
-                    await db.ordens_servico_obras.update_one(\n                        {'numero_os': obra_data['numero_os']},\n                        {'$set': obra_data}\n                    )
+                    await db.ordens_servico_obras.update_one(
+                        {'numero_os': obra_data['numero_os']},
+                        {'$set': obra_data}
+                    )
                     obras_importadas += 1
                     
             except Exception as e:
