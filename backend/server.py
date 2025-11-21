@@ -811,6 +811,146 @@ async def importar_obras_sheets(sheet_url: str, user: User = Depends(require_rol
         raise HTTPException(status_code=500, detail=str(e))
 
 
+# ========== IMPORTAR CLIENTES/OBRAS DE ARQUIVO XLSX ==========
+
+@api_router.post("/importar-clientes-xlsx")
+async def importar_clientes_xlsx(file: UploadFile = File(...), user: User = Depends(require_role([UserRole.admin]))):
+    """Importar clientes e obras de um arquivo Excel (.xlsx)"""
+    try:
+        # Verificar extensão do arquivo
+        if not file.filename.endswith('.xlsx'):
+            raise HTTPException(status_code=400, detail="Apenas arquivos .xlsx são aceitos")
+        
+        # Ler arquivo Excel
+        import openpyxl
+        from io import BytesIO
+        
+        contents = await file.read()
+        wb = openpyxl.load_workbook(BytesIO(contents))
+        ws = wb.active
+        
+        # Ler headers (primeira linha)
+        headers = []
+        for cell in ws[1]:
+            headers.append(cell.value)
+        
+        obras_importadas = 0
+        clientes_importados = 0
+        
+        # Processar cada linha (pulando header)
+        for row_idx, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
+            try:
+                # Criar dicionário com os dados da linha
+                row_data = {}
+                for idx, header in enumerate(headers):
+                    if idx < len(row):
+                        row_data[header] = row[idx] if row[idx] is not None else ''
+                
+                # Pular linhas vazias
+                if not row_data.get('OS') or str(row_data.get('OS')).strip() == '':
+                    continue
+                
+                # Criar ou atualizar cliente
+                cnpj = str(row_data.get('CNPJ_CPF', '')).strip()
+                telefone = str(row_data.get('TELEFONE', '')).strip()
+                endereco = f"{row_data.get('ENDERECO', '')} {row_data.get('NUM', '')} - {row_data.get('BAIRRO', '')}".strip()
+                
+                cliente_data = {
+                    'id': str(uuid.uuid4()),
+                    'nome': str(row_data.get('RAZAO_SOCIAL', '')).strip(),
+                    'tipo': 'comercial',
+                    'email': '',
+                    'telefone': telefone,
+                    'endereco': endereco,
+                    'cidade': str(row_data.get('CIDADE', '')).strip(),
+                    'latitude': None,
+                    'longitude': None,
+                    'created_at': datetime.now(timezone.utc).isoformat()
+                }
+                
+                # Verificar se cliente já existe
+                cliente_existente = None
+                if cnpj:
+                    cliente_existente = await db.clientes.find_one({'cnpj': cnpj}, {'_id': 0})
+                
+                if not cliente_existente and cliente_data['nome']:
+                    cliente_existente = await db.clientes.find_one({'nome': cliente_data['nome']}, {'_id': 0})
+                
+                if not cliente_existente:
+                    await db.clientes.insert_one({**cliente_data, 'cnpj': cnpj})
+                    cliente_id = cliente_data['id']
+                    clientes_importados += 1
+                else:
+                    cliente_id = cliente_existente['id']
+                
+                # Criar obra
+                obra_data = {
+                    'id': str(row_data.get('OS', '')).strip() or str(uuid.uuid4()),
+                    'numero_os': str(row_data.get('OS', '')).strip(),
+                    'razao_social': str(row_data.get('RAZAO_SOCIAL', '')).strip(),
+                    'nome_fantasia': str(row_data.get('NOME_FANTASIA', '')).strip() or str(row_data.get('RAZAO_SOCIAL', '')).strip(),
+                    'cnpj': cnpj,
+                    'projeto': str(row_data.get('BIC', '')).strip(),
+                    'bic': str(row_data.get('BIC', '')).strip(),
+                    'cidade': str(row_data.get('CIDADE', '')).strip(),
+                    'endereco': endereco,
+                    'contato': str(row_data.get('CONTATOs', '')).strip(),
+                    'telefone': telefone,
+                    'email': '',
+                    'data_recebimento': str(row_data.get('DATA_RECEB', '')).strip() if row_data.get('DATA_RECEB') else datetime.now(timezone.utc).isoformat(),
+                    'data_limite': str(row_data.get('DATA_LIMITE', '')).strip() if row_data.get('DATA_LIMITE') else datetime.now(timezone.utc).isoformat(),
+                    'valor_orcado': float(str(row_data.get('VALOR', '0')).replace(',', '.').strip() or 0),
+                    'valor_faturado': 0,
+                    'qt_b190': float(str(row_data.get('QT_B190', '0')).replace(',', '.').strip() or 0),
+                    'etapas': [
+                        {'nome': 'OS RECEBIDA', 'concluida': bool(row_data.get('RECEB_OS')), 'data': str(row_data.get('RECEB_OS', '')).strip() if row_data.get('RECEB_OS') else None},
+                        {'nome': 'DATA LIMITE', 'concluida': bool(row_data.get('DATA_LIMITE')), 'data': str(row_data.get('DATA_LIMITE', '')).strip() if row_data.get('DATA_LIMITE') else None},
+                        {'nome': 'CONTATO', 'concluida': bool(row_data.get('CONTATADO')), 'data': str(row_data.get('CONTATADO', '')).strip() if row_data.get('CONTATADO') else None},
+                        {'nome': 'VISITA', 'concluida': bool(row_data.get('VISITA')), 'data': str(row_data.get('VISITA', '')).strip() if row_data.get('VISITA') else None},
+                        {'nome': 'RGCO', 'concluida': bool(row_data.get('RGCO')), 'data': str(row_data.get('RGCO', '')).strip() if row_data.get('RGCO') else None},
+                        {'nome': 'CROQUI', 'concluida': bool(row_data.get('ENVIO_CROQUI')), 'data': str(row_data.get('ENVIO_CROQUI', '')).strip() if row_data.get('ENVIO_CROQUI') else None},
+                        {'nome': 'CONSTRUIR ABRIGO', 'concluida': bool(row_data.get('CONST_ABRIGO')), 'data': str(row_data.get('CONST_ABRIGO', '')).strip() if row_data.get('CONST_ABRIGO') else None},
+                        {'nome': 'LIBERAR B190', 'concluida': bool(row_data.get('LIBERA_B190')), 'data': str(row_data.get('LIBERA_B190', '')).strip() if row_data.get('LIBERA_B190') else None},
+                        {'nome': 'ENTREGAR B190', 'concluida': bool(row_data.get('ENTREGA_B190')), 'data': str(row_data.get('ENTREGA_B190', '')).strip() if row_data.get('ENTREGA_B190') else None},
+                        {'nome': 'AGENDAR MONTAGEM', 'concluida': bool(row_data.get('PREV_MONT')), 'data': str(row_data.get('PREV_MONT', '')).strip() if row_data.get('PREV_MONT') else None},
+                        {'nome': 'EXECUÇÃO', 'concluida': bool(row_data.get('DATA_MONT')), 'data': str(row_data.get('DATA_MONT', '')).strip() if row_data.get('DATA_MONT') else None},
+                        {'nome': 'ENVIAR PASTA', 'concluida': bool(row_data.get('ENVIO_PASTA')), 'data': str(row_data.get('ENVIO_PASTA', '')).strip() if row_data.get('ENVIO_PASTA') else None},
+                        {'nome': 'FATURAR', 'concluida': bool(row_data.get('FATURAMENTO')), 'data': str(row_data.get('FATURAMENTO', '')).strip() if row_data.get('FATURAMENTO') else None}
+                    ],
+                    'notas': str(row_data.get('NOTAS', '')).strip(),
+                    'created_at': datetime.now(timezone.utc).isoformat(),
+                    'updated_at': datetime.now(timezone.utc).isoformat()
+                }
+                
+                # Verificar se obra já existe
+                obra_existente = await db.ordens_servico_obras.find_one({'numero_os': obra_data['numero_os']}, {'_id': 0})
+                
+                if not obra_existente:
+                    await db.ordens_servico_obras.insert_one(obra_data)
+                    obras_importadas += 1
+                else:
+                    # Atualizar obra existente
+                    await db.ordens_servico_obras.update_one(
+                        {'numero_os': obra_data['numero_os']},
+                        {'$set': obra_data}
+                    )
+                    obras_importadas += 1
+                    
+            except Exception as e:
+                logger.error(f"Erro ao importar linha {row_idx}: {str(e)}")
+                continue
+        
+        return {
+            'message': 'Importação concluída',
+            'obras_importadas': obras_importadas,
+            'clientes_importados': clientes_importados
+        }
+        
+    except Exception as e:
+        logger.error(f"Erro na importação: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 # ========== SEED DATA ENDPOINT (DEV ONLY) ==========
 
 @api_router.post("/seed-data")
