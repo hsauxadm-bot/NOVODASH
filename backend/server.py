@@ -843,16 +843,24 @@ async def importar_cliente_pdf(file: UploadFile = File(...), user: User = Depend
             return match.group(group).strip() if match else ""
         
         # Extrair dados do cliente da seção IDENTIFICAÇÃO DO CLIENTE
-        # O formato é: "Razão Social Nome Fantasia (SCC)\nWB SANTOS... PAULISTA DRINKS"
+        # O formato é: "Razão Social Nome Fantasia (SCC)\nWB SANTOS DE ITABUNA PAULISTA DRINKS"
+        # A linha contém razão social e nome fantasia juntos, geralmente as últimas 2-3 palavras são o nome fantasia
         id_cliente_match = re.search(
-            r'Razão Social\s+Nome Fantasia\s*\(SCC\)\s*\n\s*([A-Z0-9\s]+?)\s+([A-Z\s]+?)(?=\s*\n|$)',
+            r'Razão Social\s+Nome Fantasia\s*\(SCC\)\s*\n\s*(.+?)(?=\s*\n)',
             full_text,
             re.IGNORECASE | re.MULTILINE
         )
         
         if id_cliente_match:
-            razao_social = id_cliente_match.group(1).strip()
-            nome_fantasia = id_cliente_match.group(2).strip()
+            linha_completa = id_cliente_match.group(1).strip()
+            palavras = linha_completa.split()
+            # Assumir que as últimas 2 palavras são o nome fantasia
+            if len(palavras) >= 4:
+                razao_social = ' '.join(palavras[:-2])
+                nome_fantasia = ' '.join(palavras[-2:])
+            else:
+                razao_social = linha_completa
+                nome_fantasia = linha_completa
         else:
             # Fallback: tentar extrair de forma simples
             razao_social = extract_field(r'IDENTIFICAÇÃO DO CLIENTE.*?Razão Social.*?\n\s*([^\n]+)', full_text)
