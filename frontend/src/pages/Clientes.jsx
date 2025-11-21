@@ -850,7 +850,14 @@ const Clientes = () => {
                       <p className="truncate">{cliente.email}</p>
                     )}
                     <p>{cliente.telefone}</p>
-                    <p className="text-xs text-slate-500">{cliente.endereco}</p>
+                    {(cliente.logradouro || cliente.endereco) && (
+                      <p className="text-xs text-slate-500">
+                        {cliente.logradouro 
+                          ? `${cliente.logradouro}${cliente.numero ? ', ' + cliente.numero : ''}${cliente.bairro ? ' - ' + cliente.bairro : ''}${cliente.cidade ? ', ' + cliente.cidade : ''}`
+                          : cliente.endereco
+                        }
+                      </p>
+                    )}
                     
                     {cliente.os && (
                       <div className="flex items-center space-x-1 text-xs">
