@@ -186,31 +186,43 @@ class Lead(BaseModel):
 
 async def get_current_user(session_token: Optional[str] = Cookie(None), authorization: Optional[str] = Header(None)) -> Optional[User]:
     """Get current user from session token (cookie or header)"""
-    token = session_token
-    
-    # Fallback to Authorization header
-    if not token and authorization:
-        if authorization.startswith('Bearer '):
-            token = authorization[7:]
-    
-    if not token:
+    try:
+        token = session_token
+        
+        # Fallback to Authorization header
+        if not token and authorization:
+            if authorization.startswith('Bearer '):
+                token = authorization[7:]
+        
+        if not token:
+            return None
+        
+        # Check session in database
+        session = await db.user_sessions.find_one({"session_token": token})
+        if not session:
+            return None
+        
+        # Check if expired
+        expires_at = session["expires_at"]
+        if isinstance(expires_at, str):
+            expires_at = datetime.fromisoformat(expires_at)
+        
+        if expires_at < datetime.now(timezone.utc):
+            return None
+        
+        # Get user
+        user_doc = await db.users.find_one({"id": session["user_id"]}, {"_id": 0})
+        if not user_doc:
+            return None
+        
+        # Convert datetime strings to datetime objects
+        if isinstance(user_doc.get('created_at'), str):
+            user_doc['created_at'] = datetime.fromisoformat(user_doc['created_at'])
+        
+        return User(**user_doc)
+    except Exception as e:
+        logger.error(f"Error in get_current_user: {str(e)}")
         return None
-    
-    # Check session in database
-    session = await db.user_sessions.find_one({"session_token": token})
-    if not session:
-        return None
-    
-    # Check if expired
-    if session["expires_at"] < datetime.now(timezone.utc):
-        return None
-    
-    # Get user
-    user_doc = await db.users.find_one({"id": session["user_id"]}, {"_id": 0})
-    if not user_doc:
-        return None
-    
-    return User(**user_doc)
 
 def require_auth(user: Optional[User] = Depends(get_current_user)):
     if not user:
