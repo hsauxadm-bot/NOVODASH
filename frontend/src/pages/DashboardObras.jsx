@@ -378,7 +378,7 @@ const DashboardObras = ({ user }) => {
   };
 
   const kpis = obterKPIs();
-  const cidades = [...new Set(obras.map(o => o.cidade))].sort();
+  const cidades = [...new Set(obras.map(o => o.cidade).filter(c => c && c.trim() !== ''))].sort();
 
   if (loading) {
     return (
