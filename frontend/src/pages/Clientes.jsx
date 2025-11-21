@@ -231,6 +231,15 @@ const Clientes = () => {
         
         <div className="flex gap-2">
           <Button 
+            onClick={() => setImportPdfDialogOpen(true)}
+            variant="outline"
+            className="border-red-600 text-red-600 hover:bg-red-50"
+            data-testid="btn-importar-pdf"
+          >
+            <FileText className="mr-2 h-4 w-4" />
+            Importar PDF
+          </Button>
+          <Button 
             onClick={() => setImportDialogOpen(true)}
             variant="outline"
             className="border-green-600 text-green-600 hover:bg-green-50"
