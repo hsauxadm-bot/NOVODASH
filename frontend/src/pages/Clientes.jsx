@@ -39,16 +39,28 @@ const Clientes = () => {
   const [importingPdf, setImportingPdf] = useState(false);
   const [pdfData, setPdfData] = useState(null);
   
-  const [formData, setFormData] = useState({
+  const initialFormData = {
     nome: '',
-    tipo: 'residencial',
+    nome_fantasia: '',
+    cnpj_cpf: '',
+    cep: '',
+    logradouro: '',
+    numero: '',
+    bairro: '',
+    cidade: '',
     email: '',
     telefone: '',
-    endereco: '',
+    ponto_focal: '',
     os: '',
     valor_orcado: '',
-    geolocalizacao: ''
-  });
+    geolocalizacao: '',
+    quantidade_cilindros: '',
+    quantidade_tubulacao_estimada: '',
+    consultor_comercial: '',
+    data_prevista_inicio: ''
+  };
+  
+  const [formData, setFormData] = useState(initialFormData);
   
   const [editingCliente, setEditingCliente] = useState(null);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
