@@ -848,26 +848,53 @@ const DashboardObras = ({ user }) => {
 
                 <div className="modal-col">
                   <h3 className="modal-section-title">Timeline das Etapas</h3>
-                  <div className="timeline">
-                    {obraSelecionada.etapas.map((etapa, index) => (
-                      <div key={index} className={`timeline-item ${etapa.concluida ? 'completed' : 'pending'}`}>
-                        <div className="timeline-marker">
-                          {etapa.concluida && <CheckCircle className="check-icon" />}
+                  <div className="space-y-3">
+                    {obraSelecionada.etapas && obraSelecionada.etapas.map((etapa, index) => (
+                      <div key={index} className={`p-3 rounded border ${etapa.concluida ? 'bg-green-50 border-green-200' : 'bg-slate-50 border-slate-200'}`}>
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center space-x-2">
+                            {etapa.concluida && <CheckCircle className="h-4 w-4 text-green-600" />}
+                            <span className="font-semibold text-sm">{etapa.nome}</span>
+                          </div>
                         </div>
-                        <div className="timeline-content">
-                          <div className="timeline-title">{etapa.nome}</div>
-                          {etapa.data && (
-                            <div className="timeline-date">
-                              {new Date(etapa.data).toLocaleDateString('pt-BR')}
-                            </div>
-                          )}
+                        <div className="flex items-center space-x-2">
+                          <Input
+                            type="date"
+                            value={etapa.data_conclusao || ''}
+                            onChange={(e) => {
+                              const novasEtapas = [...obraSelecionada.etapas];
+                              novasEtapas[index] = { ...etapa, data_conclusao: e.target.value };
+                              setObraSelecionada({ ...obraSelecionada, etapas: novasEtapas });
+                            }}
+                            className="text-sm"
+                          />
+                          <Button
+                            size="sm"
+                            onClick={() => handleAtualizarEtapa(index, obraSelecionada.etapas[index].data_conclusao)}
+                            className="bg-blue-600 hover:bg-blue-700"
+                          >
+                            Salvar
+                          </Button>
                         </div>
+                        {etapa.data_conclusao && (
+                          <div className="text-xs text-slate-500 mt-1">
+                            Concluída em: {new Date(etapa.data_conclusao).toLocaleDateString('pt-BR')}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
+                  
+                  <div className="mt-4 p-3 bg-blue-50 rounded border border-blue-200">
+                    <div className="text-sm font-semibold text-blue-900">Progresso da Obra</div>
+                    <Progress value={obraSelecionada.percentual_conclusao || 0} className="mt-2" />
+                    <div className="text-xs text-blue-700 mt-1">
+                      {(obraSelecionada.percentual_conclusao || 0).toFixed(2)}% concluído
+                    </div>
+                  </div>
 
                   {obraSelecionada.notas && (
-                    <div className="notas-section">
+                    <div className="notas-section mt-4">
                       <h3 className="modal-section-title">Observações</h3>
                       <div className="notas-content">{obraSelecionada.notas}</div>
                     </div>
