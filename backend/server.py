@@ -642,16 +642,20 @@ async def get_kpis(user: User = Depends(require_role([UserRole.admin, UserRole.f
 
 @api_router.get("/dashboard/os-stats")
 async def get_os_stats(user: User = Depends(require_auth)):
-    # Get OS count by status
-    pipeline = [
-        {"$group": {"_id": "$status", "count": {"$sum": 1}}}
-    ]
-    
-    result = await db.ordens_servico.aggregate(pipeline).to_list(100)
-    
-    stats = {item["_id"]: item["count"] for item in result}
-    
-    return stats
+    try:
+        # Get OS count by status
+        pipeline = [
+            {"$group": {"_id": "$status", "count": {"$sum": 1}}}
+        ]
+        
+        result = await db.ordens_servico.aggregate(pipeline).to_list(100)
+        
+        stats = {item["_id"]: item["count"] for item in result}
+        
+        return stats
+    except Exception as e:
+        logger.error(f"Error in get_os_stats: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 # ========== SEED DATA ENDPOINT (DEV ONLY) ==========
