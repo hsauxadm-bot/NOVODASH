@@ -811,6 +811,124 @@ async def importar_obras_sheets(sheet_url: str, user: User = Depends(require_rol
         raise HTTPException(status_code=500, detail=str(e))
 
 
+# ========== IMPORTAR CLIENTE DE PDF RG-CO ==========
+
+@api_router.post("/importar-cliente-pdf")
+async def importar_cliente_pdf(file: UploadFile = File(...), user: User = Depends(require_role([UserRole.admin, UserRole.vendas]))):
+    """Importar cliente de PDF RG-CO.22.03 (Registro de Requisição de Projeto)"""
+    try:
+        # Verificar extensão do arquivo
+        if not file.filename.endswith('.pdf'):
+            raise HTTPException(status_code=400, detail="Apenas arquivos .pdf são aceitos")
+        
+        # Extrair BIC do nome do arquivo (ex: 2511297656.01 -> BIC)
+        bic = file.filename.replace('.pdf', '')
+        
+        # Ler arquivo PDF
+        import PyPDF2
+        import re
+        from io import BytesIO
+        
+        contents = await file.read()
+        pdf_reader = PyPDF2.PdfReader(BytesIO(contents))
+        
+        # Extrair texto de todas as páginas
+        full_text = ""
+        for page in pdf_reader.pages:
+            full_text += page.extract_text()
+        
+        # Função auxiliar para extrair dados com regex
+        def extract_field(pattern, text, group=1):
+            match = re.search(pattern, text, re.IGNORECASE | re.MULTILINE)
+            return match.group(group).strip() if match else ""
+        
+        # Extrair dados do cliente
+        razao_social = extract_field(r'Razão Social[:\s]*([^\n]+)', full_text)
+        if not razao_social:
+            razao_social = extract_field(r'IDENTIFICAÇÃO DO CLIENTE[^)]*\n\s*([^\n]+)', full_text)
+        
+        nome_fantasia = extract_field(r'(?:Nome Fantasia|SCC)[:\s]*([^\n]+)', full_text)
+        
+        cnpj_cpf = extract_field(r'(?:CNPJ|CPF)[/:\s]*([0-9]{2,14})', full_text)
+        if cnpj_cpf and len(cnpj_cpf) == 14:
+            # Formatar CNPJ: 12345678000190 -> 12.345.678/0001-90
+            cnpj_cpf = f"{cnpj_cpf[:2]}.{cnpj_cpf[2:5]}.{cnpj_cpf[5:8]}/{cnpj_cpf[8:12]}-{cnpj_cpf[12:]}"
+        
+        # Extrair endereço
+        logradouro = extract_field(r'Logradouro[:\s]*([^\n]+)', full_text)
+        numero = extract_field(r'Número do Endereço[:\s]*([^\n]+)', full_text)
+        bairro = extract_field(r'Bairro[:\s]*([^\n]+)', full_text)
+        cidade = extract_field(r'Cidade[:\s]*([^\n]+)', full_text)
+        cep = extract_field(r'CEP[:\s]*([0-9]{5,8})', full_text)
+        
+        endereco_completo = f"{logradouro}, {numero} - {bairro}, {cidade} - CEP: {cep}"
+        
+        email = extract_field(r'Email[:\s]*([^\s\n]+@[^\s\n]+)', full_text)
+        telefone = extract_field(r'Telefone[:\s]*\(?\s*(\d{2})\s*\)?\s*(\d{4,5})-?(\d{4})', full_text)
+        if telefone:
+            telefone = f"({telefone})"
+        
+        # Extrair central (tipo e quantidade de cilindros)
+        central_match = re.search(r'CENTRAL[^)]*VASILHAME[^)]*([B0-9]+)\s+([0-9]+)KG.*?Quantidade[:\s]*([0-9]+)', full_text, re.IGNORECASE | re.DOTALL)
+        if central_match:
+            tipo_cilindro = central_match.group(1)
+            capacidade = central_match.group(2)
+            qt_cilindros = central_match.group(3)
+            central_info = f"{qt_cilindros} x VASILHAME {tipo_cilindro} {capacidade}KG"
+        else:
+            central_info = extract_field(r'VASILHAME[^)]*([B0-9]+\s+[0-9]+KG)', full_text)
+        
+        # Extrair kit de materiais
+        kit_materiais = []
+        kit_matches = re.finditer(r'TUBO[^)]*\n?\s*([0-9]+)', full_text, re.IGNORECASE)
+        for match in kit_matches:
+            material_line = full_text[max(0, match.start()-100):match.start()+50]
+            material_desc = extract_field(r'(TUBO[^)]*(?:RL\.[0-9]+M\))?)', material_line)
+            quantidade = match.group(1)
+            if material_desc:
+                kit_materiais.append(f"{material_desc} - {quantidade}m")
+        
+        materiais_previstos = " | ".join(kit_materiais) if kit_materiais else central_info
+        
+        # Extrair data prevista
+        data_prevista = extract_field(r'Data Prevista[^)]*?([0-9]{2}/[0-9]{2}/[0-9]{4})', full_text)
+        
+        # Extrair consultor
+        consultor = extract_field(r'(?:Consultor|Responsável)[^)]*?([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)', full_text)
+        if not consultor:
+            consultor = extract_field(r'([A-Z][a-z]+\s+[A-Z][a-z]+\s+[A-Z][a-z]+)(?=.*@ultragaz)', full_text)
+        
+        # Montar dados do cliente
+        cliente_data = {
+            'bic': bic,
+            'razao_social': razao_social,
+            'nome_fantasia': nome_fantasia or razao_social,
+            'cnpj': cnpj_cpf,
+            'endereco': endereco_completo,
+            'logradouro': logradouro,
+            'numero': numero,
+            'bairro': bairro,
+            'cidade': cidade,
+            'cep': cep,
+            'email': email,
+            'telefone': telefone,
+            'central': central_info,
+            'materiais_previstos': materiais_previstos,
+            'data_prevista_inicio': data_prevista,
+            'consultor': consultor
+        }
+        
+        return {
+            'success': True,
+            'message': 'PDF processado com sucesso',
+            'cliente': cliente_data
+        }
+        
+    except Exception as e:
+        logger.error(f"Erro ao processar PDF: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Erro ao processar PDF: {str(e)}")
+
+
 # ========== IMPORTAR CLIENTES/OBRAS DE ARQUIVO XLSX ==========
 
 @api_router.post("/importar-clientes-xlsx")
