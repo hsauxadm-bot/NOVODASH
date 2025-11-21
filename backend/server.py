@@ -951,8 +951,14 @@ async def importar_cliente_pdf(file: UploadFile = File(...), user: User = Depend
         data_prevista = extract_field(r'Data Prevista\s+Inicio de Consumo.*?\n\s*([0-9]{2}/[0-9]{2}/[0-9]{4})', full_text)
         
         # Extrair consultor
-        consultor_match = re.search(r'Consultor\s+Telefone.*?\n\s*([A-Z][a-z]+(?:\s+[a-z]+)*(?:\s+[A-Z][a-z]+)*)', full_text, re.IGNORECASE | re.MULTILINE)
-        consultor = consultor_match.group(1).strip() if consultor_match else ""
+        # Formato: "31/01/2026 Bruno de Carvalho Ferreira   04/11/2025"
+        # O consultor está entre duas datas
+        consultor_match = re.search(
+            r'(\d{2}/\d{2}/\d{4})\s+([A-Z][a-z]+(?:\s+[a-z]+)*(?:\s+[A-Z][a-z]+)+)',
+            full_text,
+            re.MULTILINE
+        )
+        consultor = consultor_match.group(2).strip() if consultor_match else ""
         
         # Montar dados do cliente
         cliente_data = {
