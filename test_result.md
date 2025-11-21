@@ -104,7 +104,13 @@
 
 user_problem_statement: |
   Sistema ERP/FSM completo para empresa de instalações de gás. 
-  Implementar importador de cliente a partir de arquivo PDF (RG-CO.22.03).
+  NOVAS FUNCIONALIDADES IMPLEMENTADAS:
+  1. Número sequencial auto-incremento para clientes (inicia em 1500)
+  2. Campos adicionais: OS (6 dígitos), Valor Orçado, Geolocalização
+  3. Edição completa de clientes
+  4. Sistema de ativação de OS
+  5. Dashboard de Obras com gestão de 12 etapas
+  6. Cálculo automático de percentual de conclusão (8.33% por etapa)
 
 backend:
   - task: "Importador de Cliente via PDF"
