@@ -44,8 +44,14 @@ const Clientes = () => {
     tipo: 'residencial',
     email: '',
     telefone: '',
-    endereco: ''
+    endereco: '',
+    os: '',
+    valor_orcado: '',
+    geolocalizacao: ''
   });
+  
+  const [editingCliente, setEditingCliente] = useState(null);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
 
   useEffect(() => {
     fetchClientes();
