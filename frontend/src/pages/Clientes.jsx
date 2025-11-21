@@ -98,6 +98,48 @@ const Clientes = () => {
     }
   };
 
+  const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      if (!file.name.endsWith('.xlsx')) {
+        toast.error('Por favor, selecione um arquivo .xlsx');
+        return;
+      }
+      setSelectedFile(file);
+    }
+  };
+
+  const handleImportClientes = async () => {
+    if (!selectedFile) {
+      toast.error('Por favor, selecione um arquivo');
+      return;
+    }
+
+    setImporting(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', selectedFile);
+
+      const response = await axios.post(`${API}/importar-clientes-xlsx`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+
+      toast.success(`Importação concluída! ${response.data.clientes_importados} clientes e ${response.data.obras_importadas} obras importadas.`);
+      setImportDialogOpen(false);
+      setSelectedFile(null);
+      
+      // Recarregar clientes
+      fetchClientes();
+    } catch (error) {
+      console.error('Erro na importação:', error);
+      toast.error(error.response?.data?.detail || 'Erro ao importar arquivo');
+    } finally {
+      setImporting(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-96">
