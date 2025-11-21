@@ -97,7 +97,10 @@ const Clientes = () => {
         tipo: 'residencial',
         email: '',
         telefone: '',
-        endereco: ''
+        endereco: '',
+        os: '',
+        valor_orcado: '',
+        geolocalizacao: ''
       });
       
       fetchClientes();
