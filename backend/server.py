@@ -76,15 +76,27 @@ class Cliente(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     numero_cliente: Optional[int] = None
     nome: str
-    tipo: Literal["residencial", "comercial", "industrial"]
+    nome_fantasia: Optional[str] = None
+    cnpj_cpf: Optional[str] = None
+    tipo: Optional[Literal["residencial", "comercial", "industrial"]] = None
+    cep: Optional[str] = None
+    logradouro: Optional[str] = None
+    numero: Optional[str] = None
+    bairro: Optional[str] = None
+    cidade: Optional[str] = None
     email: Optional[str] = None
     telefone: str
-    endereco: str
+    ponto_focal: Optional[str] = None
+    endereco: Optional[str] = None
     latitude: Optional[float] = None
     longitude: Optional[float] = None
     os: Optional[str] = None
     valor_orcado: Optional[float] = None
     geolocalizacao: Optional[str] = None
+    quantidade_cilindros: Optional[int] = None
+    quantidade_tubulacao_estimada: Optional[float] = None
+    consultor_comercial: Optional[str] = None
+    data_prevista_inicio: Optional[str] = None
     os_ativada: bool = False
     etapas: Optional[List[EtapaObra]] = None
     percentual_conclusao: float = 0.0
