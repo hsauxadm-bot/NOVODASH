@@ -166,7 +166,7 @@ const Clientes = () => {
       const formData = new FormData();
       formData.append('file', selectedPdfFile);
 
-      const response = await axios.post(`${API}/clientes/import-pdf`, formData, {
+      const response = await axios.post(`${API}/importar-cliente-pdf`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }
