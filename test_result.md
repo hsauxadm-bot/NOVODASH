@@ -196,7 +196,11 @@ metadata:
   run_ui: true
 
 test_plan:
-  current_focus: []
+  current_focus:
+    - "Sistema de Clientes com novos campos"
+    - "Edição de clientes"
+    - "Ativação de OS"
+    - "Dashboard de Obras com gestão de etapas"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
