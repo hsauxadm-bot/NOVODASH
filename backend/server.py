@@ -1,14 +1,19 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Cookie, Response, Depends, Header
+from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional, Literal
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
+import httpx
+from passlib.context import CryptContext
+import jwt
+from enum import Enum
 
 
 ROOT_DIR = Path(__file__).parent
@@ -19,6 +24,13 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
+# JWT Config
+JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
+JWT_ALGORITHM = 'HS256'
+JWT_EXPIRATION_DAYS = 7
+
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
 # Create the main app without a prefix
 app = FastAPI()
 
@@ -26,45 +38,738 @@ app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+# ========== MODELS ==========
+
+class UserRole(str, Enum):
+    admin = "admin"
+    financeiro = "financeiro"
+    rh = "rh"
+    vendas = "vendas"
+    tecnico = "tecnico"
+
+class User(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    email: EmailStr
+    name: str
+    picture: Optional[str] = None
+    role: UserRole = UserRole.tecnico
+    password_hash: Optional[str] = None  # For JWT auth
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class UserSession(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    user_id: str
+    session_token: str
+    expires_at: datetime
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class Cliente(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    nome: str
+    tipo: Literal["residencial", "comercial", "industrial"]
+    email: Optional[EmailStr] = None
+    telefone: str
+    endereco: str
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+class StatusOS(str, Enum):
+    pendente = "pendente"
+    em_deslocamento = "em_deslocamento"
+    em_execucao = "em_execucao"
+    pausada = "pausada"
+    concluida = "concluida"
+    faturada = "faturada"
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+class TipoServico(str, Enum):
+    instalacao = "instalacao"
+    manutencao = "manutencao"
+    vistoria = "vistoria"
+    emergencial = "emergencial"
+
+class Prioridade(str, Enum):
+    baixa = "baixa"
+    media = "media"
+    alta = "alta"
+    critica = "critica"
+
+class OrdemServico(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    cliente_id: str
+    cliente_nome: str  # Denormalized for display
+    tipo_servico: TipoServico
+    descricao: str
+    endereco: str
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    prioridade: Prioridade = Prioridade.media
+    tecnico_id: Optional[str] = None
+    tecnico_nome: Optional[str] = None
+    status: StatusOS = StatusOS.pendente
+    data_agendamento: Optional[datetime] = None
+    data_inicio: Optional[datetime] = None
+    data_conclusao: Optional[datetime] = None
+    materiais_previstos: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ChecklistItem(BaseModel):
+    item: str
+    status: Literal["ok", "nao_ok", "na"]  # OK, Não OK, Não se aplica
+
+class ChecklistPreenchido(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    os_id: str
+    items: List[ChecklistItem]
+    observacoes: Optional[str] = None
+    fotos_urls: List[str] = []  # URLs das fotos
+    assinatura_cliente: Optional[str] = None  # Base64 da assinatura
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class TipoDespesa(str, Enum):
+    alimentacao = "alimentacao"
+    hospedagem = "hospedagem"
+    combustivel = "combustivel"
+    pedagio = "pedagio"
+    outros = "outros"
+
+class StatusDespesa(str, Enum):
+    pendente = "pendente"
+    aprovada = "aprovada"
+    rejeitada = "rejeitada"
+
+class DespesaCampo(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    tecnico_id: str
+    tecnico_nome: str
+    os_id: Optional[str] = None
+    tipo: TipoDespesa
+    valor: float
+    descricao: str
+    data: datetime
+    forma_pagamento: str
+    comprovante_url: Optional[str] = None  # URL da foto do comprovante
+    status: StatusDespesa = StatusDespesa.pendente
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class Orcamento(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    cliente_id: str
+    cliente_nome: str
+    tipo_servico: TipoServico
+    descricao: str
+    valor_mao_obra: float
+    valor_materiais: float
+    valor_total: float
+    status: Literal["enviado", "aprovado", "rejeitado"] = "enviado"
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class Lead(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    nome: str
+    email: Optional[EmailStr] = None
+    telefone: str
+    etapa: Literal["prospeccao", "orcamento", "negociacao", "fechamento", "perdido"] = "prospeccao"
+    observacoes: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+# ========== AUTH HELPERS ==========
+
+async def get_current_user(session_token: Optional[str] = Cookie(None), authorization: Optional[str] = Header(None)) -> Optional[User]:
+    """Get current user from session token (cookie or header)"""
+    token = session_token
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    # Fallback to Authorization header
+    if not token and authorization:
+        if authorization.startswith('Bearer '):
+            token = authorization[7:]
     
-    return status_checks
+    if not token:
+        return None
+    
+    # Check session in database
+    session = await db.user_sessions.find_one({"session_token": token})
+    if not session:
+        return None
+    
+    # Check if expired
+    if session["expires_at"] < datetime.now(timezone.utc):
+        return None
+    
+    # Get user
+    user_doc = await db.users.find_one({"id": session["user_id"]}, {"_id": 0})
+    if not user_doc:
+        return None
+    
+    return User(**user_doc)
+
+def require_auth(user: Optional[User] = Depends(get_current_user)):
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return user
+
+def require_role(allowed_roles: List[UserRole]):
+    def role_checker(user: User = Depends(require_auth)):
+        if user.role not in allowed_roles:
+            raise HTTPException(status_code=403, detail="Insufficient permissions")
+        return user
+    return role_checker
+
+
+# ========== AUTH ROUTES ==========
+
+class UserRegister(BaseModel):
+    email: EmailStr
+    password: str
+    name: str
+    role: UserRole = UserRole.tecnico
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+@api_router.post("/auth/register")
+async def register(data: UserRegister):
+    """Register new user (JWT)"""
+    # Check if user exists
+    existing = await db.users.find_one({"email": data.email}, {"_id": 0})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    # Create user
+    user = User(
+        email=data.email,
+        name=data.name,
+        role=data.role,
+        password_hash=pwd_context.hash(data.password)
+    )
+    
+    user_dict = user.model_dump()
+    user_dict['created_at'] = user_dict['created_at'].isoformat()
+    
+    await db.users.insert_one(user_dict)
+    
+    # Create session
+    session_token = str(uuid.uuid4())
+    session = UserSession(
+        user_id=user.id,
+        session_token=session_token,
+        expires_at=datetime.now(timezone.utc) + timedelta(days=JWT_EXPIRATION_DAYS)
+    )
+    
+    session_dict = session.model_dump()
+    session_dict['expires_at'] = session_dict['expires_at'].isoformat()
+    session_dict['created_at'] = session_dict['created_at'].isoformat()
+    
+    await db.user_sessions.insert_one(session_dict)
+    
+    # Set cookie
+    response = JSONResponse(content={"user": {
+        "id": user.id,
+        "email": user.email,
+        "name": user.name,
+        "role": user.role,
+        "picture": user.picture
+    }})
+    response.set_cookie(
+        key="session_token",
+        value=session_token,
+        httponly=True,
+        secure=True,
+        samesite="none",
+        max_age=JWT_EXPIRATION_DAYS * 24 * 60 * 60
+    )
+    
+    return response
+
+@api_router.post("/auth/login")
+async def login(data: UserLogin):
+    """Login user (JWT)"""
+    # Find user
+    user_doc = await db.users.find_one({"email": data.email}, {"_id": 0})
+    if not user_doc:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    user = User(**user_doc)
+    
+    # Verify password
+    if not user.password_hash or not pwd_context.verify(data.password, user.password_hash):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    # Create session
+    session_token = str(uuid.uuid4())
+    session = UserSession(
+        user_id=user.id,
+        session_token=session_token,
+        expires_at=datetime.now(timezone.utc) + timedelta(days=JWT_EXPIRATION_DAYS)
+    )
+    
+    session_dict = session.model_dump()
+    session_dict['expires_at'] = session_dict['expires_at'].isoformat()
+    session_dict['created_at'] = session_dict['created_at'].isoformat()
+    
+    await db.user_sessions.insert_one(session_dict)
+    
+    # Set cookie
+    response = JSONResponse(content={"user": {
+        "id": user.id,
+        "email": user.email,
+        "name": user.name,
+        "role": user.role,
+        "picture": user.picture
+    }})
+    response.set_cookie(
+        key="session_token",
+        value=session_token,
+        httponly=True,
+        secure=True,
+        samesite="none",
+        max_age=JWT_EXPIRATION_DAYS * 24 * 60 * 60
+    )
+    
+    return response
+
+@api_router.get("/auth/me")
+async def get_me(user: User = Depends(require_auth)):
+    """Get current user"""
+    return {
+        "id": user.id,
+        "email": user.email,
+        "name": user.name,
+        "role": user.role,
+        "picture": user.picture
+    }
+
+@api_router.post("/auth/logout")
+async def logout(response: Response, session_token: Optional[str] = Cookie(None)):
+    """Logout user"""
+    if session_token:
+        await db.user_sessions.delete_one({"session_token": session_token})
+    
+    response.delete_cookie(key="session_token", samesite="none", secure=True)
+    return {"message": "Logged out"}
+
+@api_router.post("/auth/emergent/session")
+async def emergent_session(session_id: str = Header(None, alias="X-Session-ID")):
+    """Exchange Emergent session_id for user data"""
+    if not session_id:
+        raise HTTPException(status_code=400, detail="Session ID required")
+    
+    # Call Emergent API
+    async with httpx.AsyncClient() as client:
+        response = await client.get(
+            "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
+            headers={"X-Session-ID": session_id}
+        )
+        
+        if response.status_code != 200:
+            raise HTTPException(status_code=401, detail="Invalid session")
+        
+        data = response.json()
+    
+    # Check if user exists
+    user_doc = await db.users.find_one({"email": data["email"]}, {"_id": 0})
+    
+    if not user_doc:
+        # Create new user
+        user = User(
+            email=data["email"],
+            name=data["name"],
+            picture=data.get("picture"),
+            role=UserRole.tecnico  # Default role
+        )
+        
+        user_dict = user.model_dump()
+        user_dict['created_at'] = user_dict['created_at'].isoformat()
+        
+        await db.users.insert_one(user_dict)
+    else:
+        user = User(**user_doc)
+    
+    # Create our session
+    our_session_token = str(uuid.uuid4())
+    session = UserSession(
+        user_id=user.id,
+        session_token=our_session_token,
+        expires_at=datetime.now(timezone.utc) + timedelta(days=JWT_EXPIRATION_DAYS)
+    )
+    
+    session_dict = session.model_dump()
+    session_dict['expires_at'] = session_dict['expires_at'].isoformat()
+    session_dict['created_at'] = session_dict['created_at'].isoformat()
+    
+    await db.user_sessions.insert_one(session_dict)
+    
+    return {
+        "user": {
+            "id": user.id,
+            "email": user.email,
+            "name": user.name,
+            "role": user.role,
+            "picture": user.picture
+        },
+        "session_token": our_session_token
+    }
+
+
+# ========== CRM ROUTES ==========
+
+@api_router.get("/clientes", response_model=List[Cliente])
+async def get_clientes(user: User = Depends(require_auth)):
+    clientes = await db.clientes.find({}, {"_id": 0}).to_list(1000)
+    return clientes
+
+@api_router.post("/clientes", response_model=Cliente)
+async def create_cliente(cliente: Cliente, user: User = Depends(require_auth)):
+    doc = cliente.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.clientes.insert_one(doc)
+    return cliente
+
+@api_router.get("/leads", response_model=List[Lead])
+async def get_leads(user: User = Depends(require_auth)):
+    leads = await db.leads.find({}, {"_id": 0}).to_list(1000)
+    return leads
+
+@api_router.post("/leads", response_model=Lead)
+async def create_lead(lead: Lead, user: User = Depends(require_auth)):
+    doc = lead.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.leads.insert_one(doc)
+    return lead
+
+@api_router.get("/orcamentos", response_model=List[Orcamento])
+async def get_orcamentos(user: User = Depends(require_auth)):
+    orcamentos = await db.orcamentos.find({}, {"_id": 0}).to_list(1000)
+    return orcamentos
+
+@api_router.post("/orcamentos", response_model=Orcamento)
+async def create_orcamento(orcamento: Orcamento, user: User = Depends(require_auth)):
+    doc = orcamento.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.orcamentos.insert_one(doc)
+    return orcamento
+
+
+# ========== OS ROUTES ==========
+
+@api_router.get("/os", response_model=List[OrdemServico])
+async def get_ordens_servico(user: User = Depends(require_auth)):
+    # Técnicos só veem suas próprias OS
+    query = {}
+    if user.role == UserRole.tecnico:
+        query = {"tecnico_id": user.id}
+    
+    os_list = await db.ordens_servico.find(query, {"_id": 0}).to_list(1000)
+    
+    # Convert datetime strings back to datetime
+    for os in os_list:
+        for field in ['created_at', 'updated_at', 'data_agendamento', 'data_inicio', 'data_conclusao']:
+            if os.get(field) and isinstance(os[field], str):
+                os[field] = datetime.fromisoformat(os[field])
+    
+    return os_list
+
+@api_router.get("/os/{os_id}", response_model=OrdemServico)
+async def get_os(os_id: str, user: User = Depends(require_auth)):
+    os_doc = await db.ordens_servico.find_one({"id": os_id}, {"_id": 0})
+    if not os_doc:
+        raise HTTPException(status_code=404, detail="OS not found")
+    
+    # Convert datetime strings
+    for field in ['created_at', 'updated_at', 'data_agendamento', 'data_inicio', 'data_conclusao']:
+        if os_doc.get(field) and isinstance(os_doc[field], str):
+            os_doc[field] = datetime.fromisoformat(os_doc[field])
+    
+    return OrdemServico(**os_doc)
+
+@api_router.post("/os", response_model=OrdemServico)
+async def create_os(os: OrdemServico, user: User = Depends(require_auth)):
+    doc = os.model_dump()
+    # Convert datetimes to ISO strings
+    for field in ['created_at', 'updated_at', 'data_agendamento', 'data_inicio', 'data_conclusao']:
+        if doc.get(field) and isinstance(doc[field], datetime):
+            doc[field] = doc[field].isoformat()
+    
+    await db.ordens_servico.insert_one(doc)
+    return os
+
+class UpdateOSStatus(BaseModel):
+    status: StatusOS
+
+@api_router.patch("/os/{os_id}/status")
+async def update_os_status(os_id: str, data: UpdateOSStatus, user: User = Depends(require_auth)):
+    """Update OS status (used by technician app)"""
+    now = datetime.now(timezone.utc).isoformat()
+    update_fields = {"status": data.status, "updated_at": now}
+    
+    # Set timestamps based on status
+    if data.status == StatusOS.em_execucao:
+        update_fields["data_inicio"] = now
+    elif data.status == StatusOS.concluida:
+        update_fields["data_conclusao"] = now
+    
+    result = await db.ordens_servico.update_one(
+        {"id": os_id},
+        {"$set": update_fields}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="OS not found")
+    
+    return {"message": "Status updated"}
+
+
+# ========== CHECKLIST ROUTES ==========
+
+@api_router.get("/os/{os_id}/checklist")
+async def get_checklist(os_id: str, user: User = Depends(require_auth)):
+    checklist = await db.checklists.find_one({"os_id": os_id}, {"_id": 0})
+    return checklist
+
+@api_router.post("/os/{os_id}/checklist")
+async def save_checklist(os_id: str, checklist: ChecklistPreenchido, user: User = Depends(require_auth)):
+    checklist.os_id = os_id
+    doc = checklist.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    
+    # Upsert
+    await db.checklists.update_one(
+        {"os_id": os_id},
+        {"$set": doc},
+        upsert=True
+    )
+    
+    return {"message": "Checklist saved"}
+
+
+# ========== DESPESAS CAMPO ROUTES ==========
+
+@api_router.get("/despesas-campo", response_model=List[DespesaCampo])
+async def get_despesas(
+    user: User = Depends(require_auth),
+    status: Optional[StatusDespesa] = None
+):
+    query = {}
+    
+    # Técnicos só veem suas próprias despesas
+    if user.role == UserRole.tecnico:
+        query["tecnico_id"] = user.id
+    
+    # Filter by status
+    if status:
+        query["status"] = status
+    
+    despesas = await db.despesas_campo.find(query, {"_id": 0}).to_list(1000)
+    
+    # Convert datetime strings
+    for d in despesas:
+        if isinstance(d.get('data'), str):
+            d['data'] = datetime.fromisoformat(d['data'])
+        if isinstance(d.get('created_at'), str):
+            d['created_at'] = datetime.fromisoformat(d['created_at'])
+    
+    return despesas
+
+@api_router.post("/despesas-campo", response_model=DespesaCampo)
+async def create_despesa(despesa: DespesaCampo, user: User = Depends(require_auth)):
+    # Set tecnico info from authenticated user
+    despesa.tecnico_id = user.id
+    despesa.tecnico_nome = user.name
+    
+    doc = despesa.model_dump()
+    doc['data'] = doc['data'].isoformat()
+    doc['created_at'] = doc['created_at'].isoformat()
+    
+    await db.despesas_campo.insert_one(doc)
+    return despesa
+
+class AprovacaoDespesa(BaseModel):
+    status: Literal["aprovada", "rejeitada"]
+
+@api_router.patch("/despesas-campo/{despesa_id}/aprovar")
+async def aprovar_despesa(
+    despesa_id: str,
+    data: AprovacaoDespesa,
+    user: User = Depends(require_role([UserRole.admin, UserRole.financeiro]))
+):
+    result = await db.despesas_campo.update_one(
+        {"id": despesa_id},
+        {"$set": {"status": data.status}}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Despesa not found")
+    
+    return {"message": "Despesa atualizada"}
+
+
+# ========== DASHBOARD ROUTES ==========
+
+@api_router.get("/dashboard/kpis")
+async def get_kpis(user: User = Depends(require_role([UserRole.admin, UserRole.financeiro]))):
+    # Count OS by status
+    total_os = await db.ordens_servico.count_documents({})
+    os_abertas = await db.ordens_servico.count_documents({"status": {"$in": ["pendente", "em_deslocamento", "em_execucao", "pausada"]}})
+    os_concluidas = await db.ordens_servico.count_documents({"status": "concluida"})
+    
+    # Mock financial data
+    receita_mes = 45780.00
+    despesa_mes = 28340.50
+    resultado = receita_mes - despesa_mes
+    
+    return {
+        "total_os": total_os,
+        "os_abertas": os_abertas,
+        "os_concluidas_mes": os_concluidas,
+        "receita_mes": receita_mes,
+        "despesa_mes": despesa_mes,
+        "resultado": resultado
+    }
+
+@api_router.get("/dashboard/os-stats")
+async def get_os_stats(user: User = Depends(require_auth)):
+    # Get OS count by status
+    pipeline = [
+        {"$group": {"_id": "$status", "count": {"$sum": 1}}}
+    ]
+    
+    result = await db.ordens_servico.aggregate(pipeline).to_list(100)
+    
+    stats = {item["_id"]: item["count"] for item in result}
+    
+    return stats
+
+
+# ========== SEED DATA ENDPOINT (DEV ONLY) ==========
+
+@api_router.post("/seed-data")
+async def seed_data():
+    """Populate database with mock data"""
+    # Create admin user
+    admin_exists = await db.users.find_one({"email": "admin@gastech.com"})
+    if not admin_exists:
+        admin = User(
+            email="admin@gastech.com",
+            name="Administrador",
+            role=UserRole.admin,
+            password_hash=pwd_context.hash("admin123")
+        )
+        admin_dict = admin.model_dump()
+        admin_dict['created_at'] = admin_dict['created_at'].isoformat()
+        await db.users.insert_one(admin_dict)
+    
+    # Create tecnico user
+    tecnico_exists = await db.users.find_one({"email": "tecnico@gastech.com"})
+    if not tecnico_exists:
+        tecnico = User(
+            email="tecnico@gastech.com",
+            name="João Silva",
+            role=UserRole.tecnico,
+            password_hash=pwd_context.hash("tecnico123")
+        )
+        tecnico_dict = tecnico.model_dump()
+        tecnico_dict['created_at'] = tecnico_dict['created_at'].isoformat()
+        await db.users.insert_one(tecnico_dict)
+        tecnico_id = tecnico.id
+    else:
+        tecnico_id = tecnico_exists["id"]
+    
+    # Create mock clientes
+    cliente_count = await db.clientes.count_documents({})
+    if cliente_count == 0:
+        clientes_mock = [
+            Cliente(
+                nome="Restaurante Bella Italia",
+                tipo="comercial",
+                email="contato@bellaitalia.com",
+                telefone="(11) 3456-7890",
+                endereco="Rua das Flores, 123 - São Paulo, SP",
+                latitude=-23.561414,
+                longitude=-46.656178
+            ),
+            Cliente(
+                nome="Indústria MetalTech",
+                tipo="industrial",
+                email="compras@metaltech.com.br",
+                telefone="(11) 4567-8901",
+                endereco="Av. Industrial, 500 - Guarulhos, SP",
+                latitude=-23.462472,
+                longitude=-46.533415
+            ),
+            Cliente(
+                nome="Maria Oliveira",
+                tipo="residencial",
+                email="maria.oliveira@email.com",
+                telefone="(11) 98765-4321",
+                endereco="Rua dos Jasmins, 45 - São Paulo, SP",
+                latitude=-23.550520,
+                longitude=-46.633308
+            )
+        ]
+        
+        for c in clientes_mock:
+            doc = c.model_dump()
+            doc['created_at'] = doc['created_at'].isoformat()
+            await db.clientes.insert_one(doc)
+    
+    # Create mock OS
+    os_count = await db.ordens_servico.count_documents({})
+    if os_count == 0:
+        cliente = await db.clientes.find_one({"nome": "Restaurante Bella Italia"}, {"_id": 0})
+        if cliente:
+            os_mock = [
+                OrdemServico(
+                    cliente_id=cliente["id"],
+                    cliente_nome=cliente["nome"],
+                    tipo_servico=TipoServico.instalacao,
+                    descricao="Instalação de central de gás GLP para 4 botijões com regulador de pressão",
+                    endereco=cliente["endereco"],
+                    latitude=cliente.get("latitude"),
+                    longitude=cliente.get("longitude"),
+                    prioridade=Prioridade.alta,
+                    tecnico_id=tecnico_id,
+                    tecnico_nome="João Silva",
+                    status=StatusOS.pendente,
+                    data_agendamento=datetime.now(timezone.utc) + timedelta(days=2),
+                    materiais_previstos="Tubulação cobre, válvulas, regulador"
+                ),
+                OrdemServico(
+                    cliente_id=cliente["id"],
+                    cliente_nome=cliente["nome"],
+                    tipo_servico=TipoServico.manutencao,
+                    descricao="Manutenção preventiva da central de gás",
+                    endereco=cliente["endereco"],
+                    latitude=cliente.get("latitude"),
+                    longitude=cliente.get("longitude"),
+                    prioridade=Prioridade.media,
+                    tecnico_id=tecnico_id,
+                    tecnico_nome="João Silva",
+                    status=StatusOS.concluida,
+                    data_agendamento=datetime.now(timezone.utc) - timedelta(days=5),
+                    data_inicio=datetime.now(timezone.utc) - timedelta(days=5),
+                    data_conclusao=datetime.now(timezone.utc) - timedelta(days=5)
+                )
+            ]
+            
+            for os in os_mock:
+                doc = os.model_dump()
+                for field in ['created_at', 'updated_at', 'data_agendamento', 'data_inicio', 'data_conclusao']:
+                    if doc.get(field) and isinstance(doc[field], datetime):
+                        doc[field] = doc[field].isoformat()
+                await db.ordens_servico.insert_one(doc)
+    
+    return {"message": "Data seeded successfully"}
+
 
 # Include the router in the main app
 app.include_router(api_router)
