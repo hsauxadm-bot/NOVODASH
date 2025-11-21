@@ -64,9 +64,17 @@ class UserSession(BaseModel):
     expires_at: datetime
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+class EtapaObra(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    nome: str
+    data_conclusao: Optional[str] = None
+    concluida: bool = False
+    observacoes: Optional[str] = None
+
 class Cliente(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    numero_cliente: Optional[int] = None
     nome: str
     tipo: Literal["residencial", "comercial", "industrial"]
     email: Optional[str] = None
@@ -74,6 +82,13 @@ class Cliente(BaseModel):
     endereco: str
     latitude: Optional[float] = None
     longitude: Optional[float] = None
+    os: Optional[str] = None
+    valor_orcado: Optional[float] = None
+    geolocalizacao: Optional[str] = None
+    os_ativada: bool = False
+    etapas: Optional[List[EtapaObra]] = None
+    percentual_conclusao: float = 0.0
+    notas_fiscais: Optional[List[dict]] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class StatusOS(str, Enum):
