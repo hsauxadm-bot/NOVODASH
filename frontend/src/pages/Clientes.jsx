@@ -385,6 +385,40 @@ const Clientes = () => {
                 />
               </div>
 
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="os">Número da OS (6 dígitos)</Label>
+                  <Input
+                    id="os"
+                    value={formData.os}
+                    onChange={(e) => setFormData({...formData, os: e.target.value})}
+                    placeholder="000000"
+                    maxLength="6"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="valor_orcado">Valor Orçado (R$)</Label>
+                  <Input
+                    id="valor_orcado"
+                    type="number"
+                    step="0.01"
+                    value={formData.valor_orcado}
+                    onChange={(e) => setFormData({...formData, valor_orcado: e.target.value})}
+                    placeholder="0.00"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="geolocalizacao">Geolocalização (latitude, longitude)</Label>
+                <Input
+                  id="geolocalizacao"
+                  value={formData.geolocalizacao}
+                  onChange={(e) => setFormData({...formData, geolocalizacao: e.target.value})}
+                  placeholder="-16.442570935541184, -39.07728506068524"
+                />
+              </div>
+
               <div className="flex justify-end space-x-2 pt-4">
                 <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
                   Cancelar
