@@ -101,3 +101,80 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: |
+  Sistema ERP/FSM completo para empresa de instalações de gás. 
+  Implementar importador de cliente a partir de arquivo PDF (RG-CO.22.03).
+
+backend:
+  - task: "Importador de Cliente via PDF"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: |
+          Endpoint POST /api/importar-cliente-pdf implementado com extração de dados via PyPDF2.
+          Extrai: BIC, razão social, nome fantasia, CNPJ, endereço, email, telefone, central, materiais, data prevista, consultor.
+          Aguardando arquivo PDF de exemplo do usuário para testar a extração.
+
+frontend:
+  - task: "UI de Importação de PDF"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Clientes.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: |
+          Adicionado botão "Importar PDF" na página de Clientes.
+          Modal com upload de PDF, processamento e preview dos dados extraídos.
+          Permite revisar dados antes de confirmar criação do cliente.
+          Aguardando teste com PDF real do usuário.
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: true
+
+test_plan:
+  current_focus:
+    - "Importador de Cliente via PDF"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: |
+      Implementação do importador de PDF concluída:
+      
+      BACKEND:
+      - Endpoint: POST /api/importar-cliente-pdf
+      - Biblioteca: PyPDF2 já instalada
+      - Extração de dados via regex do texto do PDF
+      - Retorna objeto JSON com todos os campos extraídos
+      
+      FRONTEND:
+      - Botão "Importar PDF" adicionado ao lado do "Importar Excel"
+      - Modal de upload com área drag-and-drop
+      - Fluxo em 2 etapas: 1) Processar PDF, 2) Revisar dados e confirmar
+      - Preview detalhado de todos os campos extraídos
+      - Criação do cliente após confirmação do usuário
+      
+      PRÓXIMOS PASSOS:
+      - Aguardando usuário fazer upload do PDF de exemplo
+      - Testar extração real dos dados
+      - Ajustar regex se necessário baseado no formato real do PDF
+      
+      CREDENCIAIS DE TESTE:
+      - Email: admin@gastech.com
+      - Senha: admin123
