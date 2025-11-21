@@ -583,6 +583,9 @@ const Clientes = () => {
                       </div>
                       <div>
                         <h3 className="font-semibold text-slate-900">{cliente.nome}</h3>
+                        {cliente.numero_cliente && (
+                          <p className="text-xs text-slate-500">Cliente #{cliente.numero_cliente}</p>
+                        )}
                       </div>
                     </div>
                     <Badge className={tipoColors[cliente.tipo]}>
@@ -596,6 +599,52 @@ const Clientes = () => {
                     )}
                     <p>{cliente.telefone}</p>
                     <p className="text-xs text-slate-500">{cliente.endereco}</p>
+                    
+                    {cliente.os && (
+                      <div className="flex items-center space-x-1 text-xs">
+                        <span className="font-semibold">OS:</span>
+                        <span>{cliente.os}</span>
+                        {cliente.os_ativada && (
+                          <CheckCircle className="h-3 w-3 text-green-600 ml-1" />
+                        )}
+                      </div>
+                    )}
+                    
+                    {cliente.valor_orcado && (
+                      <div className="flex items-center space-x-1 text-xs">
+                        <DollarSign className="h-3 w-3" />
+                        <span>R$ {parseFloat(cliente.valor_orcado).toFixed(2)}</span>
+                      </div>
+                    )}
+                    
+                    {cliente.geolocalizacao && (
+                      <div className="flex items-center space-x-1 text-xs">
+                        <MapPin className="h-3 w-3" />
+                        <span className="truncate">{cliente.geolocalizacao}</span>
+                      </div>
+                    )}
+                  </div>
+                  
+                  <div className="flex gap-2 mt-4">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleEditCliente(cliente)}
+                      className="flex-1"
+                    >
+                      <Edit className="h-3 w-3 mr-1" />
+                      Editar
+                    </Button>
+                    {!cliente.os_ativada && cliente.os && (
+                      <Button
+                        size="sm"
+                        onClick={() => handleAtivarOS(cliente.id)}
+                        className="flex-1 bg-green-600 hover:bg-green-700"
+                      >
+                        <CheckCircle className="h-3 w-3 mr-1" />
+                        Ativar OS
+                      </Button>
+                    )}
                   </div>
                 </CardContent>
               </Card>
