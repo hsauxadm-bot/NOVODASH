@@ -306,6 +306,90 @@ const Clientes = () => {
           })
         )}
       </div>
+
+      {/* Modal de Importação */}
+      <Dialog open={importDialogOpen} onOpenChange={setImportDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold">Importar Clientes e Obras do Excel</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div>
+              <p className="text-sm text-slate-600 mb-4">
+                Selecione um arquivo Excel (.xlsx) contendo os dados dos clientes e obras.
+              </p>
+              <div className="border-2 border-dashed border-slate-300 rounded-lg p-8 text-center hover:border-blue-500 transition-colors">
+                <Upload className="mx-auto h-12 w-12 text-slate-400 mb-4" />
+                <label htmlFor="file-upload" className="cursor-pointer">
+                  <span className="text-blue-600 hover:text-blue-700 font-medium">
+                    Clique para selecionar
+                  </span>
+                  <span className="text-slate-600"> ou arraste o arquivo aqui</span>
+                  <input
+                    id="file-upload"
+                    type="file"
+                    accept=".xlsx"
+                    onChange={handleFileChange}
+                    className="hidden"
+                    disabled={importing}
+                  />
+                </label>
+                {selectedFile && (
+                  <p className="mt-4 text-sm text-slate-700">
+                    <strong>Arquivo selecionado:</strong> {selectedFile.name}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <h4 className="font-semibold text-sm text-blue-900 mb-2">Formato esperado do arquivo:</h4>
+              <p className="text-xs text-blue-800 mb-2">As colunas devem estar nesta ordem (primeira linha como cabeçalho):</p>
+              <div className="bg-white p-2 rounded overflow-x-auto">
+                <code className="text-xs block">
+                  NR_SQ | DATA_RECEB | DATA_LIMITE | PRAZO | RAZAO_SOCIAL | OS | BIC | QT_B190 | VALOR | ENDERECO | NUM | BAIRRO | CIDADE | LOCAL_MAPS | UF | CEP | NOME_FANTASIA | CONTATOs | TELEFONE | TIPO_DOC | CNPJ_CPF | ART | RECEB_OS | DATA_LIMITE | CONTATADO | VISITA | ORC | ENVIO_CROQUI | RGCO | CONST_ABRIGO | LIBERA_B190 | ENTREGA_B190 | PREV_MONT | DATA_MONT | ENVIO_PASTA | FATURAMENTO | NOTAS
+                </code>
+              </div>
+            </div>
+
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+              <p className="text-sm text-yellow-800">
+                <strong>⚠️ Importante:</strong> Os clientes e obras existentes serão atualizados se já existirem no sistema (baseado no CNPJ/Razão Social e número da OS).
+              </p>
+            </div>
+
+            <div className="flex justify-end space-x-2 pt-4">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setImportDialogOpen(false);
+                  setSelectedFile(null);
+                }}
+                disabled={importing}
+              >
+                Cancelar
+              </Button>
+              <Button
+                onClick={handleImportClientes}
+                disabled={importing || !selectedFile}
+                className="bg-green-600 hover:bg-green-700"
+              >
+                {importing ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    Importando...
+                  </>
+                ) : (
+                  <>
+                    <Upload className="mr-2 h-4 w-4" />
+                    Importar
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
