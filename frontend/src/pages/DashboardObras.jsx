@@ -67,6 +67,48 @@ const DashboardObras = ({ user }) => {
     filtrarObras();
   }, [obras, busca, statusFiltro, cidadeFiltro, ocultarConcluidas, ocultarCanceladas]);
 
+  const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+  const API = `${BACKEND_URL}/api`;
+
+  const carregarObras = async () => {
+    try {
+      const response = await axios.get(`${API}/clientes`);
+      // Filtrar apenas clientes com OS ativada
+      const obrasAtivas = response.data
+        .filter(cliente => cliente.os_ativada)
+        .map(cliente => ({
+          id: cliente.id,
+          numero_cliente: cliente.numero_cliente,
+          numero_os: cliente.os,
+          razao_social: cliente.nome,
+          nome_fantasia: cliente.nome,
+          cnpj: '',
+          projeto: '',
+          bic: cliente.id,
+          cidade: cliente.endereco?.split(',')[cliente.endereco?.split(',').length - 1] || '',
+          endereco: cliente.endereco,
+          contato: '',
+          telefone: cliente.telefone,
+          email: cliente.email || '',
+          data_recebimento: cliente.created_at?.split('T')[0] || '',
+          valor_orcado: cliente.valor_orcado || 0,
+          valor_faturado: 0,
+          qt_b190: 0,
+          etapas: cliente.etapas || [],
+          notas: '',
+          geolocalizacao: cliente.geolocalizacao,
+          percentual_conclusao: cliente.percentual_conclusao || 0
+        }));
+      
+      setObras(obrasAtivas);
+      setLoading(false);
+    } catch (error) {
+      console.error('Erro ao carregar obras:', error);
+      toast.error('Erro ao carregar obras');
+      setLoading(false);
+    }
+  };
+
   const carregarDadosMockados = () => {
     const obrasMock = [
       {
