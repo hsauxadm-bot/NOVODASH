@@ -32,8 +32,12 @@ const Clientes = () => {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [importDialogOpen, setImportDialogOpen] = useState(false);
+  const [importPdfDialogOpen, setImportPdfDialogOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
+  const [selectedPdfFile, setSelectedPdfFile] = useState(null);
   const [importing, setImporting] = useState(false);
+  const [importingPdf, setImportingPdf] = useState(false);
+  const [pdfData, setPdfData] = useState(null);
   
   const [formData, setFormData] = useState({
     nome: '',
