@@ -156,6 +156,109 @@ frontend:
     priority: "high"
     needs_retesting: false
     status_history:
+
+
+  - task: "Sistema de Numeração Sequencial de Clientes"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: |
+          ✅ TESTADO E FUNCIONANDO!
+          - Número sequencial iniciando em 1500
+          - Auto-incremento funcionando corretamente
+          - Teste realizado: cliente criado com número 1500
+
+  - task: "Campos Adicionais no Cliente"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: |
+          ✅ IMPLEMENTADO E TESTADO!
+          - Campo OS (6 dígitos) - manual
+          - Campo valor_orcado (decimal)
+          - Campo geolocalizacao (string)
+          - Campo os_ativada (boolean)
+          - Campo etapas (lista de 12 etapas)
+          - Campo percentual_conclusao (calculado automaticamente)
+
+  - task: "Endpoint de Edição de Cliente"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: |
+          ✅ ENDPOINT CRIADO!
+          - PUT /api/clientes/{cliente_id}
+          - Permite atualizar todos os campos editáveis
+          - Protege campos críticos (id, numero_cliente, created_at)
+
+  - task: "Endpoint de Ativação de OS"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: |
+          ✅ TESTADO E FUNCIONANDO PERFEITAMENTE!
+          - POST /api/clientes/{cliente_id}/ativar-os
+          - Marca OS como ativada
+          - Marca primeira etapa (OS RECEBIDA) como concluída automaticamente
+          - Calcula percentual inicial (8.33%)
+          - Teste realizado com sucesso
+
+  - task: "Endpoint de Atualização de Etapas"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: |
+          ✅ IMPLEMENTADO!
+          - PUT /api/clientes/{cliente_id}/etapas/{etapa_index}
+          - Atualiza data de conclusão da etapa
+          - Recalcula percentual automaticamente
+          - Aguardando teste via frontend
+
+  - task: "Ordenação de Clientes"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: |
+          ✅ IMPLEMENTADO!
+          - Clientes ordenados por created_at decrescente
+          - Mais recentes aparecem primeiro
+
       - working: "NA"
         agent: "main"
         comment: |
