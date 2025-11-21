@@ -452,13 +452,41 @@ async def emergent_session(session_id: str = Header(None, alias="X-Session-ID"))
 
 @api_router.get("/clientes", response_model=List[Cliente])
 async def get_clientes(user: User = Depends(require_auth)):
-    clientes = await db.clientes.find({}, {"_id": 0}).to_list(1000)
+    # Ordenar por created_at decrescente (mais recentes primeiro)
+    clientes = await db.clientes.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
     return clientes
 
 @api_router.post("/clientes", response_model=Cliente)
 async def create_cliente(cliente: Cliente, user: User = Depends(require_auth)):
+    # Gerar número sequencial do cliente (inicia em 1500)
+    ultimo_cliente = await db.clientes.find_one({}, {"_id": 0, "numero_cliente": 1}, sort=[("numero_cliente", -1)])
+    if ultimo_cliente and "numero_cliente" in ultimo_cliente:
+        cliente.numero_cliente = ultimo_cliente["numero_cliente"] + 1
+    else:
+        cliente.numero_cliente = 1500
+    
+    # Inicializar etapas padrão
+    if not cliente.etapas:
+        etapas_padrao = [
+            {"nome": "OS RECEBIDA", "data_conclusao": None, "concluida": False, "observacoes": None},
+            {"nome": "PRIMEIRO CONTATO", "data_conclusao": None, "concluida": False, "observacoes": None},
+            {"nome": "VISITA", "data_conclusao": None, "concluida": False, "observacoes": None},
+            {"nome": "ENVIO DADOS ULTRAGAZ", "data_conclusao": None, "concluida": False, "observacoes": None},
+            {"nome": "ENVIO PROJETO CLIENTE", "data_conclusao": None, "concluida": False, "observacoes": None},
+            {"nome": "CONSTRUIR ABRIGO", "data_conclusao": None, "concluida": False, "observacoes": None},
+            {"nome": "LIBERAR B190", "data_conclusao": None, "concluida": False, "observacoes": None},
+            {"nome": "ENTREGUE B190", "data_conclusao": None, "concluida": False, "observacoes": None},
+            {"nome": "AGENDAR MONTAGEM", "data_conclusao": None, "concluida": False, "observacoes": None},
+            {"nome": "EXECUÇÃO", "data_conclusao": None, "concluida": False, "observacoes": None},
+            {"nome": "ENVIAR PASTA", "data_conclusao": None, "concluida": False, "observacoes": None},
+            {"nome": "FATURAMENTO", "data_conclusao": None, "concluida": False, "observacoes": None}
+        ]
+        cliente.etapas = [EtapaObra(**etapa) for etapa in etapas_padrao]
+    
     doc = cliente.model_dump()
     doc['created_at'] = doc['created_at'].isoformat()
+    if doc.get('etapas'):
+        doc['etapas'] = [etapa if isinstance(etapa, dict) else etapa for etapa in doc['etapas']]
     await db.clientes.insert_one(doc)
     return cliente
 
