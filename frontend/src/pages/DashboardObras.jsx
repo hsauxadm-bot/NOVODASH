@@ -297,6 +297,34 @@ const DashboardObras = ({ user }) => {
     window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${endereco}, ${cidade}`)}`, '_blank');
   };
 
+  const handleImportarObras = async () => {
+    if (!urlImportacao || !urlImportacao.includes('docs.google.com/spreadsheets')) {
+      toast.error('URL inválida do Google Sheets');
+      return;
+    }
+
+    setImportando(true);
+    try {
+      const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+      const API = `${BACKEND_URL}/api`;
+      
+      const response = await axios.post(`${API}/importar-obras-sheets`, null, {
+        params: { sheet_url: urlImportacao }
+      });
+
+      toast.success(`Importação concluída! ${response.data.obras_importadas} obras e ${response.data.clientes_importados} clientes importados.`);
+      setShowImportar(false);
+      
+      // Recarregar dados
+      carregarDadosMockados();
+    } catch (error) {
+      console.error('Erro na importação:', error);
+      toast.error(error.response?.data?.detail || 'Erro ao importar obras. Verifique se a planilha está pública.');
+    } finally {
+      setImportando(false);
+    }
+  };
+
   const kpis = obterKPIs();
   const cidades = [...new Set(obras.map(o => o.cidade))].sort();
 
