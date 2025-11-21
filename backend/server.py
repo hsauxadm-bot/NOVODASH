@@ -919,10 +919,11 @@ async def importar_cliente_pdf(file: UploadFile = File(...), user: User = Depend
         
         # Extrair central (VASILHAME)
         # Formato: "VASILHAME BRANCO B190 (420LBS) 190 KG - UN 1075 GLP 2.1 1 245,000"
+        # O número após "UN" e antes de "GLP" é a quantidade
         central_match = re.search(
-            r'VASILHAME\s+[A-Z]+\s+(B\d+)[^0-9]*(\d+)\s*KG.*?(\d+)\s+GLP',
+            r'(B\d+).*?(\d+)\s*KG.*?UN\s+(\d+)\s+GLP',
             full_text,
-            re.IGNORECASE | re.DOTALL
+            re.IGNORECASE
         )
         
         if central_match:
