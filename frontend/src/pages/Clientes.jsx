@@ -390,6 +390,177 @@ const Clientes = () => {
         )}
       </div>
 
+      {/* Modal de Importação PDF */}
+      <Dialog open={importPdfDialogOpen} onOpenChange={setImportPdfDialogOpen}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold">Importar Cliente de PDF (RG-CO.22.03)</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div>
+              <p className="text-sm text-slate-600 mb-4">
+                Selecione um arquivo PDF do formulário de Registro de Requisição de Projeto.
+              </p>
+              <div className="border-2 border-dashed border-slate-300 rounded-lg p-8 text-center hover:border-red-500 transition-colors">
+                <FileText className="mx-auto h-12 w-12 text-slate-400 mb-4" />
+                <label htmlFor="pdf-file-upload" className="cursor-pointer">
+                  <span className="text-red-600 hover:text-red-700 font-medium">
+                    Clique para selecionar
+                  </span>
+                  <span className="text-slate-600"> ou arraste o arquivo PDF aqui</span>
+                  <input
+                    id="pdf-file-upload"
+                    type="file"
+                    accept=".pdf"
+                    onChange={handlePdfFileChange}
+                    className="hidden"
+                    disabled={importingPdf}
+                  />
+                </label>
+                {selectedPdfFile && (
+                  <p className="mt-4 text-sm text-slate-700">
+                    <strong>Arquivo selecionado:</strong> {selectedPdfFile.name}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {!pdfData && (
+              <div className="flex justify-center">
+                <Button
+                  onClick={handleProcessPdf}
+                  disabled={importingPdf || !selectedPdfFile}
+                  className="bg-red-600 hover:bg-red-700"
+                >
+                  {importingPdf ? (
+                    <>
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                      Processando...
+                    </>
+                  ) : (
+                    <>
+                      <FileText className="mr-2 h-4 w-4" />
+                      Processar PDF
+                    </>
+                  )}
+                </Button>
+              </div>
+            )}
+
+            {pdfData && (
+              <div className="space-y-4">
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                  <h4 className="font-semibold text-sm text-green-900 mb-2">✓ PDF Processado com Sucesso!</h4>
+                  <p className="text-xs text-green-800">Revise os dados extraídos abaixo e confirme a importação.</p>
+                </div>
+
+                <div className="bg-slate-50 rounded-lg p-4 space-y-3">
+                  <h4 className="font-semibold text-slate-900 mb-3">Dados Extraídos:</h4>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-xs font-medium text-slate-600">BIC</label>
+                      <p className="text-sm text-slate-900">{pdfData.bic || '-'}</p>
+                    </div>
+                    <div>
+                      <label className="text-xs font-medium text-slate-600">CNPJ</label>
+                      <p className="text-sm text-slate-900">{pdfData.cnpj || '-'}</p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-medium text-slate-600">Razão Social</label>
+                    <p className="text-sm text-slate-900 font-semibold">{pdfData.razao_social || '-'}</p>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-medium text-slate-600">Nome Fantasia</label>
+                    <p className="text-sm text-slate-900">{pdfData.nome_fantasia || '-'}</p>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-medium text-slate-600">Endereço Completo</label>
+                    <p className="text-sm text-slate-900">{pdfData.endereco || '-'}</p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-xs font-medium text-slate-600">Email</label>
+                      <p className="text-sm text-slate-900">{pdfData.email || '-'}</p>
+                    </div>
+                    <div>
+                      <label className="text-xs font-medium text-slate-600">Telefone</label>
+                      <p className="text-sm text-slate-900">{pdfData.telefone || '-'}</p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-medium text-slate-600">Central</label>
+                    <p className="text-sm text-slate-900">{pdfData.central || '-'}</p>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-medium text-slate-600">Materiais Previstos</label>
+                    <p className="text-sm text-slate-900">{pdfData.materiais_previstos || '-'}</p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-xs font-medium text-slate-600">Data Prevista de Início</label>
+                      <p className="text-sm text-slate-900">{pdfData.data_prevista_inicio || '-'}</p>
+                    </div>
+                    <div>
+                      <label className="text-xs font-medium text-slate-600">Consultor</label>
+                      <p className="text-sm text-slate-900">{pdfData.consultor || '-'}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                  <p className="text-sm text-yellow-800">
+                    <strong>⚠️ Atenção:</strong> Verifique se os dados foram extraídos corretamente. Após confirmar, um novo cliente será criado no sistema.
+                  </p>
+                </div>
+
+                <div className="flex justify-end space-x-2 pt-4">
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setPdfData(null);
+                      setSelectedPdfFile(null);
+                    }}
+                  >
+                    Processar Outro PDF
+                  </Button>
+                  <Button
+                    onClick={handleConfirmPdfImport}
+                    className="bg-green-600 hover:bg-green-700"
+                  >
+                    <Plus className="mr-2 h-4 w-4" />
+                    Confirmar e Criar Cliente
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {!pdfData && (
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setImportPdfDialogOpen(false);
+                    setSelectedPdfFile(null);
+                  }}
+                  disabled={importingPdf}
+                >
+                  Cancelar
+                </Button>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Modal de Importação */}
       <Dialog open={importDialogOpen} onOpenChange={setImportDialogOpen}>
         <DialogContent className="max-w-2xl">
