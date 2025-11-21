@@ -358,35 +358,95 @@ const Clientes = () => {
             <DialogHeader>
               <DialogTitle>Criar Novo Cliente</DialogTitle>
             </DialogHeader>
-            <form onSubmit={handleCreateCliente} className="space-y-4">
-              <div>
-                <Label htmlFor="nome">Nome / Razão Social</Label>
-                <Input
-                  id="nome"
-                  value={formData.nome}
-                  onChange={(e) => setFormData({...formData, nome: e.target.value})}
-                  placeholder="Nome do cliente"
-                  required
-                />
+            <form onSubmit={handleCreateCliente} className="space-y-4 max-h-[70vh] overflow-y-auto pr-2">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="nome">Nome / Razão Social *</Label>
+                  <Input
+                    id="nome"
+                    value={formData.nome}
+                    onChange={(e) => setFormData({...formData, nome: e.target.value})}
+                    placeholder="Nome do cliente"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="nome_fantasia">Nome Fantasia</Label>
+                  <Input
+                    id="nome_fantasia"
+                    value={formData.nome_fantasia}
+                    onChange={(e) => setFormData({...formData, nome_fantasia: e.target.value})}
+                    placeholder="Nome fantasia"
+                  />
+                </div>
               </div>
 
               <div>
-                <Label htmlFor="tipo">Tipo de Cliente</Label>
-                <Select value={formData.tipo} onValueChange={(value) => setFormData({...formData, tipo: value})} required>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="residencial">Residencial</SelectItem>
-                    <SelectItem value="comercial">Comercial</SelectItem>
-                    <SelectItem value="industrial">Industrial</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Label htmlFor="cnpj_cpf">CNPJ/CPF</Label>
+                <Input
+                  id="cnpj_cpf"
+                  value={formData.cnpj_cpf}
+                  onChange={(e) => setFormData({...formData, cnpj_cpf: e.target.value})}
+                  placeholder="00.000.000/0000-00 ou 000.000.000-00"
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <Label htmlFor="cep">CEP</Label>
+                  <Input
+                    id="cep"
+                    value={formData.cep}
+                    onChange={(e) => setFormData({...formData, cep: e.target.value})}
+                    onBlur={(e) => buscarCEP(e.target.value)}
+                    placeholder="00000-000"
+                    maxLength="9"
+                  />
+                </div>
+                <div className="col-span-2">
+                  <Label htmlFor="logradouro">Logradouro</Label>
+                  <Input
+                    id="logradouro"
+                    value={formData.logradouro}
+                    onChange={(e) => setFormData({...formData, logradouro: e.target.value})}
+                    placeholder="Rua, Av, etc"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <Label htmlFor="numero">Número</Label>
+                  <Input
+                    id="numero"
+                    value={formData.numero}
+                    onChange={(e) => setFormData({...formData, numero: e.target.value})}
+                    placeholder="123"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="bairro">Bairro</Label>
+                  <Input
+                    id="bairro"
+                    value={formData.bairro}
+                    onChange={(e) => setFormData({...formData, bairro: e.target.value})}
+                    placeholder="Bairro"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="cidade">Cidade</Label>
+                  <Input
+                    id="cidade"
+                    value={formData.cidade}
+                    onChange={(e) => setFormData({...formData, cidade: e.target.value})}
+                    placeholder="Cidade"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="email">E-mail</Label>
                   <Input
                     id="email"
                     type="email"
@@ -395,9 +455,8 @@ const Clientes = () => {
                     placeholder="email@exemplo.com"
                   />
                 </div>
-
                 <div>
-                  <Label htmlFor="telefone">Telefone</Label>
+                  <Label htmlFor="telefone">Telefone *</Label>
                   <Input
                     id="telefone"
                     value={formData.telefone}
@@ -409,19 +468,18 @@ const Clientes = () => {
               </div>
 
               <div>
-                <Label htmlFor="endereco">Endereço Completo</Label>
+                <Label htmlFor="ponto_focal">Ponto Focal</Label>
                 <Input
-                  id="endereco"
-                  value={formData.endereco}
-                  onChange={(e) => setFormData({...formData, endereco: e.target.value})}
-                  placeholder="Rua, número, bairro, cidade, estado"
-                  required
+                  id="ponto_focal"
+                  value={formData.ponto_focal}
+                  onChange={(e) => setFormData({...formData, ponto_focal: e.target.value})}
+                  placeholder="Nome do contato principal"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="os">Número da OS (6 dígitos)</Label>
+                  <Label htmlFor="os">Número OS (6 dígitos)</Label>
                   <Input
                     id="os"
                     value={formData.os}
@@ -444,13 +502,58 @@ const Clientes = () => {
               </div>
 
               <div>
-                <Label htmlFor="geolocalizacao">Geolocalização (latitude, longitude)</Label>
+                <Label htmlFor="geolocalizacao">Geolocalização</Label>
                 <Input
                   id="geolocalizacao"
                   value={formData.geolocalizacao}
                   onChange={(e) => setFormData({...formData, geolocalizacao: e.target.value})}
                   placeholder="-16.442570935541184, -39.07728506068524"
                 />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="quantidade_cilindros">Quantidade de Cilindros</Label>
+                  <Input
+                    id="quantidade_cilindros"
+                    type="number"
+                    value={formData.quantidade_cilindros}
+                    onChange={(e) => setFormData({...formData, quantidade_cilindros: e.target.value})}
+                    placeholder="0"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="quantidade_tubulacao_estimada">Tubulação Estimada (m)</Label>
+                  <Input
+                    id="quantidade_tubulacao_estimada"
+                    type="number"
+                    step="0.01"
+                    value={formData.quantidade_tubulacao_estimada}
+                    onChange={(e) => setFormData({...formData, quantidade_tubulacao_estimada: e.target.value})}
+                    placeholder="0.00"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="consultor_comercial">Consultor Comercial</Label>
+                  <Input
+                    id="consultor_comercial"
+                    value={formData.consultor_comercial}
+                    onChange={(e) => setFormData({...formData, consultor_comercial: e.target.value})}
+                    placeholder="Nome do consultor"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="data_prevista_inicio">Data Prevista Início Consumo</Label>
+                  <Input
+                    id="data_prevista_inicio"
+                    type="date"
+                    value={formData.data_prevista_inicio}
+                    onChange={(e) => setFormData({...formData, data_prevista_inicio: e.target.value})}
+                  />
+                </div>
               </div>
 
               <div className="flex justify-end space-x-2 pt-4">
