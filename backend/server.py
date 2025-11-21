@@ -617,24 +617,28 @@ async def aprovar_despesa(
 
 @api_router.get("/dashboard/kpis")
 async def get_kpis(user: User = Depends(require_role([UserRole.admin, UserRole.financeiro]))):
-    # Count OS by status
-    total_os = await db.ordens_servico.count_documents({})
-    os_abertas = await db.ordens_servico.count_documents({"status": {"$in": ["pendente", "em_deslocamento", "em_execucao", "pausada"]}})
-    os_concluidas = await db.ordens_servico.count_documents({"status": "concluida"})
-    
-    # Mock financial data
-    receita_mes = 45780.00
-    despesa_mes = 28340.50
-    resultado = receita_mes - despesa_mes
-    
-    return {
-        "total_os": total_os,
-        "os_abertas": os_abertas,
-        "os_concluidas_mes": os_concluidas,
-        "receita_mes": receita_mes,
-        "despesa_mes": despesa_mes,
-        "resultado": resultado
-    }
+    try:
+        # Count OS by status
+        total_os = await db.ordens_servico.count_documents({})
+        os_abertas = await db.ordens_servico.count_documents({"status": {"$in": ["pendente", "em_deslocamento", "em_execucao", "pausada"]}})
+        os_concluidas = await db.ordens_servico.count_documents({"status": "concluida"})
+        
+        # Mock financial data
+        receita_mes = 45780.00
+        despesa_mes = 28340.50
+        resultado = receita_mes - despesa_mes
+        
+        return {
+            "total_os": total_os,
+            "os_abertas": os_abertas,
+            "os_concluidas_mes": os_concluidas,
+            "receita_mes": receita_mes,
+            "despesa_mes": despesa_mes,
+            "resultado": resultado
+        }
+    except Exception as e:
+        logger.error(f"Error in get_kpis: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 @api_router.get("/dashboard/os-stats")
 async def get_os_stats(user: User = Depends(require_auth)):
