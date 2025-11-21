@@ -167,16 +167,7 @@ const Clientes = () => {
       toast.success('Cliente atualizado com sucesso!');
       setEditDialogOpen(false);
       setEditingCliente(null);
-      setFormData({
-        nome: '',
-        tipo: 'residencial',
-        email: '',
-        telefone: '',
-        endereco: '',
-        os: '',
-        valor_orcado: '',
-        geolocalizacao: ''
-      });
+      setFormData(initialFormData);
       
       fetchClientes();
     } catch (error) {
