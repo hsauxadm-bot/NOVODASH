@@ -12,7 +12,8 @@ import {
   Menu,
   X,
   LogOut,
-  Settings
+  Settings,
+  Building2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
