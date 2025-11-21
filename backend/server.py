@@ -490,6 +490,108 @@ async def create_cliente(cliente: Cliente, user: User = Depends(require_auth)):
     await db.clientes.insert_one(doc)
     return cliente
 
+@api_router.put("/clientes/{cliente_id}", response_model=Cliente)
+async def update_cliente(cliente_id: str, cliente_update: dict, user: User = Depends(require_auth)):
+    """Atualizar dados de um cliente"""
+    # Não permitir alteração de alguns campos críticos
+    campos_proibidos = ["id", "numero_cliente", "created_at"]
+    for campo in campos_proibidos:
+        if campo in cliente_update:
+            del cliente_update[campo]
+    
+    # Atualizar cliente
+    result = await db.clientes.update_one(
+        {"id": cliente_id},
+        {"$set": cliente_update}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Cliente não encontrado")
+    
+    # Buscar e retornar cliente atualizado
+    cliente = await db.clientes.find_one({"id": cliente_id}, {"_id": 0})
+    return cliente
+
+@api_router.post("/clientes/{cliente_id}/ativar-os")
+async def ativar_os(cliente_id: str, user: User = Depends(require_auth)):
+    """Ativar Ordem de Serviço de um cliente"""
+    # Verificar se cliente existe
+    cliente = await db.clientes.find_one({"id": cliente_id}, {"_id": 0})
+    if not cliente:
+        raise HTTPException(status_code=404, detail="Cliente não encontrado")
+    
+    # Verificar se OS já está ativada
+    if cliente.get("os_ativada"):
+        raise HTTPException(status_code=400, detail="OS já está ativada")
+    
+    # Verificar se campos obrigatórios estão preenchidos
+    if not cliente.get("os"):
+        raise HTTPException(status_code=400, detail="Número da OS é obrigatório")
+    
+    # Ativar OS e marcar primeira etapa (OS RECEBIDA) com data atual
+    data_atual = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    
+    update_data = {
+        "os_ativada": True
+    }
+    
+    # Se tem etapas, marcar primeira como concluída
+    if cliente.get("etapas") and len(cliente["etapas"]) > 0:
+        cliente["etapas"][0]["data_conclusao"] = data_atual
+        cliente["etapas"][0]["concluida"] = True
+        update_data["etapas"] = cliente["etapas"]
+        update_data["percentual_conclusao"] = 8.33  # 1 de 12 etapas
+    
+    await db.clientes.update_one(
+        {"id": cliente_id},
+        {"$set": update_data}
+    )
+    
+    return {"success": True, "message": "OS ativada com sucesso"}
+
+@api_router.put("/clientes/{cliente_id}/etapas/{etapa_index}")
+async def atualizar_etapa(
+    cliente_id: str, 
+    etapa_index: int, 
+    etapa_data: dict,
+    user: User = Depends(require_auth)
+):
+    """Atualizar uma etapa específica da obra"""
+    # Buscar cliente
+    cliente = await db.clientes.find_one({"id": cliente_id}, {"_id": 0})
+    if not cliente:
+        raise HTTPException(status_code=404, detail="Cliente não encontrado")
+    
+    if not cliente.get("etapas") or etapa_index >= len(cliente["etapas"]):
+        raise HTTPException(status_code=404, detail="Etapa não encontrada")
+    
+    # Atualizar etapa
+    cliente["etapas"][etapa_index].update(etapa_data)
+    
+    # Se marcou como concluída, garantir que tem data
+    if etapa_data.get("concluida") and not cliente["etapas"][etapa_index].get("data_conclusao"):
+        cliente["etapas"][etapa_index]["data_conclusao"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    
+    # Calcular percentual de conclusão (12 etapas, cada uma vale 8.33%)
+    etapas_concluidas = sum(1 for etapa in cliente["etapas"] if etapa.get("concluida"))
+    percentual = round(etapas_concluidas * 8.33, 2)
+    
+    # Atualizar no banco
+    await db.clientes.update_one(
+        {"id": cliente_id},
+        {"$set": {
+            "etapas": cliente["etapas"],
+            "percentual_conclusao": percentual
+        }}
+    )
+    
+    return {
+        "success": True, 
+        "message": "Etapa atualizada com sucesso",
+        "percentual_conclusao": percentual
+    }
+
+
 @api_router.get("/leads", response_model=List[Lead])
 async def get_leads(user: User = Depends(require_auth)):
     leads = await db.leads.find({}, {"_id": 0}).to_list(1000)
