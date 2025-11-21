@@ -1,50 +1,85 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import { useEffect, useState } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import axios from 'axios';
+import '@/App.css';
+import { Toaster } from '@/components/ui/sonner';
+
+// Layouts
+import Layout from '@/components/Layout';
+
+// Pages
+import Login from '@/pages/Login';
+import Dashboard from '@/pages/Dashboard';
+import Clientes from '@/pages/Clientes';
+import OrdemServico from '@/pages/OrdemServico';
+import OrdemServicoDetalhes from '@/pages/OrdemServicoDetalhes';
+import TecnicoApp from '@/pages/TecnicoApp';
+import DespesasCampo from '@/pages/DespesasCampo';
+import Leads from '@/pages/Leads';
+import Orcamentos from '@/pages/Orcamentos';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
+// Configure axios to send cookies
+axios.defaults.withCredentials = true;
+
+function App() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    checkAuth();
+  }, []);
+
+  const checkAuth = async () => {
     try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
+      const response = await axios.get(`${API}/auth/me`);
+      setUser(response.data);
+    } catch (error) {
+      console.log('Not authenticated');
+      setUser(null);
+    } finally {
+      setLoading(false);
     }
   };
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen bg-slate-50">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
 
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
-
-function App() {
   return (
     <div className="App">
+      <Toaster position="top-right" />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
+          <Route path="/login" element={user ? <Navigate to="/" /> : <Login setUser={setUser} />} />
+          
+          <Route
+            path="/*"
+            element={
+              user ? (
+                <Layout user={user} setUser={setUser}>
+                  <Routes>
+                    <Route path="/" element={<Dashboard user={user} />} />
+                    <Route path="/clientes" element={<Clientes />} />
+                    <Route path="/os" element={<OrdemServico user={user} />} />
+                    <Route path="/os/:id" element={<OrdemServicoDetalhes user={user} />} />
+                    <Route path="/tecnico" element={<TecnicoApp user={user} />} />
+                    <Route path="/despesas" element={<DespesasCampo user={user} />} />
+                    <Route path="/leads" element={<Leads />} />
+                    <Route path="/orcamentos" element={<Orcamentos />} />
+                  </Routes>
+                </Layout>
+              ) : (
+                <Navigate to="/login" />
+              )
+            }
+          />
         </Routes>
       </BrowserRouter>
     </div>
