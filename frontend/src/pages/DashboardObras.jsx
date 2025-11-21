@@ -60,7 +60,7 @@ const DashboardObras = ({ user }) => {
   const isAdmin = user?.role === 'admin';
 
   useEffect(() => {
-    carregarDadosMockados();
+    carregarObras();
   }, []);
 
   useEffect(() => {
