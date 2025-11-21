@@ -388,6 +388,40 @@ const DashboardObras = ({ user }) => {
     );
   }
 
+
+  const handleAtualizarEtapa = async (etapaIndex, data_conclusao) => {
+    if (!obraSelecionada) return;
+    
+    try {
+      const response = await axios.put(
+        `${API}/clientes/${obraSelecionada.id}/etapas/${etapaIndex}`,
+        {
+          data_conclusao: data_conclusao,
+          concluida: !!data_conclusao
+        }
+      );
+      
+      toast.success('Etapa atualizada com sucesso!');
+      
+      // Recarregar obras
+      await carregarObras();
+      
+      // Atualizar obra selecionada
+      const obraAtualizada = await axios.get(`${API}/clientes`);
+      const obra = obraAtualizada.data.find(c => c.id === obraSelecionada.id);
+      if (obra) {
+        setObraSelecionada({
+          ...obraSelecionada,
+          etapas: obra.etapas,
+          percentual_conclusao: obra.percentual_conclusao
+        });
+      }
+    } catch (error) {
+      console.error('Erro ao atualizar etapa:', error);
+      toast.error('Erro ao atualizar etapa');
+    }
+  };
+
   return (
     <div className={`dashboard-obras ${darkMode ? 'dark-mode' : ''}`}>
       {/* Header */}
