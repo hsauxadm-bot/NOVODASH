@@ -110,6 +110,60 @@ const Clientes = () => {
     }
   };
 
+  const handleEditCliente = (cliente) => {
+    setEditingCliente(cliente);
+    setFormData({
+      nome: cliente.nome,
+      tipo: cliente.tipo,
+      email: cliente.email || '',
+      telefone: cliente.telefone,
+      endereco: cliente.endereco,
+      os: cliente.os || '',
+      valor_orcado: cliente.valor_orcado || '',
+      geolocalizacao: cliente.geolocalizacao || ''
+    });
+    setEditDialogOpen(true);
+  };
+
+  const handleUpdateCliente = async (e) => {
+    e.preventDefault();
+    
+    try {
+      await axios.put(`${API}/clientes/${editingCliente.id}`, formData);
+      
+      toast.success('Cliente atualizado com sucesso!');
+      setEditDialogOpen(false);
+      setEditingCliente(null);
+      setFormData({
+        nome: '',
+        tipo: 'residencial',
+        email: '',
+        telefone: '',
+        endereco: '',
+        os: '',
+        valor_orcado: '',
+        geolocalizacao: ''
+      });
+      
+      fetchClientes();
+    } catch (error) {
+      console.error('Error updating cliente:', error);
+      toast.error('Erro ao atualizar cliente');
+    }
+  };
+
+  const handleAtivarOS = async (clienteId) => {
+    try {
+      await axios.post(`${API}/clientes/${clienteId}/ativar-os`);
+      toast.success('OS ativada com sucesso! Cliente adicionado ao Dashboard de Obras.');
+      fetchClientes();
+    } catch (error) {
+      console.error('Error ativando OS:', error);
+      toast.error(error.response?.data?.detail || 'Erro ao ativar OS');
+    }
+  };
+
+
   const handleFileChange = (event) => {
     const file = event.target.files[0];
     if (file) {
