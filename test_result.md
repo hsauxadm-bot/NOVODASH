@@ -190,8 +190,7 @@ metadata:
   run_ui: true
 
 test_plan:
-  current_focus:
-    - "Importador de Cliente via PDF"
+  current_focus: []
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
