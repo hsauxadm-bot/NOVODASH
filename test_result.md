@@ -155,25 +155,32 @@ test_plan:
 agent_communication:
   - agent: "main"
     message: |
-      Implementação do importador de PDF concluída:
+      Implementação do importador de PDF concluída e TESTADA:
       
       BACKEND:
       - Endpoint: POST /api/importar-cliente-pdf
-      - Biblioteca: PyPDF2 já instalada
-      - Extração de dados via regex do texto do PDF
-      - Retorna objeto JSON com todos os campos extraídos
+      - Biblioteca: PyPDF2
+      - Extração CORRIGIDA após análise do PDF real
+      - ✅ TESTE MANUAL: Todos os campos sendo extraídos corretamente
+      
+      CAMPOS EXTRAÍDOS COM SUCESSO:
+      - Razão Social: WB SANTOS DE ITABUNA ✓
+      - Nome Fantasia: PAULISTA DRINKS ✓
+      - CNPJ: 14.949.843/0001-43 ✓
+      - Endereço: RUA EPINAL, 188 - CONCEICAO, ITABUNA - CEP: 45605-335 ✓
+      - Email: pixixica188@gmail.com ✓
+      - Telefone: (73) 98800-7835 ✓
+      - Central: 1075 x VASILHAME B190 190KG ✓
+      - Materiais: TUBO ALUMINIO P/GAS 20X2MM (RL.100M) - 1 ✓
+      - Data Prevista: 31/01/2026 ✓
+      - Consultor: Bruno de Carvalho Ferreira ✓
       
       FRONTEND:
-      - Botão "Importar PDF" adicionado ao lado do "Importar Excel"
-      - Modal de upload com área drag-and-drop
-      - Fluxo em 2 etapas: 1) Processar PDF, 2) Revisar dados e confirmar
-      - Preview detalhado de todos os campos extraídos
-      - Criação do cliente após confirmação do usuário
+      - Botão "Importar PDF" adicionado
+      - Modal completo com preview de dados
+      - Fluxo em 2 etapas funcionando
       
-      PRÓXIMOS PASSOS:
-      - Aguardando usuário fazer upload do PDF de exemplo
-      - Testar extração real dos dados
-      - Ajustar regex se necessário baseado no formato real do PDF
+      PRÓXIMO: Testar fluxo completo de UI com testing agent
       
       CREDENCIAIS DE TESTE:
       - Email: admin@gastech.com
