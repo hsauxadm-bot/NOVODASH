@@ -104,11 +104,14 @@ const Clientes = () => {
       
       toast.success('Cliente criado com sucesso!');
       setDialogOpen(false);
-      setFormData({
-        nome: '',
-        tipo: 'residencial',
-        email: '',
-        telefone: '',
+      setFormData(initialFormData);
+      
+      fetchClientes();
+    } catch (error) {
+      console.error('Error creating cliente:', error);
+      toast.error('Erro ao criar cliente');
+    }
+  };
 
   const buscarCEP = async (cep) => {
     // Remover caracteres não numéricos
@@ -137,19 +140,6 @@ const Clientes = () => {
     } catch (error) {
       console.error('Erro ao buscar CEP:', error);
       toast.error('Erro ao buscar CEP');
-    }
-  };
-
-        endereco: '',
-        os: '',
-        valor_orcado: '',
-        geolocalizacao: ''
-      });
-      
-      fetchClientes();
-    } catch (error) {
-      console.error('Error creating cliente:', error);
-      toast.error('Erro ao criar cliente');
     }
   };
 
