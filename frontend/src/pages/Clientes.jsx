@@ -146,14 +146,24 @@ const Clientes = () => {
   const handleEditCliente = (cliente) => {
     setEditingCliente(cliente);
     setFormData({
-      nome: cliente.nome,
-      tipo: cliente.tipo,
+      nome: cliente.nome || '',
+      nome_fantasia: cliente.nome_fantasia || '',
+      cnpj_cpf: cliente.cnpj_cpf || '',
+      cep: cliente.cep || '',
+      logradouro: cliente.logradouro || '',
+      numero: cliente.numero || '',
+      bairro: cliente.bairro || '',
+      cidade: cliente.cidade || '',
       email: cliente.email || '',
-      telefone: cliente.telefone,
-      endereco: cliente.endereco,
+      telefone: cliente.telefone || '',
+      ponto_focal: cliente.ponto_focal || '',
       os: cliente.os || '',
       valor_orcado: cliente.valor_orcado || '',
-      geolocalizacao: cliente.geolocalizacao || ''
+      geolocalizacao: cliente.geolocalizacao || '',
+      quantidade_cilindros: cliente.quantidade_cilindros || '',
+      quantidade_tubulacao_estimada: cliente.quantidade_tubulacao_estimada || '',
+      consultor_comercial: cliente.consultor_comercial || '',
+      data_prevista_inicio: cliente.data_prevista_inicio || ''
     });
     setEditDialogOpen(true);
   };
