@@ -17,6 +17,7 @@ import TecnicoApp from '@/pages/TecnicoApp';
 import DespesasCampo from '@/pages/DespesasCampo';
 import Leads from '@/pages/Leads';
 import Orcamentos from '@/pages/Orcamentos';
+import DashboardObras from '@/pages/DashboardObras';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
