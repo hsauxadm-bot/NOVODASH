@@ -1,0 +1,301 @@
+import { useEffect, useState } from 'react';
+import axios from 'axios';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Navigation, Play, Pause, CheckCircle, MapPin } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { toast } from 'sonner';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+const TecnicoApp = ({ user }) => {
+  const [ordens, setOrdens] = useState([]);
+  const [selectedOS, setSelectedOS] = useState(null);
+  const [checklistOpen, setChecklistOpen] = useState(false);
+  const [checklist, setChecklist] = useState({
+    items: [
+      { item: 'Verificação de vazamentos', status: 'na' },
+      { item: 'Pressão do sistema', status: 'na' },
+      { item: 'Estado das conexões', status: 'na' },
+      { item: 'Teste de segurança', status: 'na' },
+    ],
+    observacoes: ''
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchOrdens();
+  }, []);
+
+  const fetchOrdens = async () => {
+    try {
+      const response = await axios.get(`${API}/os`);
+      // Only show OS assigned to this technician and not completed
+      const minhasOS = response.data.filter(os => 
+        os.tecnico_id === user.id && !['concluida', 'faturada'].includes(os.status)
+      );
+      setOrdens(minhasOS);
+    } catch (error) {
+      console.error('Error fetching OS:', error);
+      toast.error('Erro ao carregar ordens');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const updateStatus = async (osId, newStatus) => {
+    try {
+      await axios.patch(`${API}/os/${osId}/status`, { status: newStatus });
+      toast.success('Status atualizado!');
+      fetchOrdens();
+    } catch (error) {
+      console.error('Error updating status:', error);
+      toast.error('Erro ao atualizar status');
+    }
+  };
+
+  const handleOpenChecklist = (os) => {
+    setSelectedOS(os);
+    setChecklistOpen(true);
+  };
+
+  const handleSaveChecklist = async () => {
+    try {
+      await axios.post(`${API}/os/${selectedOS.id}/checklist`, checklist);
+      await updateStatus(selectedOS.id, 'concluida');
+      
+      toast.success('OS concluída com sucesso!');
+      setChecklistOpen(false);
+      setSelectedOS(null);
+      
+      // Reset checklist
+      setChecklist({
+        items: [
+          { item: 'Verificação de vazamentos', status: 'na' },
+          { item: 'Pressão do sistema', status: 'na' },
+          { item: 'Estado das conexões', status: 'na' },
+          { item: 'Teste de segurança', status: 'na' },
+        ],
+        observacoes: ''
+      });
+      
+      fetchOrdens();
+    } catch (error) {
+      console.error('Error saving checklist:', error);
+      toast.error('Erro ao salvar checklist');
+    }
+  };
+
+  const updateChecklistItem = (index, status) => {
+    const newItems = [...checklist.items];
+    newItems[index].status = status;
+    setChecklist({ ...checklist, items: newItems });
+  };
+
+  const openMaps = (endereco, lat, lng) => {
+    if (lat && lng) {
+      window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`, '_blank');
+    } else {
+      window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(endereco)}`, '_blank');
+    }
+  };
+
+  const getStatusLabel = (status) => {
+    const labels = {
+      pendente: 'Pendente',
+      em_deslocamento: 'Em Deslocamento',
+      em_execucao: 'Em Execução',
+      pausada: 'Pausada'
+    };
+    return labels[status] || status;
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 pb-20">
+      <div>
+        <h1 className="text-3xl font-bold text-slate-900" data-testid="tecnico-app-title">Minhas Ordens de Serviço</h1>
+        <p className="text-slate-600 mt-1">Gerencie suas OS em campo</p>
+      </div>
+
+      {ordens.length === 0 ? (
+        <Card>
+          <CardContent className="pt-6 text-center">
+            <p className="text-slate-500">Nenhuma ordem de serviço pendente</p>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 gap-4">
+          {ordens.map((os) => (
+            <Card key={os.id} className="shadow-md" data-testid={`tecnico-os-card-${os.id}`}>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-lg">{os.cliente_nome}</CardTitle>
+                  <Badge className="capitalize">{getStatusLabel(os.status)}</Badge>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <p className="text-sm text-slate-600">Tipo: <span className="font-medium text-slate-900">{os.tipo_servico}</span></p>
+                  <p className="text-sm text-slate-700 mt-2">{os.descricao}</p>
+                </div>
+
+                <div className="flex items-start space-x-2 text-sm">
+                  <MapPin className="h-4 w-4 text-slate-400 mt-0.5 flex-shrink-0" />
+                  <p className="text-slate-600">{os.endereco}</p>
+                </div>
+
+                {os.materiais_previstos && (
+                  <div className="bg-blue-50 p-3 rounded-lg">
+                    <p className="text-xs font-medium text-blue-900 mb-1">Materiais Necessários:</p>
+                    <p className="text-sm text-blue-800">{os.materiais_previstos}</p>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap gap-2 pt-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => openMaps(os.endereco, os.latitude, os.longitude)}
+                    data-testid={`route-button-${os.id}`}
+                  >
+                    <Navigation className="mr-2 h-4 w-4" />
+                    Ver Rota
+                  </Button>
+
+                  {os.status === 'pendente' && (
+                    <Button
+                      size="sm"
+                      onClick={() => updateStatus(os.id, 'em_deslocamento')}
+                      data-testid={`start-travel-${os.id}`}
+                    >
+                      <Play className="mr-2 h-4 w-4" />
+                      Iniciar Deslocamento
+                    </Button>
+                  )}
+
+                  {os.status === 'em_deslocamento' && (
+                    <Button
+                      size="sm"
+                      onClick={() => updateStatus(os.id, 'em_execucao')}
+                      className="bg-purple-600 hover:bg-purple-700"
+                      data-testid={`start-execution-${os.id}`}
+                    >
+                      <Play className="mr-2 h-4 w-4" />
+                      Iniciar Execução
+                    </Button>
+                  )}
+
+                  {os.status === 'em_execucao' && (
+                    <>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => updateStatus(os.id, 'pausada')}
+                      >
+                        <Pause className="mr-2 h-4 w-4" />
+                        Pausar
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={() => handleOpenChecklist(os)}
+                        className="bg-green-600 hover:bg-green-700"
+                        data-testid={`complete-button-${os.id}`}
+                      >
+                        <CheckCircle className="mr-2 h-4 w-4" />
+                        Concluir
+                      </Button>
+                    </>
+                  )}
+
+                  {os.status === 'pausada' && (
+                    <Button
+                      size="sm"
+                      onClick={() => updateStatus(os.id, 'em_execucao')}
+                    >
+                      <Play className="mr-2 h-4 w-4" />
+                      Retomar
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* Checklist Dialog */}
+      <Dialog open={checklistOpen} onOpenChange={setChecklistOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Checklist de Conclusão</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-6 max-h-[60vh] overflow-y-auto">
+            <div className="space-y-4">
+              {checklist.items.map((item, index) => (
+                <div key={index} className="border border-slate-200 rounded-lg p-4">
+                  <Label className="text-sm font-medium text-slate-900 mb-3 block">
+                    {item.item}
+                  </Label>
+                  <RadioGroup
+                    value={item.status}
+                    onValueChange={(value) => updateChecklistItem(index, value)}
+                    className="flex space-x-4"
+                  >
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="ok" id={`${index}-ok`} />
+                      <Label htmlFor={`${index}-ok`} className="text-sm cursor-pointer">OK</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="nao_ok" id={`${index}-nao-ok`} />
+                      <Label htmlFor={`${index}-nao-ok`} className="text-sm cursor-pointer">Não OK</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="na" id={`${index}-na`} />
+                      <Label htmlFor={`${index}-na`} className="text-sm cursor-pointer">N/A</Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+              ))}
+            </div>
+
+            <div>
+              <Label htmlFor="observacoes">Observações</Label>
+              <Textarea
+                id="observacoes"
+                value={checklist.observacoes}
+                onChange={(e) => setChecklist({ ...checklist, observacoes: e.target.value })}
+                placeholder="Adicione observações sobre o serviço..."
+                rows={4}
+                className="mt-2"
+              />
+            </div>
+
+            <div className="flex justify-end space-x-2 pt-4">
+              <Button variant="outline" onClick={() => setChecklistOpen(false)}>
+                Cancelar
+              </Button>
+              <Button onClick={handleSaveChecklist} className="bg-green-600 hover:bg-green-700">
+                Finalizar OS
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default TecnicoApp;
