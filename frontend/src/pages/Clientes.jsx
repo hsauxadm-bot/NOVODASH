@@ -432,6 +432,123 @@ const Clientes = () => {
         </Dialog>
       </div>
 
+        {/* Modal de Edição */}
+        <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Editar Cliente</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleUpdateCliente} className="space-y-4">
+              <div>
+                <Label htmlFor="edit-nome">Nome / Razão Social</Label>
+                <Input
+                  id="edit-nome"
+                  value={formData.nome}
+                  onChange={(e) => setFormData({...formData, nome: e.target.value})}
+                  placeholder="Nome do cliente"
+                  required
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="edit-tipo">Tipo de Cliente</Label>
+                <Select value={formData.tipo} onValueChange={(value) => setFormData({...formData, tipo: value})} required>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="residencial">Residencial</SelectItem>
+                    <SelectItem value="comercial">Comercial</SelectItem>
+                    <SelectItem value="industrial">Industrial</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="edit-email">Email</Label>
+                  <Input
+                    id="edit-email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({...formData, email: e.target.value})}
+                    placeholder="email@exemplo.com"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="edit-telefone">Telefone</Label>
+                  <Input
+                    id="edit-telefone"
+                    value={formData.telefone}
+                    onChange={(e) => setFormData({...formData, telefone: e.target.value})}
+                    placeholder="(11) 99999-9999"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="edit-endereco">Endereço Completo</Label>
+                <Input
+                  id="edit-endereco"
+                  value={formData.endereco}
+                  onChange={(e) => setFormData({...formData, endereco: e.target.value})}
+                  placeholder="Rua, número, bairro, cidade, estado"
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="edit-os">Número da OS (6 dígitos)</Label>
+                  <Input
+                    id="edit-os"
+                    value={formData.os}
+                    onChange={(e) => setFormData({...formData, os: e.target.value})}
+                    placeholder="000000"
+                    maxLength="6"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="edit-valor_orcado">Valor Orçado (R$)</Label>
+                  <Input
+                    id="edit-valor_orcado"
+                    type="number"
+                    step="0.01"
+                    value={formData.valor_orcado}
+                    onChange={(e) => setFormData({...formData, valor_orcado: e.target.value})}
+                    placeholder="0.00"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="edit-geolocalizacao">Geolocalização (latitude, longitude)</Label>
+                <Input
+                  id="edit-geolocalizacao"
+                  value={formData.geolocalizacao}
+                  onChange={(e) => setFormData({...formData, geolocalizacao: e.target.value})}
+                  placeholder="-16.442570935541184, -39.07728506068524"
+                />
+              </div>
+
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button type="button" variant="outline" onClick={() => {
+                  setEditDialogOpen(false);
+                  setEditingCliente(null);
+                }}>
+                  Cancelar
+                </Button>
+                <Button type="submit" className="bg-blue-600 hover:bg-blue-700">
+                  Atualizar Cliente
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+
+
       {/* Search */}
       <div className="relative">
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 h-5 w-5" />
