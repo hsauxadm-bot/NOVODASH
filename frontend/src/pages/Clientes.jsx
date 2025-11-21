@@ -1,0 +1,256 @@
+import { useEffect, useState } from 'react';
+import axios from 'axios';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Plus, Search, Building, Home, Factory } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { toast } from 'sonner';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+const tipoIcons = {
+  residencial: Home,
+  comercial: Building,
+  industrial: Factory
+};
+
+const tipoColors = {
+  residencial: 'bg-blue-100 text-blue-800',
+  comercial: 'bg-purple-100 text-purple-800',
+  industrial: 'bg-orange-100 text-orange-800'
+};
+
+const Clientes = () => {
+  const [clientes, setClientes] = useState([]);
+  const [filteredClientes, setFilteredClientes] = useState([]);
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  
+  const [formData, setFormData] = useState({
+    nome: '',
+    tipo: 'residencial',
+    email: '',
+    telefone: '',
+    endereco: ''
+  });
+
+  useEffect(() => {
+    fetchClientes();
+  }, []);
+
+  useEffect(() => {
+    if (search) {
+      const filtered = clientes.filter(cliente => 
+        cliente.nome.toLowerCase().includes(search.toLowerCase()) ||
+        cliente.email?.toLowerCase().includes(search.toLowerCase()) ||
+        cliente.telefone.includes(search) ||
+        cliente.endereco.toLowerCase().includes(search.toLowerCase())
+      );
+      setFilteredClientes(filtered);
+    } else {
+      setFilteredClientes(clientes);
+    }
+  }, [search, clientes]);
+
+  const fetchClientes = async () => {
+    try {
+      const response = await axios.get(`${API}/clientes`);
+      setClientes(response.data);
+      setFilteredClientes(response.data);
+    } catch (error) {
+      console.error('Error fetching clientes:', error);
+      toast.error('Erro ao carregar clientes');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCreateCliente = async (e) => {
+    e.preventDefault();
+    
+    try {
+      await axios.post(`${API}/clientes`, formData);
+      
+      toast.success('Cliente criado com sucesso!');
+      setDialogOpen(false);
+      setFormData({
+        nome: '',
+        tipo: 'residencial',
+        email: '',
+        telefone: '',
+        endereco: ''
+      });
+      
+      fetchClientes();
+    } catch (error) {
+      console.error('Error creating cliente:', error);
+      toast.error('Erro ao criar cliente');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-900" data-testid="clientes-page-title">Clientes</h1>
+          <p className="text-slate-600 mt-1">Gerencie sua base de clientes</p>
+        </div>
+        
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogTrigger asChild>
+            <Button className="bg-blue-600 hover:bg-blue-700" data-testid="add-cliente-button">
+              <Plus className="mr-2 h-4 w-4" />
+              Novo Cliente
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Criar Novo Cliente</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleCreateCliente} className="space-y-4">
+              <div>
+                <Label htmlFor="nome">Nome / Razão Social</Label>
+                <Input
+                  id="nome"
+                  value={formData.nome}
+                  onChange={(e) => setFormData({...formData, nome: e.target.value})}
+                  placeholder="Nome do cliente"
+                  required
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="tipo">Tipo de Cliente</Label>
+                <Select value={formData.tipo} onValueChange={(value) => setFormData({...formData, tipo: value})} required>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="residencial">Residencial</SelectItem>
+                    <SelectItem value="comercial">Comercial</SelectItem>
+                    <SelectItem value="industrial">Industrial</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({...formData, email: e.target.value})}
+                    placeholder="email@exemplo.com"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="telefone">Telefone</Label>
+                  <Input
+                    id="telefone"
+                    value={formData.telefone}
+                    onChange={(e) => setFormData({...formData, telefone: e.target.value})}
+                    placeholder="(11) 99999-9999"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="endereco">Endereço Completo</Label>
+                <Input
+                  id="endereco"
+                  value={formData.endereco}
+                  onChange={(e) => setFormData({...formData, endereco: e.target.value})}
+                  placeholder="Rua, número, bairro, cidade, estado"
+                  required
+                />
+              </div>
+
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
+                  Cancelar
+                </Button>
+                <Button type="submit" className="bg-blue-600 hover:bg-blue-700">
+                  Criar Cliente
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* Search */}
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 h-5 w-5" />
+        <Input
+          type="text"
+          placeholder="Buscar por nome, email, telefone ou endereço..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pl-10"
+          data-testid="cliente-search-input"
+        />
+      </div>
+
+      {/* Clientes Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {filteredClientes.length === 0 ? (
+          <Card className="col-span-full">
+            <CardContent className="pt-6 text-center text-slate-500">
+              <p>Nenhum cliente encontrado</p>
+            </CardContent>
+          </Card>
+        ) : (
+          filteredClientes.map((cliente) => {
+            const IconComponent = tipoIcons[cliente.tipo];
+            return (
+              <Card key={cliente.id} className="hover:shadow-lg transition-shadow" data-testid={`cliente-card-${cliente.id}`}>
+                <CardContent className="pt-6">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                        <IconComponent className="h-5 w-5 text-blue-600" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-slate-900">{cliente.nome}</h3>
+                      </div>
+                    </div>
+                    <Badge className={tipoColors[cliente.tipo]}>
+                      {cliente.tipo}
+                    </Badge>
+                  </div>
+                  
+                  <div className="space-y-2 text-sm text-slate-600">
+                    {cliente.email && (
+                      <p className="truncate">{cliente.email}</p>
+                    )}
+                    <p>{cliente.telefone}</p>
+                    <p className="text-xs text-slate-500">{cliente.endereco}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Clientes;
