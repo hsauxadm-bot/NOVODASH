@@ -792,6 +792,73 @@ const DashboardObras = ({ user }) => {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Modal de Importação */}
+      <Dialog open={showImportar} onOpenChange={setShowImportar}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold">Importar Obras do Google Sheets</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div>
+              <p className="text-sm text-slate-600 mb-4">
+                Cole a URL da planilha do Google Sheets. A planilha deve estar <strong>pública</strong> (qualquer pessoa com o link pode visualizar).
+              </p>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">URL da Planilha:</label>
+                <Input
+                  placeholder="https://docs.google.com/spreadsheets/d/..."
+                  value={urlImportacao}
+                  onChange={(e) => setUrlImportacao(e.target.value)}
+                  className="w-full"
+                  disabled={importando}
+                />
+              </div>
+            </div>
+
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <h4 className="font-semibold text-sm text-blue-900 mb-2">Formato esperado da planilha:</h4>
+              <p className="text-xs text-blue-800 mb-2">As colunas devem estar nesta ordem:</p>
+              <code className="text-xs bg-white p-2 rounded block overflow-x-auto">
+                NR_SQ | FINAL | DATA_RECEB | DATA_LIMITE | PRAZO | RAZAO_SOCIAL | CONT | VISIT | ORC | LIB | PRJ | EXEC | $$$ | OS | BIC | QT_B190 | VALOR | ENDERECO | NUM | BAIRRO | CIDADE | LOCAL_MAPS | UF | CEP | NOME_FANTASIA | CONTATOs | TELEFONE | TIPO_DOC | CNPJ_CPF | ART | RECEB_OS | DATA_LIMITE | CONTATADO | VISITA | ORC | ENVIO_CROQUI | RGCO | CONST_ABRIGO | LIBERA_B190 | ENTREGA_B190 | PREV_MONT | DATA_MONT | ENVIO_PASTA | FATURAMENTO | NOTAS
+              </code>
+            </div>
+
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+              <p className="text-sm text-yellow-800">
+                <strong>⚠️ Importante:</strong> As obras existentes com o mesmo número de OS serão atualizadas. Novos clientes serão criados automaticamente.
+              </p>
+            </div>
+
+            <div className="flex justify-end space-x-2 pt-4">
+              <Button
+                variant="outline"
+                onClick={() => setShowImportar(false)}
+                disabled={importando}
+              >
+                Cancelar
+              </Button>
+              <Button
+                onClick={handleImportarObras}
+                disabled={importando || !urlImportacao}
+                className="bg-green-600 hover:bg-green-700"
+              >
+                {importando ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    Importando...
+                  </>
+                ) : (
+                  <>
+                    <TrendingUp className="mr-2 h-4 w-4" />
+                    Importar Obras
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
