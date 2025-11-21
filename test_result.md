@@ -219,6 +219,112 @@ frontend:
     status_history:
       - working: true
         agent: "main"
+
+
+  - task: "Novos Campos no Formulário de Cliente"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Clientes.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: |
+          ✅ IMPLEMENTADO!
+          - Campo OS (6 dígitos)
+          - Campo Valor Orçado (R$)
+          - Campo Geolocalização
+          - Campos adicionados em formulário de criação e edição
+
+  - task: "Funcionalidade de Edição de Cliente"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Clientes.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: |
+          ✅ IMPLEMENTADO!
+          - Botão "Editar" em cada card de cliente
+          - Modal de edição com todos os campos
+          - Função handleEditCliente e handleUpdateCliente implementadas
+          - Aguardando teste
+
+  - task: "Botão Ativar OS"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Clientes.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: |
+          ✅ IMPLEMENTADO!
+          - Botão "Ativar OS" aparece quando OS não está ativada
+          - Integrado com endpoint do backend
+          - Mostra sucesso/erro via toast
+          - Aguardando teste
+
+  - task: "Exibição de Informações Adicionais no Card"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Clientes.jsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: |
+          ✅ IMPLEMENTADO!
+          - Número do cliente exibido
+          - Número da OS com ícone de status
+          - Valor orçado formatado em R$
+          - Geolocalização com ícone de mapa
+
+  - task: "Dashboard de Obras - Filtro por OS Ativada"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/DashboardObras.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: |
+          ✅ IMPLEMENTADO!
+          - Função carregarObras criada
+          - Filtra apenas clientes com os_ativada = true
+          - Mapeia dados dos clientes para formato de obras
+          - Substitui dados mockados
+
+  - task: "Gestão de Etapas no Dashboard"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/DashboardObras.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: |
+          ✅ IMPLEMENTADO!
+          - Modal de detalhes modificado
+          - Campo de data para cada etapa
+          - Botão "Salvar" para cada etapa
+          - Função handleAtualizarEtapa implementada
+          - Barra de progresso mostrando percentual
+          - Aguardando teste completo
+
         comment: |
           ✅ TESTADO E FUNCIONANDO PERFEITAMENTE!
           - POST /api/clientes/{cliente_id}/ativar-os
