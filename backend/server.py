@@ -776,7 +776,11 @@ async def importar_obras_sheets(sheet_url: str, user: User = Depends(require_rol
                         {'nome': 'EXECUÇÃO', 'concluida': bool(row.get('DATA_MONT', '').strip()), 'data': row.get('DATA_MONT', '').strip() or None},
                         {'nome': 'ENVIAR PASTA', 'concluida': bool(row.get('ENVIO_PASTA', '').strip()), 'data': row.get('ENVIO_PASTA', '').strip() or None},
                         {'nome': 'FATURAR', 'concluida': bool(row.get('FATURAMENTO', '').strip()), 'data': row.get('FATURAMENTO', '').strip() or None}
-                    ],\n                    'notas': row.get('NOTAS', '').strip(),\n                    'created_at': datetime.now(timezone.utc).isoformat(),\n                    'updated_at': datetime.now(timezone.utc).isoformat()\n                }
+                    ],
+                    'notas': row.get('NOTAS', '').strip(),
+                    'created_at': datetime.now(timezone.utc).isoformat(),
+                    'updated_at': datetime.now(timezone.utc).isoformat()
+                }
                 
                 # Verificar se obra já existe
                 obra_existente = await db.ordens_servico_obras.find_one({'numero_os': obra_data['numero_os']}, {'_id': 0})
