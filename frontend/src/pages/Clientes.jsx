@@ -165,8 +165,9 @@ const Clientes = () => {
             <Upload className="mr-2 h-4 w-4" />
             Importar Excel
           </Button>
-          
-          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        </div>
+        
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
             <Button className="bg-blue-600 hover:bg-blue-700" data-testid="add-cliente-button">
               <Plus className="mr-2 h-4 w-4" />
