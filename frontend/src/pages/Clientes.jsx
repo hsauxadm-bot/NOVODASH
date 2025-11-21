@@ -821,7 +821,8 @@ const Clientes = () => {
           </Card>
         ) : (
           filteredClientes.map((cliente) => {
-            const IconComponent = tipoIcons[cliente.tipo];
+            const tipo = cliente.tipo || 'comercial';
+            const IconComponent = tipoIcons[tipo];
             return (
               <Card key={cliente.id} className="hover:shadow-lg transition-shadow" data-testid={`cliente-card-${cliente.id}`}>
                 <CardContent className="pt-6">
@@ -837,9 +838,11 @@ const Clientes = () => {
                         )}
                       </div>
                     </div>
-                    <Badge className={tipoColors[cliente.tipo]}>
-                      {cliente.tipo}
-                    </Badge>
+                    {cliente.tipo && (
+                      <Badge className={tipoColors[tipo]}>
+                        {tipo}
+                      </Badge>
+                    )}
                   </div>
                   
                   <div className="space-y-2 text-sm text-slate-600">
