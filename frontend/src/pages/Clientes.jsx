@@ -286,13 +286,24 @@ const Clientes = () => {
     }
 
     try {
+      // Separar endereço em componentes se possível
+      const enderecoPartes = pdfData.endereco ? pdfData.endereco.split(',') : [];
+      
       // Criar cliente com os dados extraídos do PDF
       const clientePayload = {
-        nome: pdfData.razao_social,
-        tipo: 'comercial', // Assumindo comercial por padrão
+        nome: pdfData.razao_social || '',
+        nome_fantasia: pdfData.nome_fantasia || '',
+        cnpj_cpf: pdfData.cnpj || '',
+        cep: pdfData.cep || '',
+        logradouro: pdfData.logradouro || '',
+        numero: pdfData.numero || '',
+        bairro: pdfData.bairro || '',
+        cidade: pdfData.cidade || '',
         email: pdfData.email || '',
-        telefone: pdfData.telefone || '',
-        endereco: pdfData.endereco
+        telefone: pdfData.telefone || '(00) 00000-0000',
+        geolocalizacao: pdfData.geolocalizacao || '',
+        consultor_comercial: pdfData.consultor || '',
+        data_prevista_inicio: pdfData.data_prevista_inicio || ''
       };
 
       await axios.post(`${API}/clientes`, clientePayload);
