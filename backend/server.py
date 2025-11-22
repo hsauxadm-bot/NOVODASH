@@ -617,6 +617,51 @@ async def atualizar_etapa(
     etapas_concluidas = sum(1 for etapa in cliente["etapas"] if etapa.get("concluida"))
     percentual = round(etapas_concluidas * 8.33, 2)
     
+
+
+# Endpoints de Equipes
+@api_router.get("/equipes", response_model=List[Equipe])
+async def get_equipes(user: User = Depends(require_auth)):
+    equipes = await db.equipes.find({}, {"_id": 0}).to_list(1000)
+    return equipes
+
+@api_router.post("/equipes", response_model=Equipe)
+async def create_equipe(equipe: Equipe, user: User = Depends(require_auth)):
+    # Hash da senha
+    equipe.senha_hash = pwd_context.hash(equipe.senha_hash)
+    
+    doc = equipe.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    if doc.get('tecnicos'):
+        doc['tecnicos'] = [tecnico if isinstance(tecnico, dict) else tecnico.model_dump() for tecnico in doc['tecnicos']]
+    
+    await db.equipes.insert_one(doc)
+    return equipe
+
+@api_router.put("/equipes/{equipe_id}", response_model=Equipe)
+async def update_equipe(equipe_id: str, equipe_update: dict, user: User = Depends(require_auth)):
+    # Se houver senha nova, fazer hash
+    if 'senha_hash' in equipe_update and equipe_update['senha_hash']:
+        equipe_update['senha_hash'] = pwd_context.hash(equipe_update['senha_hash'])
+    
+    result = await db.equipes.update_one(
+        {"id": equipe_id},
+        {"$set": equipe_update}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Equipe não encontrada")
+    
+    equipe = await db.equipes.find_one({"id": equipe_id}, {"_id": 0})
+    return equipe
+
+@api_router.delete("/equipes/{equipe_id}")
+async def delete_equipe(equipe_id: str, user: User = Depends(require_auth)):
+    result = await db.equipes.delete_one({"id": equipe_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Equipe não encontrada")
+    return {"success": True, "message": "Equipe deletada"}
+
     # Atualizar no banco
     await db.clientes.update_one(
         {"id": cliente_id},
