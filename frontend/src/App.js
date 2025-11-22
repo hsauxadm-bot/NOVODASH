@@ -58,6 +58,7 @@ function App() {
   return (
     <div className="App">
       <Toaster position="top-right" />
+      <HotToaster position="top-right" />
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={user ? <Navigate to="/" /> : <Login setUser={setUser} />} />
