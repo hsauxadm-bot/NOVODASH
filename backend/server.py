@@ -42,6 +42,7 @@ api_router = APIRouter(prefix="/api")
 
 class UserRole(str, Enum):
     admin = "admin"
+    supervisor = "supervisor"
     financeiro = "financeiro"
     rh = "rh"
     vendas = "vendas"
