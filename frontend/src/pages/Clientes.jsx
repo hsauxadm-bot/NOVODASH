@@ -298,6 +298,7 @@ const Clientes = () => {
       };
       
       // Adicionar apenas campos não vazios
+      if (pdfData.bic) clientePayload.bic = pdfData.bic;
       if (pdfData.nome_fantasia) clientePayload.nome_fantasia = pdfData.nome_fantasia;
       if (pdfData.cnpj) clientePayload.cnpj_cpf = pdfData.cnpj;
       if (pdfData.cep) clientePayload.cep = pdfData.cep;
