@@ -30,6 +30,16 @@ const Clientes = () => {
   const [filteredClientes, setFilteredClientes] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
+
+  // Função para formatar valores em Real Brasileiro
+  const formatarMoeda = (valor) => {
+    if (!valor || valor === '' || valor === null) return 'R$ 0,00';
+    const numero = typeof valor === 'string' ? parseFloat(valor) : valor;
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    }).format(numero);
+  };
   const [dialogOpen, setDialogOpen] = useState(false);
   const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [importPdfDialogOpen, setImportPdfDialogOpen] = useState(false);
