@@ -292,19 +292,21 @@ const Clientes = () => {
       // Criar cliente com os dados extraídos do PDF
       const clientePayload = {
         nome: pdfData.razao_social || '',
-        nome_fantasia: pdfData.nome_fantasia || null,
-        cnpj_cpf: pdfData.cnpj || null,
-        cep: pdfData.cep || null,
-        logradouro: pdfData.logradouro || null,
-        numero: pdfData.numero || null,
-        bairro: pdfData.bairro || null,
-        cidade: pdfData.cidade || null,
-        email: pdfData.email || null,
-        telefone: pdfData.telefone || '(00) 00000-0000',
-        geolocalizacao: pdfData.geolocalizacao || null,
-        consultor_comercial: pdfData.consultor || null,
-        data_prevista_inicio: pdfData.data_prevista_inicio || null
+        telefone: pdfData.telefone || '(00) 00000-0000'
       };
+      
+      // Adicionar apenas campos não vazios
+      if (pdfData.nome_fantasia) clientePayload.nome_fantasia = pdfData.nome_fantasia;
+      if (pdfData.cnpj) clientePayload.cnpj_cpf = pdfData.cnpj;
+      if (pdfData.cep) clientePayload.cep = pdfData.cep;
+      if (pdfData.logradouro) clientePayload.logradouro = pdfData.logradouro;
+      if (pdfData.numero) clientePayload.numero = pdfData.numero;
+      if (pdfData.bairro) clientePayload.bairro = pdfData.bairro;
+      if (pdfData.cidade) clientePayload.cidade = pdfData.cidade;
+      if (pdfData.email) clientePayload.email = pdfData.email;
+      if (pdfData.geolocalizacao) clientePayload.geolocalizacao = pdfData.geolocalizacao;
+      if (pdfData.consultor) clientePayload.consultor_comercial = pdfData.consultor;
+      if (pdfData.data_prevista_inicio) clientePayload.data_prevista_inicio = pdfData.data_prevista_inicio;
 
       await axios.post(`${API}/clientes`, clientePayload);
       
