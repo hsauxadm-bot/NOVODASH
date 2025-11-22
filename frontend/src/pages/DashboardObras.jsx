@@ -825,6 +825,10 @@ const DashboardObras = ({ user }) => {
                       <span className="info-value">{obraSelecionada.cidade}</span>
                     </div>
                     <div className="info-row">
+                      <span className="info-label">Equipe Responsável:</span>
+                      <span className="info-value font-semibold text-blue-700">{obraSelecionada.equipe_nome}</span>
+                    </div>
+                    <div className="info-row">
                       <span className="info-label">Endereço:</span>
                       <span className="info-value">{obraSelecionada.endereco}</span>
                     </div>
