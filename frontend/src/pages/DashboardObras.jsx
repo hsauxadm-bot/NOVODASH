@@ -422,6 +422,32 @@ const DashboardObras = ({ user }) => {
     }
   };
 
+
+  const handleGerarFormularios = async (clienteId) => {
+    try {
+      // Fazer download do PDF
+      const response = await axios.get(`${API}/clientes/${clienteId}/gerar-formularios`, {
+        responseType: 'blob'
+      });
+      
+      // Criar URL temporária para o blob
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `formularios_${clienteId}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      
+      toast.success('Formulários gerados com sucesso!');
+    } catch (error) {
+      console.error('Erro ao gerar formulários:', error);
+      toast.error('Erro ao gerar formulários');
+    }
+  };
+
+
   return (
     <div className={`dashboard-obras ${darkMode ? 'dark-mode' : ''}`}>
       {/* Header */}
