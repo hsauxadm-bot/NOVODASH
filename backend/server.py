@@ -75,6 +75,7 @@ class Cliente(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     numero_cliente: Optional[int] = None
+    bic: Optional[str] = None
     nome: str
     nome_fantasia: Optional[str] = None
     cnpj_cpf: Optional[str] = None
