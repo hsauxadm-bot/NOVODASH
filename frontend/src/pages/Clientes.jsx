@@ -116,31 +116,32 @@ const Clientes = () => {
 
   const buscarCEP = async (cep) => {
     // Remover caracteres não numéricos
-    const cepLimpo = cep.replace(/\D/g, '');
+    const cepLimpo = cep?.replace(/\D/g, '') || '';
     
     if (cepLimpo.length !== 8) {
       return;
     }
     
     try {
-      const response = await axios.get(`https://viacep.com.br/ws/${cepLimpo}/json/`);
+      const response = await fetch(`https://viacep.com.br/ws/${cepLimpo}/json/`);
+      const data = await response.json();
       
-      if (response.data.erro) {
+      if (data.erro) {
         toast.error('CEP não encontrado');
         return;
       }
       
       setFormData(prev => ({
         ...prev,
-        logradouro: response.data.logradouro || '',
-        bairro: response.data.bairro || '',
-        cidade: response.data.localidade || ''
+        logradouro: data.logradouro || '',
+        bairro: data.bairro || '',
+        cidade: data.localidade || ''
       }));
       
       toast.success('Endereço encontrado!');
     } catch (error) {
       console.error('Erro ao buscar CEP:', error);
-      toast.error('Erro ao buscar CEP');
+      // Não mostrar erro se for problema de rede, apenas logar
     }
   };
 
