@@ -37,6 +37,16 @@ const DashboardObras = ({ user }) => {
   const [obrasFiltradas, setObrasFiltradas] = useState([]);
   const [despesas, setDespesas] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  // Função para formatar valores em Real Brasileiro
+  const formatarMoeda = (valor) => {
+    if (!valor || valor === '' || valor === null) return 'R$ 0,00';
+    const numero = typeof valor === 'string' ? parseFloat(valor) : valor;
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    }).format(numero);
+  };
   
   // Filtros
   const [busca, setBusca] = useState('');
