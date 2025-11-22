@@ -97,7 +97,8 @@ const DashboardObras = ({ user }) => {
           etapas: cliente.etapas || [],
           notas: '',
           geolocalizacao: cliente.geolocalizacao,
-          percentual_conclusao: cliente.percentual_conclusao || 0
+          percentual_conclusao: cliente.percentual_conclusao || 0,
+          equipe_nome: cliente.equipe_nome || 'Não atribuída'
         }));
       
       setObras(obrasAtivas);
