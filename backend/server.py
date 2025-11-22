@@ -466,6 +466,16 @@ async def emergent_session(session_id: str = Header(None, alias="X-Session-ID"))
 async def get_clientes(user: User = Depends(require_auth)):
     # Ordenar por created_at decrescente (mais recentes primeiro)
     clientes = await db.clientes.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    
+    # Limpar campos numéricos que podem estar como strings vazias
+    for cliente in clientes:
+        if cliente.get('valor_orcado') == '':
+            cliente['valor_orcado'] = None
+        if cliente.get('quantidade_cilindros') == '':
+            cliente['quantidade_cilindros'] = None
+        if cliente.get('quantidade_tubulacao_estimada') == '':
+            cliente['quantidade_tubulacao_estimada'] = None
+    
     return clientes
 
 @api_router.post("/clientes", response_model=Cliente)
