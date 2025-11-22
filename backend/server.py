@@ -699,18 +699,6 @@ async def gerar_formularios(cliente_id: str, user: User = Depends(require_auth))
         headers={"Content-Disposition": f"attachment; filename={filename}"}
     )
 
-        {"$set": {
-            "etapas": cliente["etapas"],
-            "percentual_conclusao": percentual
-        }}
-    )
-    
-    return {
-        "success": True, 
-        "message": "Etapa atualizada com sucesso",
-        "percentual_conclusao": percentual
-    }
-
 
 @api_router.get("/leads", response_model=List[Lead])
 async def get_leads(user: User = Depends(require_auth)):
