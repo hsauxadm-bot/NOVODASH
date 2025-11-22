@@ -148,13 +148,58 @@ const Clientes = () => {
         ...prev,
         logradouro: data.logradouro || '',
         bairro: data.bairro || '',
-        cidade: data.localidade || ''
+        cidade: data.localidade || '',
+        cep: cep
       }));
       
-      toast.success('Endereço encontrado!');
+      toast.success('Endereço encontrado pelo CEP!');
     } catch (error) {
       console.error('Erro ao buscar CEP:', error);
-      // Não mostrar erro se for problema de rede, apenas logar
+    }
+  };
+
+  const buscarEnderecoPorGeo = async (geolocalizacao) => {
+    // Formato esperado: "-16.442570935541184, -39.07728506068524"
+    const coords = geolocalizacao?.split(',').map(c => c.trim());
+    
+    if (!coords || coords.length !== 2) {
+      return;
+    }
+    
+    const [lat, lng] = coords;
+    
+    // Validar se são números válidos
+    if (isNaN(parseFloat(lat)) || isNaN(parseFloat(lng))) {
+      return;
+    }
+    
+    try {
+      // Usando Nominatim (OpenStreetMap) para geocoding reverso
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=pt-BR`,
+        {
+          headers: {
+            'User-Agent': 'GasTechApp/1.0'
+          }
+        }
+      );
+      const data = await response.json();
+      
+      if (data.address) {
+        const address = data.address;
+        setFormData(prev => ({
+          ...prev,
+          logradouro: address.road || address.street || '',
+          numero: address.house_number || '',
+          bairro: address.suburb || address.neighbourhood || '',
+          cidade: address.city || address.town || address.municipality || '',
+          cep: address.postcode?.replace(/\D/g, '') || ''
+        }));
+        
+        toast.success('Endereço encontrado pela geolocalização!');
+      }
+    } catch (error) {
+      console.error('Erro ao buscar endereço por geolocalização:', error);
     }
   };
 
