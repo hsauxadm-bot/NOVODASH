@@ -45,6 +45,7 @@ const Clientes = () => {
     nome_fantasia: '',
     cnpj_cpf: '',
     os: '',
+    equipe_id: '',
     cep: '',
     logradouro: '',
     numero: '',
@@ -60,6 +61,8 @@ const Clientes = () => {
     consultor_comercial: '',
     data_prevista_inicio: ''
   };
+  
+  const [equipes, setEquipes] = useState([]);
   
   const [formData, setFormData] = useState(initialFormData);
   
