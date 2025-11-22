@@ -242,7 +242,15 @@ const Clientes = () => {
     e.preventDefault();
     
     try {
-      await axios.put(`${API}/clientes/${editingCliente.id}`, formData);
+      // Converter strings vazias em null para campos numéricos
+      const payload = {
+        ...formData,
+        valor_orcado: formData.valor_orcado === '' ? null : formData.valor_orcado,
+        quantidade_cilindros: formData.quantidade_cilindros === '' ? null : formData.quantidade_cilindros,
+        quantidade_tubulacao_estimada: formData.quantidade_tubulacao_estimada === '' ? null : formData.quantidade_tubulacao_estimada
+      };
+      
+      await axios.put(`${API}/clientes/${editingCliente.id}`, payload);
       
       toast.success('Cliente atualizado com sucesso!');
       setEditDialogOpen(false);
