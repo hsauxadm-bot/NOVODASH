@@ -147,9 +147,11 @@ const Clientes = () => {
   const handleEditCliente = (cliente) => {
     setEditingCliente(cliente);
     setFormData({
+      bic: cliente.bic || '',
       nome: cliente.nome || '',
       nome_fantasia: cliente.nome_fantasia || '',
       cnpj_cpf: cliente.cnpj_cpf || '',
+      os: cliente.os || '',
       cep: cliente.cep || '',
       logradouro: cliente.logradouro || '',
       numero: cliente.numero || '',
@@ -158,7 +160,6 @@ const Clientes = () => {
       email: cliente.email || '',
       telefone: cliente.telefone || '',
       ponto_focal: cliente.ponto_focal || '',
-      os: cliente.os || '',
       valor_orcado: cliente.valor_orcado || '',
       geolocalizacao: cliente.geolocalizacao || '',
       quantidade_cilindros: cliente.quantidade_cilindros || '',
