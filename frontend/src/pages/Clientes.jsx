@@ -441,6 +441,23 @@ const Clientes = () => {
                     />
                   </div>
                 </div>
+
+                <div className="mt-3">
+                  <Label htmlFor="equipe_id">Equipe Responsável</Label>
+                  <select
+                    id="equipe_id"
+                    value={formData.equipe_id}
+                    onChange={(e) => setFormData({...formData, equipe_id: e.target.value})}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-md"
+                  >
+                    <option value="">Selecione uma equipe</option>
+                    {equipes.map((equipe) => (
+                      <option key={equipe.id} value={equipe.id}>
+                        {equipe.tecnicos?.map(t => t.nome).join(' + ') || equipe.email}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               {/* ENDEREÇO */}
