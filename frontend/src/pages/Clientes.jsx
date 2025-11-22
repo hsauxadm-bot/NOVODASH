@@ -343,26 +343,15 @@ const Clientes = () => {
           <p className="text-slate-600 mt-1">Gerencie sua base de clientes</p>
         </div>
         
-        <div className="flex gap-2">
-          <Button 
-            onClick={() => setImportPdfDialogOpen(true)}
-            variant="outline"
-            className="border-red-600 text-red-600 hover:bg-red-50"
-            data-testid="btn-importar-pdf"
-          >
-            <FileText className="mr-2 h-4 w-4" />
-            Importar PDF
-          </Button>
-          <Button 
-            onClick={() => setImportDialogOpen(true)}
-            variant="outline"
-            className="border-green-600 text-green-600 hover:bg-green-50"
-            data-testid="btn-importar-clientes"
-          >
-            <Upload className="mr-2 h-4 w-4" />
-            Importar Excel
-          </Button>
-        </div>
+        <Button 
+          onClick={() => setImportPdfDialogOpen(true)}
+          variant="outline"
+          className="border-red-600 text-red-600 hover:bg-red-50"
+          data-testid="btn-importar-pdf"
+        >
+          <FileText className="mr-2 h-4 w-4" />
+          Importar PDF
+        </Button>
         
         <Dialog open={dialogOpen} onOpenChange={(open) => {
           setDialogOpen(open);
