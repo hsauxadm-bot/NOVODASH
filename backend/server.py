@@ -601,7 +601,17 @@ async def atualizar_etapa(
     # Atualizar no banco
     await db.clientes.update_one(
         {"id": cliente_id},
-
+        {"$set": {
+            "etapas": cliente["etapas"],
+            "percentual_conclusao": percentual
+        }}
+    )
+    
+    return {
+        "success": True, 
+        "message": "Etapa atualizada com sucesso",
+        "percentual_conclusao": percentual
+    }
 
 @api_router.get("/clientes/{cliente_id}/gerar-formularios")
 async def gerar_formularios(cliente_id: str, user: User = Depends(require_auth)):
