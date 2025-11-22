@@ -71,7 +71,17 @@ const Clientes = () => {
 
   useEffect(() => {
     fetchClientes();
+    fetchEquipes();
   }, []);
+
+  const fetchEquipes = async () => {
+    try {
+      const response = await axios.get(`${API}/equipes`);
+      setEquipes(response.data);
+    } catch (error) {
+      console.error('Error fetching equipes:', error);
+    }
+  };
 
   useEffect(() => {
     if (search) {
