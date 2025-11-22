@@ -1070,7 +1070,7 @@ const Clientes = () => {
                     {cliente.valor_orcado && (
                       <div className="flex items-center space-x-1 text-xs">
                         <DollarSign className="h-3 w-3" />
-                        <span>R$ {parseFloat(cliente.valor_orcado).toFixed(2)}</span>
+                        <span>{formatarMoeda(cliente.valor_orcado)}</span>
                       </div>
                     )}
                     
