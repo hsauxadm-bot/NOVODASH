@@ -378,36 +378,71 @@ const Clientes = () => {
               <DialogTitle>Criar Novo Cliente</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleCreateCliente} className="space-y-4 max-h-[70vh] overflow-y-auto pr-2">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="nome">Nome / Razão Social *</Label>
-                  <Input
-                    id="nome"
-                    value={formData.nome}
-                    onChange={(e) => setFormData({...formData, nome: e.target.value})}
-                    placeholder="Nome do cliente"
-                    required
-                  />
+              {/* CAMPOS PRINCIPAIS NO TOPO */}
+              <div className="bg-blue-50 p-4 rounded-lg border-2 border-blue-200">
+                <h3 className="text-sm font-semibold text-blue-900 mb-3">📋 Dados Principais</h3>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="nome">Razão Social / Nome *</Label>
+                    <Input
+                      id="nome"
+                      value={formData.nome}
+                      onChange={(e) => setFormData({...formData, nome: e.target.value})}
+                      placeholder="Nome do cliente"
+                      required
+                      className="font-semibold"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="nome_fantasia">Nome Fantasia</Label>
+                    <Input
+                      id="nome_fantasia"
+                      value={formData.nome_fantasia}
+                      onChange={(e) => setFormData({...formData, nome_fantasia: e.target.value})}
+                      placeholder="Nome fantasia"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <Label htmlFor="nome_fantasia">Nome Fantasia</Label>
-                  <Input
-                    id="nome_fantasia"
-                    value={formData.nome_fantasia}
-                    onChange={(e) => setFormData({...formData, nome_fantasia: e.target.value})}
-                    placeholder="Nome fantasia"
-                  />
+
+                <div className="grid grid-cols-3 gap-4 mt-3">
+                  <div>
+                    <Label htmlFor="cnpj_cpf">CNPJ/CPF</Label>
+                    <Input
+                      id="cnpj_cpf"
+                      value={formData.cnpj_cpf}
+                      onChange={(e) => setFormData({...formData, cnpj_cpf: e.target.value})}
+                      placeholder="00.000.000/0000-00"
+                      className="font-semibold"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="os">Número OS</Label>
+                    <Input
+                      id="os"
+                      value={formData.os}
+                      onChange={(e) => setFormData({...formData, os: e.target.value})}
+                      placeholder="000000"
+                      maxLength="6"
+                      className="font-semibold"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="bic">BIC</Label>
+                    <Input
+                      id="bic"
+                      value={formData.bic}
+                      onChange={(e) => setFormData({...formData, bic: e.target.value})}
+                      placeholder="2510295257.01"
+                      className="font-semibold"
+                    />
+                  </div>
                 </div>
               </div>
 
-              <div>
-                <Label htmlFor="cnpj_cpf">CNPJ/CPF</Label>
-                <Input
-                  id="cnpj_cpf"
-                  value={formData.cnpj_cpf}
-                  onChange={(e) => setFormData({...formData, cnpj_cpf: e.target.value})}
-                  placeholder="00.000.000/0000-00 ou 000.000.000-00"
-                />
+              {/* ENDEREÇO */}
+              <div className="pt-2">
+                <h3 className="text-sm font-semibold text-slate-700 mb-2">📍 Endereço</h3>
               </div>
 
               <div className="grid grid-cols-3 gap-4">
