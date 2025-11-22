@@ -343,13 +343,6 @@ const DashboardObras = ({ user }) => {
     return { total, concluidas, andamento, atrasadas, negociacao, canceladas };
   };
 
-  const formatarMoeda = (valor) => {
-    return new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL'
-    }).format(valor);
-  };
-
   const abrirWhatsApp = (telefone, obra) => {
     const numero = telefone.replace(/\D/g, '');
     const mensagem = `Olá! Sobre a OS ${obra.numero_os} - ${obra.projeto}`;
