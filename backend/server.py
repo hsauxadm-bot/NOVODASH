@@ -634,7 +634,12 @@ async def gerar_formularios(cliente_id: str, user: User = Depends(require_auth))
     writer = PdfWriter()
     
     # Preparar dados do cliente
+    numero_projeto = cliente.get('numero_cliente', '')
+    bic = cliente.get('bic', '')
     razao_social = cliente.get('nome', '')
+    cnpj = cliente.get('cnpj_cpf', '')
+    os = cliente.get('os', '')
+    
     endereco_completo = ""
     if cliente.get('logradouro'):
         endereco_completo = f"{cliente.get('logradouro', '')}, {cliente.get('numero', '')}"
