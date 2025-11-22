@@ -166,6 +166,7 @@ const Clientes = () => {
       nome_fantasia: cliente.nome_fantasia || '',
       cnpj_cpf: cliente.cnpj_cpf || '',
       os: cliente.os || '',
+      equipe_id: cliente.equipe_id || '',
       cep: cliente.cep || '',
       logradouro: cliente.logradouro || '',
       numero: cliente.numero || '',
