@@ -40,9 +40,11 @@ const Clientes = () => {
   const [pdfData, setPdfData] = useState(null);
   
   const initialFormData = {
+    bic: '',
     nome: '',
     nome_fantasia: '',
     cnpj_cpf: '',
+    os: '',
     cep: '',
     logradouro: '',
     numero: '',
@@ -51,7 +53,6 @@ const Clientes = () => {
     email: '',
     telefone: '',
     ponto_focal: '',
-    os: '',
     valor_orcado: '',
     geolocalizacao: '',
     quantidade_cilindros: '',
