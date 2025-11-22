@@ -43,6 +43,7 @@ const Layout = ({ children, user, setUser }) => {
     { name: 'Despesas', href: '/despesas', icon: Receipt, roles: ['admin', 'financeiro', 'tecnico'] },
     { name: 'Leads', href: '/leads', icon: UserPlus, roles: ['admin', 'vendas'] },
     { name: 'Orçamentos', href: '/orcamentos', icon: FileCheck, roles: ['admin', 'vendas'] },
+    { name: 'Equipes', href: '/equipes', icon: Users, roles: ['admin'] },
   ];
 
   const handleLogout = async () => {
