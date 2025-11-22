@@ -651,14 +651,18 @@ async def gerar_formularios(cliente_id: str, user: User = Depends(require_auth))
     for page_num in range(len(reader.pages)):
         page = reader.pages[page_num]
         
+        # Flag para saber se deve aplicar overlay
+        should_overlay = False
+        
         # Criar overlay com dados do cliente
         packet = BytesIO()
         can = canvas.Canvas(packet, pagesize=letter)
+        can.setFont("Helvetica", 9)
         
         # Coordenadas aproximadas para os campos "CLIENTE", "ENDEREÇO", "CEP", "TELEFONE"
         # Página 3 (índice 2) - Registro de Inspeção do Teste de Estanqueidade
         if page_num == 2:
-            can.setFont("Helvetica", 9)
+            should_overlay = True
             can.drawString(100, 715, razao_social)  # CLIENTE
             can.drawString(100, 695, endereco_completo)  # ENDEREÇO
             can.drawString(350, 695, cep)  # CEP
@@ -666,23 +670,25 @@ async def gerar_formularios(cliente_id: str, user: User = Depends(require_auth))
         
         # Página 4 (índice 3) - Registro de Inspeção Final de Instalação (página 1/2)
         elif page_num == 3:
-            can.setFont("Helvetica", 9)
+            should_overlay = True
             can.drawString(100, 710, razao_social)  # CLIENTE
             can.drawString(100, 690, endereco_completo)  # ENDEREÇO
             can.drawString(350, 690, cep)  # CEP
         
         # Página 6 (índice 5) - Registro de Validação de Projeto e Treinamento
         elif page_num == 5:
-            can.setFont("Helvetica", 9)
+            should_overlay = True
             can.drawString(100, 725, razao_social)  # Cliente
             can.drawString(100, 710, endereco_completo)  # Endereço
         
         can.save()
         
-        # Aplicar overlay na página
-        packet.seek(0)
-        overlay_pdf = PdfReader(packet)
-        page.merge_page(overlay_pdf.pages[0])
+        # Aplicar overlay apenas se houver dados
+        if should_overlay:
+            packet.seek(0)
+            overlay_pdf = PdfReader(packet)
+            if len(overlay_pdf.pages) > 0:
+                page.merge_page(overlay_pdf.pages[0])
         
         writer.add_page(page)
     
