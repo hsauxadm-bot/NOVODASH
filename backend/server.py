@@ -576,6 +576,13 @@ async def ativar_os(cliente_id: str, user: User = Depends(require_auth)):
         "os_ativada": True
     }
     
+    # Buscar nome da equipe se tiver equipe_id
+    if cliente.get("equipe_id"):
+        equipe = await db.equipes.find_one({"id": cliente["equipe_id"]}, {"_id": 0})
+        if equipe:
+            tecnicos_nomes = [t.get('nome', '') for t in equipe.get('tecnicos', [])]
+            update_data["equipe_nome"] = " + ".join(tecnicos_nomes) if tecnicos_nomes else "Equipe"
+    
     # Se tem etapas, marcar primeira como concluída
     if cliente.get("etapas") and len(cliente["etapas"]) > 0:
         cliente["etapas"][0]["data_conclusao"] = data_atual
