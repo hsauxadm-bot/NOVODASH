@@ -11,6 +11,7 @@ import Layout from '@/components/Layout';
 import Login from '@/pages/Login';
 import Dashboard from '@/pages/Dashboard';
 import Clientes from '@/pages/Clientes';
+import Equipes from '@/pages/Equipes';
 import OrdemServico from '@/pages/OrdemServico';
 import OrdemServicoDetalhes from '@/pages/OrdemServicoDetalhes';
 import TecnicoApp from '@/pages/TecnicoApp';
