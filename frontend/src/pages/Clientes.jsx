@@ -114,7 +114,15 @@ const Clientes = () => {
     e.preventDefault();
     
     try {
-      await axios.post(`${API}/clientes`, formData);
+      // Converter strings vazias em null para campos numéricos
+      const payload = {
+        ...formData,
+        valor_orcado: formData.valor_orcado === '' ? null : formData.valor_orcado,
+        quantidade_cilindros: formData.quantidade_cilindros === '' ? null : formData.quantidade_cilindros,
+        quantidade_tubulacao_estimada: formData.quantidade_tubulacao_estimada === '' ? null : formData.quantidade_tubulacao_estimada
+      };
+      
+      await axios.post(`${API}/clientes`, payload);
       
       toast.success('Cliente criado com sucesso!');
       setDialogOpen(false);
