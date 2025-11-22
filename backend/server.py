@@ -71,6 +71,22 @@ class EtapaObra(BaseModel):
     concluida: bool = False
     observacoes: Optional[str] = None
 
+
+class Tecnico(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    nome: str
+
+class Equipe(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    email: str
+    senha_hash: str
+    telefone: str
+    placa_veiculo: Optional[str] = None
+    tecnicos: List[Tecnico]
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
 class Cliente(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
