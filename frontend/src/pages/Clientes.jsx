@@ -929,6 +929,13 @@ const Clientes = () => {
                       </div>
                     )}
                     
+                    {cliente.equipe_nome && (
+                      <div className="flex items-center space-x-1 text-xs bg-blue-50 p-1 rounded">
+                        <span className="font-semibold">Equipe:</span>
+                        <span>{cliente.equipe_nome}</span>
+                      </div>
+                    )}
+                    
                     {cliente.valor_orcado && (
                       <div className="flex items-center space-x-1 text-xs">
                         <DollarSign className="h-3 w-3" />
