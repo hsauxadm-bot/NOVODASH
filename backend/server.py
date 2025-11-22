@@ -601,6 +601,94 @@ async def atualizar_etapa(
     # Atualizar no banco
     await db.clientes.update_one(
         {"id": cliente_id},
+
+
+@api_router.get("/clientes/{cliente_id}/gerar-formularios")
+async def gerar_formularios(cliente_id: str, user: User = Depends(require_auth)):
+    """Gerar formulários preenchidos com dados do cliente"""
+    from pypdf import PdfReader, PdfWriter
+    from reportlab.pdfgen import canvas
+    from reportlab.lib.pagesizes import letter
+    from io import BytesIO
+    from fastapi.responses import StreamingResponse
+    
+    # Buscar cliente
+    cliente = await db.clientes.find_one({"id": cliente_id}, {"_id": 0})
+    if not cliente:
+        raise HTTPException(status_code=404, detail="Cliente não encontrado")
+    
+    # Ler o PDF template
+    template_path = "/app/backend/formularios_template.pdf"
+    reader = PdfReader(template_path)
+    writer = PdfWriter()
+    
+    # Preparar dados do cliente
+    razao_social = cliente.get('nome', '')
+    endereco_completo = ""
+    if cliente.get('logradouro'):
+        endereco_completo = f"{cliente.get('logradouro', '')}, {cliente.get('numero', '')}"
+        if cliente.get('bairro'):
+            endereco_completo += f" - {cliente.get('bairro', '')}"
+        if cliente.get('cidade'):
+            endereco_completo += f", {cliente.get('cidade', '')}"
+    elif cliente.get('endereco'):
+        endereco_completo = cliente.get('endereco', '')
+    
+    cep = cliente.get('cep', '')
+    telefone = cliente.get('telefone', '')
+    
+    # Para cada página do PDF
+    for page_num in range(len(reader.pages)):
+        page = reader.pages[page_num]
+        
+        # Criar overlay com dados do cliente
+        packet = BytesIO()
+        can = canvas.Canvas(packet, pagesize=letter)
+        
+        # Coordenadas aproximadas para os campos "CLIENTE", "ENDEREÇO", "CEP", "TELEFONE"
+        # Página 3 (índice 2) - Registro de Inspeção do Teste de Estanqueidade
+        if page_num == 2:
+            can.setFont("Helvetica", 9)
+            can.drawString(100, 715, razao_social)  # CLIENTE
+            can.drawString(100, 695, endereco_completo)  # ENDEREÇO
+            can.drawString(350, 695, cep)  # CEP
+            can.drawString(100, 675, telefone)  # FONE
+        
+        # Página 4 (índice 3) - Registro de Inspeção Final de Instalação (página 1/2)
+        elif page_num == 3:
+            can.setFont("Helvetica", 9)
+            can.drawString(100, 710, razao_social)  # CLIENTE
+            can.drawString(100, 690, endereco_completo)  # ENDEREÇO
+            can.drawString(350, 690, cep)  # CEP
+        
+        # Página 6 (índice 5) - Registro de Validação de Projeto e Treinamento
+        elif page_num == 5:
+            can.setFont("Helvetica", 9)
+            can.drawString(100, 725, razao_social)  # Cliente
+            can.drawString(100, 710, endereco_completo)  # Endereço
+        
+        can.save()
+        
+        # Aplicar overlay na página
+        packet.seek(0)
+        overlay_pdf = PdfReader(packet)
+        page.merge_page(overlay_pdf.pages[0])
+        
+        writer.add_page(page)
+    
+    # Salvar PDF modificado em memória
+    output = BytesIO()
+    writer.write(output)
+    output.seek(0)
+    
+    # Retornar PDF como stream
+    filename = f"formularios_{razao_social.replace(' ', '_')}.pdf"
+    return StreamingResponse(
+        output,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename={filename}"}
+    )
+
         {"$set": {
             "etapas": cliente["etapas"],
             "percentual_conclusao": percentual
