@@ -665,10 +665,15 @@ async def gerar_formularios(cliente_id: str, user: User = Depends(require_auth))
         can = canvas.Canvas(packet, pagesize=letter)
         can.setFont("Helvetica", 9)
         
-        # Coordenadas aproximadas para os campos "CLIENTE", "ENDEREÇO", "CEP", "TELEFONE"
+        # Coordenadas aproximadas para os campos dos formulários
         # Página 3 (índice 2) - Registro de Inspeção do Teste de Estanqueidade
         if page_num == 2:
             should_overlay = True
+            # Dados principais no topo
+            can.drawString(80, 735, f"BIC: {bic}")
+            can.drawString(250, 735, f"Projeto: {numero_projeto}")
+            can.drawString(400, 735, f"OS: {os}")
+            # Dados do cliente
             can.drawString(100, 715, razao_social)  # CLIENTE
             can.drawString(100, 695, endereco_completo)  # ENDEREÇO
             can.drawString(350, 695, cep)  # CEP
@@ -677,6 +682,11 @@ async def gerar_formularios(cliente_id: str, user: User = Depends(require_auth))
         # Página 4 (índice 3) - Registro de Inspeção Final de Instalação (página 1/2)
         elif page_num == 3:
             should_overlay = True
+            # Dados principais no topo
+            can.drawString(80, 730, f"BIC: {bic}")
+            can.drawString(250, 730, f"Projeto: {numero_projeto}")
+            can.drawString(400, 730, f"OS: {os}")
+            # Dados do cliente
             can.drawString(100, 710, razao_social)  # CLIENTE
             can.drawString(100, 690, endereco_completo)  # ENDEREÇO
             can.drawString(350, 690, cep)  # CEP
@@ -684,6 +694,11 @@ async def gerar_formularios(cliente_id: str, user: User = Depends(require_auth))
         # Página 6 (índice 5) - Registro de Validação de Projeto e Treinamento
         elif page_num == 5:
             should_overlay = True
+            # Dados principais no topo
+            can.drawString(80, 745, f"BIC: {bic}")
+            can.drawString(250, 745, f"Projeto: {numero_projeto}")
+            can.drawString(400, 745, f"OS: {os}")
+            # Dados do cliente
             can.drawString(100, 725, razao_social)  # Cliente
             can.drawString(100, 710, endereco_completo)  # Endereço
         
