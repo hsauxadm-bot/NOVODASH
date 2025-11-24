@@ -1,40 +1,41 @@
 :root {
-  --primary: #3A6EA5;
-  --primary-light: #5D8FC9;
-  --secondary: #6a11cb;
-  --success: #28a745;
-  --warning: #ffc107;
-  --danger: #dc3545;
-  --info: #17a2b8;
-  --neutral: #607d8b;
-  --bg-light: #f5f8fc;
+  --primary: #2563eb;
+  --primary-light: #3b82f6;
+  --secondary: #6366f1;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #0ea5e9;
+  --neutral: #64748b;
+  --bg-light: #f8fafc;
   --bg-white: #ffffff;
-  --text-dark: #2c3e50;
-  --text-muted: #6c757d;
-  --border-color: #dee2e6;
-  --shadow: 0 2px 8px rgba(0,0,0,0.1);
-  --shadow-hover: 0 4px 16px rgba(0,0,0,0.15);
+  --text-dark: #0f172a;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  --shadow-hover: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
 
 .dashboard-obras {
   min-height: 100vh;
   background: var(--bg-light);
-  padding: 20px;
-  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  padding: 16px;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 /* Header */
 .dashboard-header {
   background: var(--bg-white);
-  padding: 20px;
+  padding: 16px 20px;
   border-radius: 8px;
   box-shadow: var(--shadow);
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 15px;
+  gap: 12px;
+  border: 1px solid var(--border-color);
 }
 
 .header-brand {
