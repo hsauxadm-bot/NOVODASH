@@ -505,6 +505,12 @@ async def get_clientes(user: User = Depends(require_auth)):
             cliente['quantidade_cilindros'] = None
         if cliente.get('quantidade_tubulacao_estimada') == '':
             cliente['quantidade_tubulacao_estimada'] = None
+        
+        # Serializar notas corretamente
+        if cliente.get('notas'):
+            for nota in cliente['notas']:
+                if isinstance(nota.get('data_hora'), datetime):
+                    nota['data_hora'] = nota['data_hora'].isoformat()
     
     return clientes
 
