@@ -68,6 +68,14 @@ const DashboardObras = ({ user }) => {
   const [mesDespesas, setMesDespesas] = useState('corrente');
   const [urlImportacao, setUrlImportacao] = useState('https://docs.google.com/spreadsheets/d/1miOJdu8k2MFGCBAp2mMBEooeBdQbzTO4/edit?pli=1&gid=427694482#gid=427694482');
   const [importando, setImportando] = useState(false);
+  const [showFaturamentoDialog, setShowFaturamentoDialog] = useState(false);
+  const [formFaturamento, setFormFaturamento] = useState({
+    nf_servicos_numero: '',
+    nf_servicos_valor: '',
+    nf_material_numero: '',
+    nf_material_valor: '',
+    data_faturamento: ''
+  });
 
   const canViewFinancial = ['admin', 'financeiro'].includes(user?.role);
   const isAdmin = user?.role === 'admin';
