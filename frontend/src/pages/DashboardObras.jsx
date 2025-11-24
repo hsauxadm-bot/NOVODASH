@@ -455,6 +455,41 @@ const DashboardObras = ({ user }) => {
   };
 
 
+  const handleAdicionarNota = async () => {
+    if (!textoNota.trim()) {
+      toast.error('Digite uma nota antes de salvar');
+      return;
+    }
+
+    try {
+      await axios.post(`${API}/clientes/${obraSelecionada.id}/notas`, {
+        texto: textoNota
+      });
+      
+      toast.success('Nota adicionada com sucesso!');
+      setShowNotaDialog(false);
+      setTextoNota('');
+      
+      // Recarregar obras para atualizar as notas
+      await carregarObras();
+      
+      // Atualizar obra selecionada
+      const obraAtualizada = await axios.get(`${API}/clientes`);
+      const obra = obraAtualizada.data.find(c => c.id === obraSelecionada.id);
+      if (obra) {
+        setObraSelecionada({
+          ...obraSelecionada,
+          notas: obra.notas || []
+        });
+      }
+    } catch (error) {
+      console.error('Erro ao adicionar nota:', error);
+      toast.error('Erro ao adicionar nota');
+    }
+  };
+
+
+
   return (
     <div className={`dashboard-obras ${darkMode ? 'dark-mode' : ''}`}>
       {/* Header */}
