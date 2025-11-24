@@ -71,6 +71,9 @@ class EtapaObra(BaseModel):
     data_conclusao: Optional[str] = None
     concluida: bool = False
     observacoes: Optional[str] = None
+    atualizado_por: Optional[str] = None
+    atualizado_por_id: Optional[str] = None
+    atualizado_em: Optional[str] = None
 
 
 class Nota(BaseModel):
