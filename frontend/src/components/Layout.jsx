@@ -36,7 +36,7 @@ const Layout = ({ children, user, setUser }) => {
   const navigate = useNavigate();
 
   const navigation = [
-    { name: 'Dashboard', href: '/', icon: LayoutDashboard, roles: ['admin', 'financeiro', 'vendas'] },
+    { name: 'Dashboard ADM', href: '/', icon: LayoutDashboard, roles: ['admin', 'financeiro'] },
     { name: 'Dashboard Obras', href: '/dashboard-obras', icon: Building2, roles: ['admin'] },
     { name: 'Clientes', href: '/clientes', icon: Users, roles: ['admin', 'vendas'] },
     { name: 'App Técnico', href: '/tecnico', icon: Wrench, roles: ['tecnico'] },
