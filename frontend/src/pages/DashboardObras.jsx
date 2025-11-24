@@ -11,8 +11,9 @@ import { Progress } from '@/components/ui/progress';
 import { 
   Search, Moon, Sun, Phone, Mail, MapPin, MessageCircle,
   Calendar, FileText, TrendingUp, Building2, CheckCircle,
-  Clock, AlertTriangle, XCircle, Filter
+  Clock, AlertTriangle, XCircle, Filter, MessageSquare, Plus
 } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { toast } from 'sonner';
 import '@/styles/dashboard-obras.css';
 
