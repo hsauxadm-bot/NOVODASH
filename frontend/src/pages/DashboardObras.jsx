@@ -1098,6 +1098,44 @@ const DashboardObras = ({ user }) => {
 
                 <div className="modal-col">
                   <h3 className="modal-section-title">Timeline das Etapas</h3>
+                  
+                  {obraSelecionada.data_prevista_inicio && (
+                    <div className="mb-4 p-3 rounded border-l-4 border-blue-500 bg-blue-50">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-semibold text-blue-900">
+                            📅 Prazo Final (Data Prevista Início Consumo)
+                          </p>
+                          <p className="text-xs text-blue-700 mt-1">
+                            {new Date(obraSelecionada.data_prevista_inicio).toLocaleDateString('pt-BR')}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          {(() => {
+                            const diasRestantes = calcularDiasRestantes(obraSelecionada.data_prevista_inicio);
+                            if (diasRestantes === null) return null;
+                            
+                            const corClasse = diasRestantes < 0 
+                              ? 'text-red-700 bg-red-100' 
+                              : diasRestantes <= 10 
+                              ? 'text-yellow-700 bg-yellow-100' 
+                              : 'text-green-700 bg-green-100';
+                            
+                            return (
+                              <div className={`px-3 py-2 rounded font-bold ${corClasse}`}>
+                                {diasRestantes < 0 
+                                  ? `${Math.abs(diasRestantes)} dias atrasado` 
+                                  : diasRestantes === 0
+                                  ? 'VENCE HOJE'
+                                  : `${diasRestantes} dias restantes`}
+                              </div>
+                            );
+                          })()}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  
                   <div className="space-y-3">
                     {obraSelecionada.etapas && obraSelecionada.etapas.map((etapa, index) => (
                       <div key={index} className={`p-3 rounded border ${etapa.concluida ? 'bg-green-50 border-green-200' : 'bg-slate-50 border-slate-200'}`}>
