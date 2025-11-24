@@ -668,6 +668,91 @@ async def atualizar_etapa(
     )
     
     return {"success": True, "message": "Etapa atualizada com sucesso", "percentual_conclusao": percentual}
+@api_router.post("/clientes/{cliente_id}/faturamento")
+async def registrar_faturamento(
+    cliente_id: str,
+    faturamento_data: dict,
+    user: User = Depends(require_auth)
+):
+    """Registrar dados de faturamento e criar receita automaticamente"""
+    from datetime import datetime, timedelta
+    
+    # Buscar cliente
+    cliente = await db.clientes.find_one({"id": cliente_id}, {"_id": 0})
+    if not cliente:
+        raise HTTPException(status_code=404, detail="Cliente não encontrado")
+    
+    # Calcular previsão de pagamento automaticamente
+    data_faturamento_str = faturamento_data.get("data_faturamento")
+    if data_faturamento_str:
+        data_faturamento = datetime.strptime(data_faturamento_str, "%Y-%m-%d")
+        dia = data_faturamento.day
+        
+        # Lógica: 1-15 → paga dia 15 do mês seguinte, 16-25 → paga dia 25 do mês seguinte
+        if dia <= 15:
+            # Próximo mês, dia 15
+            if data_faturamento.month == 12:
+                data_previsao = datetime(data_faturamento.year + 1, 1, 15)
+            else:
+                data_previsao = datetime(data_faturamento.year, data_faturamento.month + 1, 15)
+        else:
+            # Próximo mês, dia 25
+            if data_faturamento.month == 12:
+                data_previsao = datetime(data_faturamento.year + 1, 1, 25)
+            else:
+                data_previsao = datetime(data_faturamento.year, data_faturamento.month + 1, 25)
+        
+        data_previsao_pagamento = data_previsao.strftime("%Y-%m-%d")
+    else:
+        data_previsao_pagamento = faturamento_data.get("data_previsao_pagamento")
+    
+    # Atualizar dados de faturamento no cliente
+    await db.clientes.update_one(
+        {"id": cliente_id},
+        {"$set": {
+            "nf_servicos_numero": faturamento_data.get("nf_servicos_numero"),
+            "nf_servicos_valor": faturamento_data.get("nf_servicos_valor"),
+            "nf_material_numero": faturamento_data.get("nf_material_numero"),
+            "nf_material_valor": faturamento_data.get("nf_material_valor"),
+            "data_faturamento": data_faturamento_str,
+            "data_previsao_pagamento": data_previsao_pagamento
+        }}
+    )
+    
+    # Criar receita automaticamente
+    valor_total = (faturamento_data.get("nf_servicos_valor", 0) or 0) + (faturamento_data.get("nf_material_valor", 0) or 0)
+    mes_faturamento = data_faturamento_str[:7] if data_faturamento_str else datetime.now().strftime("%Y-%m")
+    
+    receita = {
+        "id": str(uuid.uuid4()),
+        "mes": mes_faturamento,
+        "tipo": "faturada_nao_recebida",
+        "descricao": f"Faturamento OS {cliente.get('os')} - {cliente.get('nome')}",
+        "valor": valor_total,
+        "cliente_id": cliente_id,
+        "cliente_nome": cliente.get("nome"),
+        "data_faturamento": data_faturamento_str,
+        "data_prevista": data_previsao_pagamento,
+        "observacoes": f"NF Serv: {faturamento_data.get('nf_servicos_numero')} | NF Mat: {faturamento_data.get('nf_material_numero')}",
+        "criado_por": user.name,
+        "criado_por_id": user.id,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.receitas.insert_one(receita)
+    
+    # Salvar ID da receita no cliente
+    await db.clientes.update_one(
+        {"id": cliente_id},
+        {"$set": {"receita_id": receita["id"]}}
+    )
+    
+    return {
+        "success": True,
+        "message": "Faturamento registrado com sucesso",
+        "data_previsao_pagamento": data_previsao_pagamento,
+        "receita_id": receita["id"]
+    }
 
 
 # Endpoints de Equipes
