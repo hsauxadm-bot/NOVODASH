@@ -650,6 +650,40 @@ async def create_equipe(equipe: Equipe, user: User = Depends(require_auth)):
     
     doc = equipe.model_dump()
     doc['created_at'] = doc['created_at'].isoformat()
+
+
+@api_router.post("/clientes/{cliente_id}/notas")
+async def adicionar_nota(
+    cliente_id: str,
+    nota_data: dict,
+    user: User = Depends(require_auth)
+):
+    """Adicionar uma nota ao cliente/obra"""
+    # Buscar cliente
+    cliente = await db.clientes.find_one({"id": cliente_id}, {"_id": 0})
+    if not cliente:
+        raise HTTPException(status_code=404, detail="Cliente não encontrado")
+    
+    # Criar nota
+    nova_nota = {
+        "id": str(uuid.uuid4()),
+        "texto": nota_data.get("texto", ""),
+        "usuario_nome": user.name,
+        "usuario_id": user.id,
+        "data_hora": datetime.now(timezone.utc).isoformat()
+    }
+    
+    # Adicionar nota ao array
+    notas = cliente.get("notas", [])
+    notas.append(nova_nota)
+    
+    await db.clientes.update_one(
+        {"id": cliente_id},
+        {"$set": {"notas": notas}}
+    )
+    
+    return {"success": True, "message": "Nota adicionada com sucesso", "nota": nova_nota}
+
     if doc.get('tecnicos'):
         doc['tecnicos'] = [tecnico if isinstance(tecnico, dict) else tecnico.model_dump() for tecnico in doc['tecnicos']]
     
