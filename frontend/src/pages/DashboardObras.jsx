@@ -919,12 +919,12 @@ const DashboardObras = ({ user }) => {
                       <div className="flex flex-col items-center gap-1">
                         <span className="text-sm font-medium">{proximaEtapa.nome}</span>
                         {(() => {
-                          const diasAguardando = calcularDiasAguardando(proximaEtapa);
+                          const diasAguardando = calcularDiasAguardando(obra, proximaEtapa);
                           const corClasse = obterCorAguardando(diasAguardando);
                           
                           return (
                             <span className={`text-xs px-2 py-1 rounded font-semibold ${corClasse}`}>
-                              {diasAguardando === 0 ? 'Hoje' : `${diasAguardando} dia${diasAguardando !== 1 ? 's' : ''}`}
+                              {diasAguardando === 0 ? 'Iniciando' : `${diasAguardando} dia${diasAguardando !== 1 ? 's' : ''}`}
                             </span>
                           );
                         })()}
