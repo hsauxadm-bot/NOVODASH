@@ -1175,8 +1175,31 @@ const DashboardObras = ({ user }) => {
                           </Button>
                         </div>
                         {etapa.data_conclusao && (
-                          <div className="text-xs text-slate-500 mt-1">
-                            Concluída em: {new Date(etapa.data_conclusao).toLocaleDateString('pt-BR')}
+                          <div className="text-xs text-slate-600 mt-2 space-y-1">
+                            <div className="flex items-center gap-2">
+                              <CheckCircle className="h-3 w-3 text-green-600" />
+                              <span>
+                                Concluída em: <strong>{new Date(etapa.data_conclusao).toLocaleDateString('pt-BR')}</strong>
+                              </span>
+                            </div>
+                            {etapa.atualizado_por && (
+                              <div className="flex items-center gap-2 text-slate-500">
+                                <span className="ml-5">
+                                  Atualizado por: <strong className="text-blue-600">{etapa.atualizado_por}</strong>
+                                  {etapa.atualizado_em && (
+                                    <span className="ml-2">
+                                      em {new Date(etapa.atualizado_em).toLocaleString('pt-BR', {
+                                        day: '2-digit',
+                                        month: '2-digit',
+                                        year: 'numeric',
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                      })}
+                                    </span>
+                                  )}
+                                </span>
+                              </div>
+                            )}
                           </div>
                         )}
                       </div>
