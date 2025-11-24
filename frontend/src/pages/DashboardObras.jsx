@@ -880,8 +880,48 @@ const DashboardObras = ({ user }) => {
                       </div>
                       <span className="progresso-label">{progresso.toFixed(0)}%</span>
                     </div>
+                    {obra.data_prevista_inicio && (
+                      <div className="text-xs text-center mt-1">
+                        {(() => {
+                          const diasRestantes = calcularDiasRestantes(obra.data_prevista_inicio);
+                          if (diasRestantes === null) return null;
+                          
+                          const corClasse = diasRestantes < 0 
+                            ? 'text-red-600 font-semibold' 
+                            : diasRestantes <= 10 
+                            ? 'text-yellow-600 font-medium' 
+                            : 'text-green-600';
+                          
+                          return (
+                            <span className={corClasse}>
+                              {diasRestantes < 0 
+                                ? `${Math.abs(diasRestantes)} dias vencido` 
+                                : `${diasRestantes} dias restantes`}
+                            </span>
+                          );
+                        })()}
+                      </div>
+                    )}
                   </td>
-                  <td className="col-aguardando">{proximaEtapa}</td>
+                  <td className="col-aguardando">
+                    {proximaEtapa ? (
+                      <div className="flex flex-col items-center gap-1">
+                        <span className="text-sm font-medium">{proximaEtapa.nome}</span>
+                        {(() => {
+                          const diasAguardando = calcularDiasAguardando(proximaEtapa);
+                          const corClasse = obterCorAguardando(diasAguardando);
+                          
+                          return (
+                            <span className={`text-xs px-2 py-1 rounded font-semibold ${corClasse}`}>
+                              {diasAguardando === 0 ? 'Hoje' : `${diasAguardando} dia${diasAguardando !== 1 ? 's' : ''}`}
+                            </span>
+                          );
+                        })()}
+                      </div>
+                    ) : (
+                      <span className="text-green-600 font-semibold">🏁 Concluída</span>
+                    )}
+                  </td>
                   <td className="col-notas" onClick={(e) => e.stopPropagation()}>
                     {obra.notas && obra.notas.length > 0 && (
                       <TooltipProvider>
