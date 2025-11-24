@@ -1027,6 +1027,48 @@ async def create_despesa(despesa: DespesaCampo, user: User = Depends(require_aut
 class AprovacaoDespesa(BaseModel):
     status: Literal["aprovada", "rejeitada"]
 
+# ========== MODELOS FINANCEIROS ADM ==========
+
+class DespesaAdministrativa(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    mes: str  # Formato: YYYY-MM
+    categoria: Literal[
+        "folha_impostos",  # INSS e FGTS
+        "custeio_viagens",  # Alimentação, hospedagem, combustível
+        "impostos",  # ISS e Simples
+        "despesas_adm",  # Contador, internet, energia, custeio, água
+        "veiculos"  # Manutenção corretiva, preventiva, seguro, emplacamento, pneus, extras
+    ]
+    subcategoria: Optional[str] = None  # Ex: "INSS", "FGTS", "Alimentação", etc
+    descricao: str
+    valor: float
+    data_vencimento: Optional[str] = None
+    data_pagamento: Optional[str] = None
+    status: Literal["pendente", "pago"] = "pendente"
+    observacoes: Optional[str] = None
+    criado_por: str
+    criado_por_id: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class Receita(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    mes: str  # Formato: YYYY-MM
+    tipo: Literal["recebida", "faturada_nao_recebida", "concluida_nao_faturada", "futura"]
+    descricao: str
+    valor: float
+    cliente_id: Optional[str] = None
+    cliente_nome: Optional[str] = None
+    data_recebimento: Optional[str] = None  # Para tipo "recebida"
+    data_faturamento: Optional[str] = None  # Para tipo "faturada_nao_recebida"
+    data_conclusao: Optional[str] = None  # Para tipo "concluida_nao_faturada"
+    data_prevista: Optional[str] = None  # Para tipo "futura"
+    observacoes: Optional[str] = None
+    criado_por: str
+    criado_por_id: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
 @api_router.patch("/despesas-campo/{despesa_id}/aprovar")
 async def aprovar_despesa(
     despesa_id: str,
