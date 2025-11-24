@@ -1713,6 +1713,197 @@ async def seed_data():
     return {"message": "Data seeded successfully"}
 
 
+# ========== ENDPOINTS FINANCEIROS ADM ==========
+
+@api_router.get("/despesas-administrativas")
+async def get_despesas_administrativas(
+    mes: Optional[str] = None,
+    user: User = Depends(require_auth)
+):
+    """Buscar despesas administrativas, opcionalmente filtradas por mês"""
+    query = {}
+    if mes:
+        query["mes"] = mes
+    
+    despesas = await db.despesas_administrativas.find(query, {"_id": 0}).to_list(1000)
+    return despesas
+
+@api_router.post("/despesas-administrativas")
+async def create_despesa_administrativa(
+    despesa: DespesaAdministrativa,
+    user: User = Depends(require_auth)
+):
+    """Criar nova despesa administrativa"""
+    despesa.criado_por = user.name
+    despesa.criado_por_id = user.id
+    
+    doc = despesa.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    
+    await db.despesas_administrativas.insert_one(doc)
+    return despesa
+
+@api_router.put("/despesas-administrativas/{despesa_id}")
+async def update_despesa_administrativa(
+    despesa_id: str,
+    despesa_data: dict,
+    user: User = Depends(require_auth)
+):
+    """Atualizar despesa administrativa"""
+    result = await db.despesas_administrativas.update_one(
+        {"id": despesa_id},
+        {"$set": despesa_data}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Despesa não encontrada")
+    
+    return {"success": True, "message": "Despesa atualizada com sucesso"}
+
+@api_router.delete("/despesas-administrativas/{despesa_id}")
+async def delete_despesa_administrativa(
+    despesa_id: str,
+    user: User = Depends(require_auth)
+):
+    """Deletar despesa administrativa"""
+    result = await db.despesas_administrativas.delete_one({"id": despesa_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Despesa não encontrada")
+    
+    return {"success": True, "message": "Despesa deletada com sucesso"}
+
+@api_router.get("/receitas")
+async def get_receitas(
+    mes: Optional[str] = None,
+    tipo: Optional[str] = None,
+    user: User = Depends(require_auth)
+):
+    """Buscar receitas, opcionalmente filtradas por mês e/ou tipo"""
+    query = {}
+    if mes:
+        query["mes"] = mes
+    if tipo:
+        query["tipo"] = tipo
+    
+    receitas = await db.receitas.find(query, {"_id": 0}).to_list(1000)
+    return receitas
+
+@api_router.post("/receitas")
+async def create_receita(
+    receita: Receita,
+    user: User = Depends(require_auth)
+):
+    """Criar nova receita"""
+    receita.criado_por = user.name
+    receita.criado_por_id = user.id
+    
+    doc = receita.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    
+    await db.receitas.insert_one(doc)
+    return receita
+
+@api_router.put("/receitas/{receita_id}")
+async def update_receita(
+    receita_id: str,
+    receita_data: dict,
+    user: User = Depends(require_auth)
+):
+    """Atualizar receita"""
+    result = await db.receitas.update_one(
+        {"id": receita_id},
+        {"$set": receita_data}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Receita não encontrada")
+    
+    return {"success": True, "message": "Receita atualizada com sucesso"}
+
+@api_router.delete("/receitas/{receita_id}")
+async def delete_receita(
+    receita_id: str,
+    user: User = Depends(require_auth)
+):
+    """Deletar receita"""
+    result = await db.receitas.delete_one({"id": receita_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Receita não encontrada")
+    
+    return {"success": True, "message": "Receita deletada com sucesso"}
+
+@api_router.get("/dashboard-adm/resumo-financeiro")
+async def get_resumo_financeiro(
+    mes: Optional[str] = None,
+    user: User = Depends(require_auth)
+):
+    """Obter resumo financeiro para o dashboard administrativo"""
+    from datetime import datetime
+    
+    # Se não informou o mês, usar o mês atual
+    if not mes:
+        mes = datetime.now().strftime("%Y-%m")
+    
+    # Buscar todas as despesas do mês
+    despesas = await db.despesas_administrativas.find({"mes": mes}, {"_id": 0}).to_list(1000)
+    
+    # Buscar todas as receitas
+    receitas_recebidas = await db.receitas.find({"mes": mes, "tipo": "recebida"}, {"_id": 0}).to_list(1000)
+    receitas_faturadas = await db.receitas.find({"tipo": "faturada_nao_recebida"}, {"_id": 0}).to_list(1000)
+    receitas_concluidas = await db.receitas.find({"tipo": "concluida_nao_faturada"}, {"_id": 0}).to_list(1000)
+    receitas_futuras = await db.receitas.find({"tipo": "futura"}, {"_id": 0}).to_list(1000)
+    
+    # Calcular totais de despesas por categoria
+    despesas_por_categoria = {}
+    total_despesas = 0
+    
+    for despesa in despesas:
+        categoria = despesa.get("categoria")
+        valor = despesa.get("valor", 0)
+        
+        if categoria not in despesas_por_categoria:
+            despesas_por_categoria[categoria] = 0
+        
+        despesas_por_categoria[categoria] += valor
+        total_despesas += valor
+    
+    # Calcular totais de receitas
+    total_receitas_recebidas = sum(r.get("valor", 0) for r in receitas_recebidas)
+    total_receitas_faturadas = sum(r.get("valor", 0) for r in receitas_faturadas)
+    total_receitas_concluidas = sum(r.get("valor", 0) for r in receitas_concluidas)
+    total_receitas_futuras = sum(r.get("valor", 0) for r in receitas_futuras)
+    
+    return {
+        "mes": mes,
+        "despesas": {
+            "por_categoria": despesas_por_categoria,
+            "total": total_despesas,
+            "lista": despesas
+        },
+        "receitas": {
+            "recebidas": {
+                "total": total_receitas_recebidas,
+                "lista": receitas_recebidas
+            },
+            "faturadas_nao_recebidas": {
+                "total": total_receitas_faturadas,
+                "lista": receitas_faturadas
+            },
+            "concluidas_nao_faturadas": {
+                "total": total_receitas_concluidas,
+                "lista": receitas_concluidas
+            },
+            "futuras": {
+                "total": total_receitas_futuras,
+                "lista": receitas_futuras
+            }
+        },
+        "saldo": total_receitas_recebidas - total_despesas
+    }
+
+
 # Include the router in the main app
 app.include_router(api_router)
 
