@@ -69,7 +69,7 @@ function App() {
               user ? (
                 <Layout user={user} setUser={setUser}>
                   <Routes>
-                    <Route path="/" element={<Dashboard user={user} />} />
+                    <Route path="/" element={<DashboardAdm user={user} />} />
                     <Route path="/clientes" element={<Clientes />} />
                     <Route path="/equipes" element={<Equipes />} />
                     <Route path="/os" element={<OrdemServico user={user} />} />
