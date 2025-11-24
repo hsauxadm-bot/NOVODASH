@@ -306,19 +306,29 @@ const DashboardObras = ({ user }) => {
     return diffDays;
   };
 
-  const calcularDiasAguardando = (etapa) => {
+  const calcularDiasAguardando = (obra, etapa) => {
     if (!etapa || etapa.concluida) return 0;
     
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
     
-    // Buscar a última etapa concluída anterior
-    const indiceAtual = ETAPAS_OBRA.indexOf(etapa.nome);
+    // Encontrar o índice da etapa atual
+    const indiceAtual = obra.etapas.findIndex(e => e.nome === etapa.nome);
+    
+    // Se for a primeira etapa não concluída, usar a data da última etapa concluída
     let dataReferencia = null;
     
-    // Se houver data de conclusão na etapa (mesmo que não concluída), usar ela
-    if (etapa.data_conclusao) {
-      dataReferencia = new Date(etapa.data_conclusao);
+    // Procurar a última etapa concluída antes desta
+    for (let i = indiceAtual - 1; i >= 0; i--) {
+      if (obra.etapas[i].concluida && obra.etapas[i].data_conclusao) {
+        dataReferencia = new Date(obra.etapas[i].data_conclusao);
+        break;
+      }
+    }
+    
+    // Se não houver etapa anterior concluída, usar a data de recebimento da obra
+    if (!dataReferencia && obra.data_recebimento) {
+      dataReferencia = new Date(obra.data_recebimento);
     }
     
     if (!dataReferencia) return 0;
