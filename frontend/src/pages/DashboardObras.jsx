@@ -1371,6 +1371,110 @@ const DashboardObras = ({ user }) => {
         </DialogContent>
       </Dialog>
 
+      {/* Modal de Faturamento */}
+      <Dialog open={showFaturamentoDialog} onOpenChange={setShowFaturamentoDialog}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Registrar Faturamento</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-6 py-4">
+            <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+              <h3 className="font-semibold text-blue-900 mb-2">ℹ️ Previsão de Pagamento Automática</h3>
+              <p className="text-sm text-blue-700">
+                • NF emitida de 1 a 15: Pagamento dia <strong>15 do mês seguinte</strong><br />
+                • NF emitida de 16 a 25: Pagamento dia <strong>25 do mês seguinte</strong>
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <h3 className="font-semibold text-slate-700">📄 NF de Serviços</h3>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-sm font-medium">Número da NF *</label>
+                  <Input
+                    placeholder="Ex: 123456"
+                    value={formFaturamento.nf_servicos_numero}
+                    onChange={(e) => setFormFaturamento({...formFaturamento, nf_servicos_numero: e.target.value})}
+                  />
+                </div>
+                <div>
+                  <label className="text-sm font-medium">Valor (R$) *</label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    placeholder="0.00"
+                    value={formFaturamento.nf_servicos_valor}
+                    onChange={(e) => setFormFaturamento({...formFaturamento, nf_servicos_valor: e.target.value})}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <h3 className="font-semibold text-slate-700">📦 NF de Material (DANFE)</h3>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-sm font-medium">Número da DANFE</label>
+                  <Input
+                    placeholder="Ex: 789012"
+                    value={formFaturamento.nf_material_numero}
+                    onChange={(e) => setFormFaturamento({...formFaturamento, nf_material_numero: e.target.value})}
+                  />
+                </div>
+                <div>
+                  <label className="text-sm font-medium">Valor (R$)</label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    placeholder="0.00"
+                    value={formFaturamento.nf_material_valor}
+                    onChange={(e) => setFormFaturamento({...formFaturamento, nf_material_valor: e.target.value})}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label className="text-sm font-medium">Data de Faturamento *</label>
+              <Input
+                type="date"
+                value={formFaturamento.data_faturamento}
+                onChange={(e) => setFormFaturamento({...formFaturamento, data_faturamento: e.target.value})}
+              />
+            </div>
+
+            {formFaturamento.data_faturamento && (
+              <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+                <p className="text-sm font-medium text-green-800">
+                  ✓ Previsão de Pagamento: {(() => {
+                    const data = new Date(formFaturamento.data_faturamento + 'T00:00:00');
+                    const dia = data.getDate();
+                    let previsao;
+                    
+                    if (dia <= 15) {
+                      previsao = new Date(data.getFullYear(), data.getMonth() + 1, 15);
+                    } else {
+                      previsao = new Date(data.getFullYear(), data.getMonth() + 1, 25);
+                    }
+                    
+                    return previsao.toLocaleDateString('pt-BR');
+                  })()}
+                </p>
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2 pt-4">
+              <Button variant="outline" onClick={() => setShowFaturamentoDialog(false)}>
+                Cancelar
+              </Button>
+              <Button onClick={handleRegistrarFaturamento} className="bg-green-600 hover:bg-green-700">
+                <Plus className="h-4 w-4 mr-1" />
+                Registrar Faturamento
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Modal de Importação */}
       <Dialog open={showImportar} onOpenChange={setShowImportar}>
