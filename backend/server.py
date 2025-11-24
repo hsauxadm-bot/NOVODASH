@@ -1047,8 +1047,8 @@ class DespesaAdministrativa(BaseModel):
     data_pagamento: Optional[str] = None
     status: Literal["pendente", "pago"] = "pendente"
     observacoes: Optional[str] = None
-    criado_por: str
-    criado_por_id: str
+    criado_por: Optional[str] = None
+    criado_por_id: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class Receita(BaseModel):
