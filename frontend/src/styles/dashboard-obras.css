@@ -394,28 +394,30 @@
 }
 
 .obras-table th {
-  padding: 15px 12px;
+  padding: 10px 12px;
   text-align: left;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
+  letter-spacing: 0.5px;
   white-space: nowrap;
 }
 
 .obras-table tbody tr {
   border-bottom: 1px solid var(--border-color);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.15s ease;
 }
 
 .obras-table tbody tr:hover {
   background: var(--bg-light);
-  transform: scale(1.01);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
 
 .obras-table td {
-  padding: 15px 12px;
-  font-size: 14px;
+  padding: 10px 12px;
+  font-size: 13px;
+  vertical-align: middle;
 }
 
 .col-os {
