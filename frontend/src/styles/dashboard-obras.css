@@ -143,77 +143,97 @@
   font-weight: 500;
 }
 
-/* KPI Cards */
+/* KPI Cards - Compactos */
 .kpi-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+  gap: 6px;
+  margin-bottom: 12px;
 }
 
 .kpi-card {
   background: var(--bg-white);
-  border-radius: 8px;
-  padding: 14px 16px;
+  border-radius: 6px;
+  padding: 8px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 4px;
   box-shadow: var(--shadow);
   cursor: pointer;
   transition: all 0.2s;
   border: 1px solid var(--border-color);
-  border-left: 3px solid;
+  border-top: 2px solid;
+  min-height: 65px;
 }
 
 .kpi-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   box-shadow: var(--shadow-hover);
-  border-color: transparent;
 }
 
-.kpi-total { border-left-color: var(--primary); }
-.kpi-concluidas { border-left-color: var(--success); }
-.kpi-andamento { border-left-color: var(--warning); }
-.kpi-atrasadas { border-left-color: var(--danger); }
-.kpi-negociacao { border-left-color: var(--secondary); }
-.kpi-canceladas { border-left-color: var(--neutral); }
+.kpi-total { border-top-color: var(--primary); }
+.kpi-concluidas { border-top-color: var(--success); }
+.kpi-andamento { border-top-color: var(--warning); }
+.kpi-atrasadas { border-top-color: var(--danger); }
+.kpi-negociacao { border-top-color: var(--secondary); }
+.kpi-canceladas { border-top-color: var(--neutral); }
 
 .kpi-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.kpi-total .kpi-icon { background: rgba(58, 110, 165, 0.1); color: var(--primary); }
-.kpi-concluidas .kpi-icon { background: rgba(40, 167, 69, 0.1); color: var(--success); }
-.kpi-andamento .kpi-icon { background: rgba(255, 193, 7, 0.1); color: var(--warning); }
-.kpi-atrasadas .kpi-icon { background: rgba(220, 53, 69, 0.1); color: var(--danger); }
-.kpi-negociacao .kpi-icon { background: rgba(106, 17, 203, 0.1); color: var(--secondary); }
-.kpi-canceladas .kpi-icon { background: rgba(96, 125, 139, 0.1); color: var(--neutral); }
-
-.kpi-icon svg {
-  width: 24px;
-  height: 24px;
+  display: none; /* Removido para economizar espaço */
 }
 
 .kpi-content {
-  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
 }
 
 .kpi-label {
-  font-size: 13px;
+  font-size: 9px;
   color: var(--text-muted);
-  margin-bottom: 4px;
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-align: center;
+  line-height: 1.2;
 }
 
 .kpi-value {
-  font-size: 28px;
+  font-size: 20px;
   font-weight: 700;
-  color: var(--text-dark);
+  line-height: 1;
+}
+
+.kpi-total .kpi-value { color: var(--primary); }
+.kpi-concluidas .kpi-value { color: var(--success); }
+.kpi-andamento .kpi-value { color: var(--warning); }
+.kpi-atrasadas .kpi-value { color: var(--danger); }
+.kpi-negociacao .kpi-value { color: var(--secondary); }
+.kpi-canceladas .kpi-value { color: var(--neutral); }
+
+/* Responsivo Mobile */
+@media (max-width: 640px) {
+  .kpi-cards {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  
+  .kpi-card {
+    padding: 6px;
+    min-height: 55px;
+  }
+  
+  .kpi-label {
+    font-size: 8px;
+  }
+  
+  .kpi-value {
+    font-size: 18px;
+  }
 }
 
 /* Widget de Despesas */
