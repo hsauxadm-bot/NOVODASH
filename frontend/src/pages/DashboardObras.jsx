@@ -996,6 +996,34 @@ const DashboardObras = ({ user }) => {
         </DialogContent>
       </Dialog>
 
+
+      {/* Modal de Nova Nota */}
+      <Dialog open={showNotaDialog} onOpenChange={setShowNotaDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Adicionar Nota</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <textarea
+              value={textoNota}
+              onChange={(e) => setTextoNota(e.target.value)}
+              placeholder="Digite sua nota aqui..."
+              className="w-full h-32 p-3 border border-slate-300 rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setShowNotaDialog(false)}>
+                Cancelar
+              </Button>
+              <Button onClick={handleAdicionarNota} className="bg-blue-600 hover:bg-blue-700">
+                <Plus className="h-4 w-4 mr-1" />
+                Salvar Nota
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+
       {/* Modal de Importação */}
       <Dialog open={showImportar} onOpenChange={setShowImportar}>
         <DialogContent className="max-w-2xl">
