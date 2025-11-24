@@ -812,19 +812,25 @@ const DashboardObras = ({ user }) => {
                               <span className="text-xs font-semibold">{obra.notas.length}</span>
                             </div>
                           </TooltipTrigger>
-                          <TooltipContent className="max-w-sm">
+                          <TooltipContent className="max-w-sm bg-white/95 backdrop-blur-md shadow-xl border border-slate-200 p-4">
                             <div className="space-y-2">
                               {obra.notas.slice(-3).reverse().map((nota, idx) => (
-                                <div key={nota.id || idx} className="border-b pb-2 last:border-0">
-                                  <p className="text-sm font-semibold">{nota.usuario_nome}</p>
-                                  <p className="text-xs text-slate-500">
-                                    {new Date(nota.data_hora).toLocaleString('pt-BR')}
+                                <div key={nota.id || idx} className="border-b border-slate-200 pb-2 last:border-0">
+                                  <p className="text-sm font-semibold text-slate-800">{nota.usuario_nome}</p>
+                                  <p className="text-xs text-slate-600">
+                                    {new Date(nota.data_hora).toLocaleString('pt-BR', {
+                                      day: '2-digit',
+                                      month: '2-digit',
+                                      year: 'numeric',
+                                      hour: '2-digit',
+                                      minute: '2-digit'
+                                    })}
                                   </p>
-                                  <p className="text-sm mt-1">{nota.texto}</p>
+                                  <p className="text-sm mt-1 text-slate-700">{nota.texto}</p>
                                 </div>
                               ))}
                               {obra.notas.length > 3 && (
-                                <p className="text-xs text-slate-400 text-center">
+                                <p className="text-xs text-slate-500 text-center font-medium">
                                   +{obra.notas.length - 3} nota(s) mais antigas
                                 </p>
                               )}
