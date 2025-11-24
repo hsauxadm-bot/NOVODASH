@@ -108,7 +108,7 @@ const DashboardObras = ({ user }) => {
           valor_faturado: 0,
           qt_b190: 0,
           etapas: cliente.etapas || [],
-          notas: '',
+          notas: cliente.notas || [],
           geolocalizacao: cliente.geolocalizacao,
           percentual_conclusao: cliente.percentual_conclusao || 0,
           equipe_nome: cliente.equipe_nome || 'Não atribuída'
