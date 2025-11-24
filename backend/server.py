@@ -134,6 +134,15 @@ class Cliente(BaseModel):
     percentual_conclusao: float = 0.0
     notas_fiscais: Optional[List[dict]] = None
     notas: Optional[List[Nota]] = None
+    # Dados de Faturamento
+    nf_servicos_numero: Optional[str] = None
+    nf_servicos_valor: Optional[float] = None
+    nf_material_numero: Optional[str] = None
+    nf_material_valor: Optional[float] = None
+    data_faturamento: Optional[str] = None
+    data_previsao_pagamento: Optional[str] = None
+    data_pagamento_efetivo: Optional[str] = None
+    receita_id: Optional[str] = None  # ID da receita criada automaticamente
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class StatusOS(str, Enum):
