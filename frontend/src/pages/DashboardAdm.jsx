@@ -112,11 +112,20 @@ const DashboardAdm = ({ user }) => {
 
   const handleAdicionarReceita = async () => {
     try {
-      await axios.post(`${API}/receitas`, {
-        ...formReceita,
+      const payload = {
         mes: mesAtual,
-        valor: parseFloat(formReceita.valor)
-      });
+        tipo: formReceita.tipo,
+        descricao: formReceita.descricao,
+        valor: parseFloat(formReceita.valor),
+        cliente_nome: formReceita.cliente_nome || null,
+        data_recebimento: formReceita.data_recebimento || null,
+        data_faturamento: formReceita.data_faturamento || null,
+        data_conclusao: formReceita.data_conclusao || null,
+        data_prevista: formReceita.data_prevista || null,
+        observacoes: formReceita.observacoes || null
+      };
+      
+      await axios.post(`${API}/receitas`, payload);
       
       toast.success('Receita adicionada com sucesso!');
       setShowModalReceita(false);
