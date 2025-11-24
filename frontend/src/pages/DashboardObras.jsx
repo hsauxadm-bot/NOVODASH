@@ -290,19 +290,54 @@ const DashboardObras = ({ user }) => {
     return (etapasConcluidas / obra.etapas.length) * 100;
   };
 
-  const calcularDiasAguardando = (obra) => {
-    const ultimaEtapaConcluida = obra.etapas.filter(e => e.concluida).pop();
-    if (!ultimaEtapaConcluida || !ultimaEtapaConcluida.data) return 0;
+  const calcularDiasRestantes = (dataPrevista) => {
+    if (!dataPrevista) return null;
     
     const hoje = new Date();
-    const dataUltimaEtapa = new Date(ultimaEtapaConcluida.data);
-    const diffTime = Math.abs(hoje - dataUltimaEtapa);
-    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    hoje.setHours(0, 0, 0, 0);
+    
+    const dataLimite = new Date(dataPrevista);
+    dataLimite.setHours(0, 0, 0, 0);
+    
+    const diffTime = dataLimite - hoje;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    return diffDays;
+  };
+
+  const calcularDiasAguardando = (etapa) => {
+    if (!etapa || etapa.concluida) return 0;
+    
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+    
+    // Buscar a última etapa concluída anterior
+    const indiceAtual = ETAPAS_OBRA.indexOf(etapa.nome);
+    let dataReferencia = null;
+    
+    // Se houver data de conclusão na etapa (mesmo que não concluída), usar ela
+    if (etapa.data_conclusao) {
+      dataReferencia = new Date(etapa.data_conclusao);
+    }
+    
+    if (!dataReferencia) return 0;
+    
+    dataReferencia.setHours(0, 0, 0, 0);
+    const diffTime = hoje - dataReferencia;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    return Math.max(0, diffDays);
+  };
+
+  const obterCorAguardando = (dias) => {
+    if (dias >= 0 && dias <= 5) return 'text-green-600 bg-green-50';
+    if (dias >= 6 && dias <= 10) return 'text-yellow-600 bg-yellow-50';
+    return 'text-red-600 bg-red-50';
   };
 
   const obterProximaEtapa = (obra) => {
     const proximaEtapa = obra.etapas.find(e => !e.concluida);
-    return proximaEtapa ? proximaEtapa.nome : '🏁';
+    return proximaEtapa;
   };
 
   const filtrarObras = () => {
