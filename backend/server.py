@@ -1970,19 +1970,29 @@ async def get_resumo_financeiro(
         
         # Se execução concluída mas não faturado
         if execucao_concluida and not faturamento_concluido and not obra.get("data_faturamento"):
+            valor_orcado = obra.get("valor_orcado", 0)
+            # Garantir que é float
+            if isinstance(valor_orcado, str):
+                valor_orcado = float(valor_orcado) if valor_orcado else 0
+            
             obras_concluidas_nao_faturadas.append({
                 "id": obra.get("id"),
                 "descricao": f"OS {obra.get('os')} - {obra.get('nome')}",
-                "valor": obra.get("valor_orcado", 0),
+                "valor": valor_orcado,
                 "cliente_nome": obra.get("nome"),
                 "tipo": "obra_concluida"
             })
         # Se obra orçada mas EXECUÇÃO não concluída
         elif not execucao_concluida and obra.get("valor_orcado"):
+            valor_orcado = obra.get("valor_orcado", 0)
+            # Garantir que é float
+            if isinstance(valor_orcado, str):
+                valor_orcado = float(valor_orcado) if valor_orcado else 0
+                
             obras_futuras.append({
                 "id": obra.get("id"),
                 "descricao": f"OS {obra.get('os')} - {obra.get('nome')}",
-                "valor": obra.get("valor_orcado", 0),
+                "valor": valor_orcado,
                 "cliente_nome": obra.get("nome"),
                 "tipo": "obra_futura"
             })
