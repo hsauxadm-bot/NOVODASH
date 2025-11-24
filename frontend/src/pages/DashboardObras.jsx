@@ -783,10 +783,52 @@ const DashboardObras = ({ user }) => {
                   <td className="col-prj">{obra.projeto}</td>
                   <td className="col-cliente">
                     <div className="cliente-info">
-                      <div className="cliente-nome">{obra.razao_social}</div>
-                      {obra.qt_b190 && (
-                        <div className="cliente-badge">QT B190: {obra.qt_b190.toFixed(2)}</div>
-                      )}
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <div className="cliente-nome font-semibold text-slate-800">
+                              {obra.razao_social && obra.razao_social.length > 40 
+                                ? `${obra.razao_social.substring(0, 40)}...` 
+                                : obra.razao_social}
+                            </div>
+                          </TooltipTrigger>
+                          {obra.razao_social && obra.razao_social.length > 40 && (
+                            <TooltipContent className="bg-slate-800 text-white">
+                              <p className="max-w-md">{obra.razao_social}</p>
+                            </TooltipContent>
+                          )}
+                        </Tooltip>
+                      </TooltipProvider>
+                      <div className="cliente-detalhes text-xs text-slate-600 mt-1 space-y-0.5">
+                        <div className="flex flex-wrap gap-x-3 gap-y-0.5">
+                          {obra.cidade && (
+                            <span className="flex items-center gap-1">
+                              <MapPin className="h-3 w-3" />
+                              {obra.cidade}
+                            </span>
+                          )}
+                          {obra.quantidade_cilindros && (
+                            <span className="font-medium">
+                              {obra.quantidade_cilindros} cilindro{obra.quantidade_cilindros !== 1 ? 's' : ''}
+                            </span>
+                          )}
+                          {obra.quantidade_tubulacao_estimada && (
+                            <span className="font-medium">
+                              {obra.quantidade_tubulacao_estimada}m tubulação
+                            </span>
+                          )}
+                          {obra.consultor_comercial && (
+                            <span className="text-blue-600">
+                              Consultor: {obra.consultor_comercial}
+                            </span>
+                          )}
+                          {isAdmin && obra.valor_orcado && (
+                            <span className="font-semibold text-green-700">
+                              {formatarMoeda(obra.valor_orcado)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   </td>
                   <td className="col-cidade">{obra.cidade}</td>
