@@ -10,7 +10,7 @@ import Layout from '@/components/Layout';
 
 // Pages
 import Login from '@/pages/Login';
-import Dashboard from '@/pages/Dashboard';
+import DashboardAdm from '@/pages/DashboardAdm';
 import Clientes from '@/pages/Clientes';
 import Equipes from '@/pages/Equipes';
 import OrdemServico from '@/pages/OrdemServico';
