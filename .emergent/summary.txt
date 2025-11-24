@@ -2,141 +2,156 @@
 O usuário solicitou a criação de um aplicativo web completo de Gestão Empresarial e Gestão de Serviços em Campo (ERP/FSM) para uma pequena empresa de instalações de tubulações e centrais de gás.
 
 **PRODUCT REQUIREMENTS:**
-- **Stack:** Frontend React (SPA), Backend FastAPI (originalmente sugerido Node.js), Banco de Dados MongoDB (originalmente sugerido PostgreSQL/MySQL).
-- **Perfis de Usuário:** Administrador, Financeiro, RH, Vendas, Técnico de Campo com permissões distintas.
+- **Stack:** Frontend React (SPA), Backend FastAPI, Banco de Dados MongoDB.
+- **Perfis de Usuário:** Administrador, Supervisor, Financeiro, RH, Vendas, Técnico de Campo com permissões distintas.
 - **Autenticação:** JWT.
-- **UI/UX:** Layout moderno com painel lateral, header fixo, responsivo (desktop, tablet, smartphone), PWA para técnicos, e modo claro/escuro.
-- **Módulos Principais:**
-    - **Financeiro:** Contas a pagar/receber, fluxo de caixa, emissão de notas fiscais (NFS-e), relatórios (DRE).
-    - **RH:** Cadastro de funcionários, férias, folha de pagamento simplificada, habilidades e certificações.
-    - **Vendas e CRM:** Gestão de leads e clientes, geração de orçamentos, histórico de clientes.
-    - **FSM (Field Service Management):** Controle de Ordens de Serviço (OS) com status, checklists digitais, upload de fotos, assinatura do cliente (PWA).
-    - **Roteirização:** Integração com mapas (OpenStreetMap) e localização de equipes em tempo real.
-    - **Despesas de Campo:** Lançamento de despesas pelo técnico (PWA) com aprovação no painel administrativo.
-    - **Dashboard Gerencial:** KPIs e gráficos sobre OS, finanças, etc.
-    - **Inventário:** Controle de estoque simplificado.
-- **Recursos Adicionais:**
-    - **Dashboard de Obras:** Um dashboard específico com KPIs, tabela detalhada com barra de progresso, filtros, modais, e carregamento de dados a partir de fontes externas (Google Sheets). O layout deve replicar um exemplo fornecido pelo usuário.
-    - **Importadores de Dados:**
-        - Importar obras/clientes de um Google Sheet para o Dashboard de Obras.
-        - Importar clientes de um arquivo  na página de Clientes.
-        - Importar dados de um novo cliente a partir de um arquivo PDF com formato específico (RG-CO.22.03).
+- **UI/UX:** Layout moderno com painel lateral, header fixo, responsivo, PWA para técnicos, e modo claro/escuro.
+- **Módulos e Funcionalidades Principais:**
+    - **Gestão de Clientes:** Cadastro manual e via importação (PDF, XLSX, Google Sheets), edição, número sequencial de cliente a partir de 1500, e campo BIC.
+    - **Dashboard de Obras:** Um dashboard com KPIs, tabela detalhada com barra de progresso, filtros e modais de detalhes para clientes com OS Ativada.
+    - **Gestão de Etapas da Obra:** Um fluxo de 12 etapas com datas de conclusão, cálculo de progresso e controle de permissões por perfil (ADM vs. Técnico).
+    - **Gestão de Equipes:** Cadastro de equipes técnicas (com login próprio) e associação a clientes/obras.
+    - **Geração de Formulários:** Preenchimento automático de formulários PDF (template) com dados do cliente.
+    - **Sistema de Notas:** Adição de comentários com timestamp e autoria em cada obra, com notificação visual no dashboard.
+    - **FSM (Field Service Management):** Controle de Ordens de Serviço (OS), checklists, upload de fotos, assinatura do cliente.
+    - **Busca de Endereço:** Preenchimento automático de endereço a partir de CEP ou geolocalização (latitude/longitude).
+- **Módulos Futuros:** Financeiro (contas, fluxo de caixa, NFS-e), RH (férias, folha de pagamento), Inventário, Roteirização (Mapas).
 
 **User's preferred language**: O usuário se comunica em **Português (Brasil)**. O próximo agente DEVE responder em português.
 
 **what currently exists?**
-Um aplicativo full-stack (FastAPI, React, MongoDB) funcional foi criado. Ele inclui autenticação de usuário baseada em JWT, uma estrutura de layout com navegação e modo escuro/claro. Vários módulos foram iniciados com seus respectivos componentes de UI e endpoints de backend.
-
-O destaque é o Dashboard de Obras, que foi totalmente recriado para espelhar um dashboard externo fornecido pelo usuário, incluindo KPIs, filtros e modais de detalhes. Foram implementadas com sucesso funcionalidades de importação de dados a partir de Google Sheets e arquivos XLSX. O sistema está populado com dados de teste e os principais erros de login e carregamento de dados foram corrigidos.
+Um aplicativo full-stack (FastAPI, React, MongoDB) funcional com autenticação JWT. As principais funcionalidades implementadas incluem:
+- **Páginas:** Login, Dashboard de Obras, Clientes e Equipes.
+- **Gestão de Clientes:** CRUD completo, numeração sequencial automática a partir de 1500, ordenação por mais recente, e formulários de criação/edição com busca de endereço por CEP e geolocalização reversa.
+- **Importação de Dados:** Funcionalidade para importar clientes de arquivos PDF (extraindo dados do conteúdo e do nome do arquivo, como o BIC) foi implementada e testada. A importação de Excel foi removida a pedido do usuário.
+- **Dashboard de Obras:** Exibe apenas clientes com OS ativada, mostra progresso das etapas, e permite atualizar as etapas através de um modal de detalhes.
+- **Gestão de Equipes:** Página para criar e listar equipes. É possível associar uma equipe a um cliente durante a criação/edição.
+- **Geração de Documentos:** Um botão no modal de detalhes da obra gera um PDF de múltiplos formulários pré-preenchido com os dados do cliente (Razão Social, CNPJ, BIC, etc.).
+- **Sistema de Notas:** É possível adicionar notas a uma obra. Uma notificação visual aparece na tabela do dashboard quando há notas. A funcionalidade está atualmente com um bug.
+- **UI/UX:** Valores monetários são formatados em R$. O layout foi ajustado para remover itens de menu e botões desnecessários.
 
 **Last working item**:
-- **Last item agent was working:** O agente estava começando a implementação de um recurso para importar dados de clientes a partir de um arquivo PDF. O PDF é um formulário de Registro de Requisição de Projeto (RG-CO.22.03).
-    - **Reasoning:** Esta foi uma nova solicitação do usuário para agilizar o cadastro de novos clientes extraindo dados diretamente de um documento padrão. O agente já analisou a estrutura do PDF, instalou a biblioteca  para processamento no backend e criou o endpoint  para receber o arquivo.
+- **Last item agent was working:** Corrigindo um erro de runtime no frontend que ocorre ao tentar salvar uma nota para um cliente. O erro é .
+    - **Reasoning:** O erro é causado porque o backend, ao retornar os dados da nota recém-criada (ou a lista de clientes com suas notas), inclui um objeto  nativo do Python no campo . O React não consegue renderizar este tipo de objeto diretamente, causando o crash da aplicação. O agente estava no processo de corrigir a serialização desse campo no backend para que ele seja sempre uma string no formato ISO.
 - **Status:** IN PROGRESS
 - **Agent Testing Done:** N
 - **Which testing method agent to use?** backend testing agent
-    - O próximo agente precisará implementar a lógica de extração de dados do PDF no endpoint do backend e, em seguida, integrar a funcionalidade de upload no frontend. O teste pode ser feito enviando um arquivo PDF de exemplo via  para o endpoint do backend e verificando se um novo cliente é criado corretamente no banco de dados.
+    - O agente deve primeiro usar  para testar o endpoint  e o endpoint  para garantir que o campo  dentro do array  seja retornado como uma string. Após a confirmação no backend, testar o fluxo completo no frontend.
 - **User Testing Done:** N
 
 **All Pending/In progress Issue list**:
-Nenhum problema crítico em aberto. A prioridade é continuar o desenvolvimento da tarefa em andamento.
+- **Issue 1:** Erro ao salvar/exibir notas causa crash no frontend. (P0)
+
+  - **Issues Detail:**
+    - **Issue 1:**
+       - **Attempted fixes:** O agente identificou que o problema é a serialização do campo  do modelo . A última ação foi modificar o modelo  no arquivo .
+       - **Next debug checklist:**
+         1. Verificar o arquivo .
+         2. Assegurar que o modelo Pydantic  e o endpoint  convertam o campo  para uma string (ex: ) antes de salvar e/ou retornar.
+         3. Verificar se o endpoint  também serializa corretamente as notas aninhadas.
+         4. Reiniciar o serviço de backend, se necessário, e testar o fluxo de adicionar uma nota a partir da UI.
+       - **Why fix this issue and what will be achieved with the fix?** A funcionalidade de adicionar notas está completamente quebrada. A correção permitirá que os usuários salvem e visualizem comentários nas obras.
+       - **Status:** IN PROGRESS
+       - **Is recurring issue?** N
+       - **Should Test frontend/backend/both after fix?** Both
+       - **Blocked on other issue:** None
 
 **In progress Task List**:
-- **Task 1:** Concluir a funcionalidade de importação de cliente via PDF. (P0)
+- **Task 1:** Concluir a implementação de Gestão de Equipes e Permissões. (P1)
 
   - **Task Detail:**
-    - **Where to resume:** No backend, dentro do endpoint  no arquivo . A lógica para extrair texto do PDF usando  e parsear os campos (Razão Social, CNPJ, Endereço, Materiais, Observações) precisa ser implementada. Após isso, o frontend na página  precisa ser modificado para permitir o upload do PDF e chamar este novo endpoint.
-    - **What will be achieved with this?** O usuário poderá cadastrar novos clientes de forma rápida e precisa, simplesmente fazendo o upload de um arquivo PDF padrão, eliminando a entrada manual de dados.
+    - **Where to resume:**
+      1.  **Frontend ():** Implementar a lógica de permissões no modal Detalhes da Obra. Com base no perfil do usuário (), mostrar/ocultar a edição de certas etapas conforme solicitado (ADM vê tudo, Técnico vê apenas  e ).
+      2.  **Frontend/Backend:** Criar a tela e o fluxo de login para o perfil Técnico. Um técnico, ao logar, deve ver uma versão simplificada do dashboard apenas com os clientes/obras associados à sua equipe.
+      3.  **Frontend/Backend:** Permitir que o técnico adicione comentários/notas ao concluir uma etapa.
+    - **What will be achieved with this?** Finalizará o ciclo de vida de uma Ordem de Serviço, desde a criação, atribuição a uma equipe, até a execução e atualização de status por perfis com diferentes níveis de acesso.
     - **Status:** IN PROGRESS
     - **Should Test frontend/backend/both after fix?** Both
     - **Blocked on something:** None
 
 **Upcoming and Future Tasks**
 - **Upcoming Tasks:**
-    - **PWA (Progressive Web App) (P1):** Configurar o manifest e o Service Worker para permitir a funcionalidade offline, especialmente para o App do Técnico (), conforme solicitado inicialmente.
-    - **FSM - Funcionalidades do Técnico (P1):** Implementar a lógica completa no PWA para:
-        - Atualização de status da OS (Em deslocamento, Em execução, etc.).
-        - Preenchimento de checklists digitais.
-        - Upload de fotos (antes/depois).
-        - Captura de assinatura digital do cliente na tela.
-    - **Despesas de Campo (P2):** Concluir o fluxo de lançamento de despesas pelo técnico no PWA e o workflow de aprovação pelo financeiro no painel principal.
-    - **Roteirização e GPS (P2):** Integrar o OpenStreetMap para traçar rotas e (se possível) visualizar a localização dos técnicos no mapa do dashboard.
+    - **P1: PWA (Progressive Web App):** Configurar o  e  para habilitar a funcionalidade offline, crucial para o App do Técnico.
+    - **P1: Funcionalidades do Técnico no PWA:** Implementar a UI para preenchimento de checklists digitais, upload de fotos (antes/depois) e captura de assinatura digital do cliente.
+    - **P2: Módulo de Despesas de Campo:** Criar fluxo para lançamento de despesas pelo técnico no PWA e aprovação pelo administrador.
+    - **P2: Roteirização:** Integrar OpenStreetMap para visualização da localização dos técnicos e traçar rotas.
 
 - **Future Tasks:**
-    - **Módulo Financeiro Completo:** Desenvolver as UIs para fluxo de caixa, DRE simplificado e o fluxo de pré-geração de NFS-e.
-    - **Módulo de RH Completo:** Desenvolver as UIs para gestão de férias, folha de pagamento simplificada e controle de certificações.
-    - **Inventário Simplificado:** Criar o módulo para controle de entrada e saída de materiais vinculados às Ordens de Serviço.
-    - **Logs de Atividade:** Implementar um sistema de logging para ações críticas no sistema.
+    - Módulo Financeiro Completo (Fluxo de caixa, DRE, NFS-e).
+    - Módulo de RH Completo (Férias, folha de pagamento).
+    - Módulo de Inventário Simplificado.
+    - Logs de Atividade do Sistema.
 
 **Completed work in this session**
 - **Recently completed:**
-    - **Estrutura Base do App (DONE):** Criação do projeto full-stack com backend FastAPI, frontend React e banco de dados MongoDB.
-    - **Sistema de Autenticação (DONE):** Implementação de login com JWT e correção de bugs relacionados à validação de sessão.
-    - **Dashboard de Obras (DONE):** Implementação de um dashboard complexo, replicando um design externo, com KPIs, filtros, modais, dark mode e carregamento de dados.
-    - **Importador de Google Sheets (DONE):** Adição de funcionalidade no Dashboard de Obras para importar dados diretamente de uma planilha Google.
-    - **Importador de XLSX (DONE):** Adição de funcionalidade na página de Clientes para importar dados em massa a partir de um arquivo Excel.
-    - **Correção de Carregamento de Clientes (DONE):** Resolvido um erro de validação (email obrigatório) que impedia a listagem de clientes.
+  - Funcionalidade de importação de cliente via PDF (DONE)
+  - Numeração sequencial de clientes e ordenação por mais recente (DONE)
+  - CRUD completo de Clientes com novos campos (OS, BIC, Valor Orçado, etc.) (DONE)
+  - Fluxo de Ativar OS para mover cliente para o Dashboard de Obras (DONE)
+  - Gestão de 12 etapas de obra com cálculo de progresso no Dashboard (DONE)
+  - Busca de endereço por CEP e por geolocalização reversa (DONE)
+  - Página de criação e listagem de Equipes (DONE)
+  - Associação de Equipes a Clientes (DONE)
+  - Geração de formulários PDF pré-preenchidos (DONE)
+  - Formatação de valores monetários para R$ (DONE)
+  - Limpeza da UI (remoção de importação de Excel e item de menu) (DONE)
+  - Correção de múltiplos bugs, incluindo o erro recorrente de validação de campos numéricos (DONE)
 
 **Earlier issues found/mentioned but not fixed**
-- Nenhum. O agente resolveu os bugs relatados pelo usuário.
+- A busca de CEP foi implementada, mas o tratamento de erro foi adicionado sem um diagnóstico definitivo da causa raiz do erro (provavelmente CORS), então pode falhar silenciosamente.
 
 **Known issue recurrence from previous fork**
-- **Issue recurrence in previous fork:** Erros de sintaxe no backend () ao adicionar novas rotas, especificamente a inserção de caracteres de nova linha () literais dentro de strings de código, causando falha na inicialização do servidor.
-- **Recurrence count:** 2
+- **Issue recurrence in previous fork:** Erro de validação Pydantic ( para ) no backend.
+- **Recurrence count:** 3
 - **Status:** RESOLVED
-- **Note:** O próximo agente deve ter cuidado ao editar o arquivo  usando  ou , garantindo que o código gerado não contenha caracteres de escape inválidos.
+- **Note:** O erro ocorreu porque o frontend enviava strings vazias () para campos numéricos/float. O agente corrigiu isso múltiplas vezes, primeiro no endpoint , depois nos endpoints /. O próximo agente deve estar ciente de que qualquer novo formulário ou endpoint que lide com números deve converter explicitamente strings vazias para  ou  no frontend antes de enviar a requisição, ou o backend deve limpar os dados.
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
-- **Backend:** FastAPI, Pydantic (para validação de dados e modelos), MongoDB (com  como driver assíncrono), JWT (com ).
-- **Frontend:** React, React Router, Axios (para chamadas de API),  (para CSV/Google Sheets),  (para arquivos Excel).
-- **UI:** TailwindCSS, componentes Shadcn (para modais e UI),  para ícones.
-- **Autenticação:** O token JWT é armazenado em um cookie  para segurança.
+- **Backend:** FastAPI, Pydantic, MongoDB (com ), JWT (com ),  (para extração e merge de PDF),  (para criar overlay em PDF).
+- **Frontend:** React, React Router, Axios, TailwindCSS, Shadcn, , , .
+- **APIs Externas:**  para busca de CEP,  para geolocalização reversa.
 
 **key DB schema**
-Os modelos são definidos como classes Pydantic em .
-- : {id, email, name, role, hashed_password}
-- : {id, razao_social, nome_fantasia, cnpj_cpf, endereco, email (opcional), telefone, etc.}
-- : {id, cliente_id, tipo_servico, status, tecnico_id, materiais, etc.}
--  (usado no Dashboard de Obras): {id, cliente_id, status, progresso_etapas, valor, datas, etc.}
+- : 
+- : 
+- : 
+- : 
+- : 
 
 **All files**
-- : Arquivo central do backend, contém toda a lógica da API, modelos de dados Pydantic e endpoints. Foi extensivamente modificado para adicionar novas rotas de importação.
-- : Componente complexo que implementa o dashboard replicado, com lógica de busca de dados, filtros, modais e o importador de Google Sheets.
-- : CSS customizado para estilizar o  de acordo com o exemplo do usuário.
-- : Página para listar e gerenciar clientes. Foi modificada para adicionar o importador de arquivos XLSX e corrigir bugs de renderização.
-- : Contém as rotas do React Router. Modificado para adicionar a rota para o .
-- : Componente de layout principal. Modificado para adicionar o link de navegação para o .
-- : Documentação inicial do projeto.
+- : Arquivo central do backend. Foi massivamente modificado para adicionar múltiplos endpoints (CRUD de equipes, notas, geração de PDF) e atualizar modelos de dados.
+- : Componente muito grande e complexo. Contém a lógica para CRUD de clientes, múltiplos modais (criação, edição, importação de PDF), e chamadas de API para CEP e geolocalização.
+- : Componente complexo que implementa o dashboard, incluindo a tabela de obras, filtros, KPIs, e o modal de detalhes para gestão de etapas e notas.
+- : Nova página para gerenciar equipes técnicas.
+- : Modificado para adicionar/remover links de navegação.
+- : Modificado para adicionar a rota de  e o provider .
+- : PDF template usado para a funcionalidade de geração de formulários.
 
 **Critical Info for New Agent**
-- O usuário prioriza funcionalidades que agilizam seu fluxo de trabalho, como os diversos importadores de dados. Seja receptivo a esses pedidos.
-- O Dashboard de Obras é um componente central e complexo. Quaisquer alterações nele devem ser feitas com cuidado para não quebrar a lógica existente.
-- A aplicação utiliza dados mockados no backend ( endpoint) para desenvolvimento inicial.
-- A autenticação é stateful no sentido de que o backend valida o token a cada requisição protegida. O token é passado via cookies.
-
-**documents created in this job**
-- 
+- Os arquivos , , e  estão se tornando muito grandes e complexos. Considere refatorar a lógica em múltiplos arquivos/componentes se surgirem novas funcionalidades.
+- A validação de dados entre frontend e backend é um ponto fraco. A questão de strings vazias vs.  para campos numéricos já causou múltiplos bugs. Seja proativo ao adicionar novos campos de formulário.
+- O usuário frequentemente adiciona requisitos complexos em lotes. É importante confirmar o plano de implementação detalhado antes de começar.
 
 **Last 5 User Messages and any pending user messages**
-1.  **User request (Import XLSX):** Pediu para criar um importador de clientes a partir de um arquivo  na página de clientes. **Status: COMPLETED**
-2.  **User feedback (Client loading error):** Informou que a página de clientes estava dando erro ao carregar. **Status: COMPLETED** (O agente corrigiu o modelo Pydantic para tornar o email opcional).
-3.  **User request (Import PDF):** Pediu para criar uma opção de importar um novo cliente a partir de um arquivo PDF com formato padrão (RG-CO.22.03), fornecendo um exemplo. **Status: IN PROGRESS** (Esta é a tarefa atual).
-4.  **User feedback (Client loading error):** A mensagem Esta dando erro ao carregar clientes está relacionada ao item 2 e foi resolvida.
-5.  **User feedback (Login error):** A mensagem Não estou conseguindo fazer login... esta dando erro foi resolvida. O problema era um erro de sintaxe no backend.
+1.  **User (Msg 610):** Pediu para formatar os valores monetários em R$. **Status: COMPLETED**
+2.  **User (Msg 646):** Solicitou um sistema de notas/comentários para as obras. **Status: IN PROGRESS (bugado)**
+3.  **User (Msg 699):** Reportou o erro  ao salvar uma nota. **Status: IN PROGRESS (este é o bug atual)**
+4.  **User (Msg 597):** Reportou erro ao salvar/criar clientes. **Status: COMPLETED** (Era o bug recorrente de validação de campos numéricos).
+5.  **User (Msg 572):** Pediu para padronizar o formulário de edição e implementar a busca de endereço por geolocalização. **Status: COMPLETED**
 
 **Project Health Check:**
-- **Broken:** Nada está completamente quebrado. O login e as funcionalidades principais implementadas estão operacionais.
-- **Mocked:** A maioria dos dados é populada via um endpoint de seed (). As integrações com NFS-e, GPS, etc., ainda não foram implementadas e são apenas placeholders nos modelos de dados.
+- **Broken:** A funcionalidade de adicionar notas está quebrada devido ao erro de serialização.
+- **Mocked:** As integrações futuras (NFS-e, GPS, etc.) não existem. A autenticação do técnico e sua visão dedicada da aplicação ainda não foram implementadas.
 
 **Testing status**
-- **Testing agent used after significant changes:** NO
+- **Testing agent used after significant changes:** YES (uma vez, para o importador de PDF).
 - **Troubleshoot agent used after agent stuck in loop:** NO
 - **Test files created:** []
-- **Known regressions:** A adição de novas funcionalidades no backend () já causou regressões (falhas na inicialização do servidor) duas vezes devido a erros de sintaxe.
+- **Known regressions:** A validação de dados numéricos do frontend para o backend foi uma fonte de regressão, sendo corrigida em 3 ocasiões distintas.
 
 **Credentials to test flow:**
 - **Usuário:** 
-- **Senha:** </analysis>
+- **Senha:**  (a senha  do handoff anterior estava incorreta e foi corrigida durante a sessão).</analysis>
