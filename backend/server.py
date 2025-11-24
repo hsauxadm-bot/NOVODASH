@@ -1943,11 +1943,53 @@ async def get_resumo_financeiro(
     # Buscar todas as despesas do mês
     despesas = await db.despesas_administrativas.find({"mes": mes}, {"_id": 0}).to_list(1000)
     
-    # Buscar todas as receitas
+    # Buscar receitas manuais
     receitas_recebidas = await db.receitas.find({"mes": mes, "tipo": "recebida"}, {"_id": 0}).to_list(1000)
     receitas_faturadas = await db.receitas.find({"tipo": "faturada_nao_recebida"}, {"_id": 0}).to_list(1000)
-    receitas_concluidas = await db.receitas.find({"tipo": "concluida_nao_faturada"}, {"_id": 0}).to_list(1000)
-    receitas_futuras = await db.receitas.find({"tipo": "futura"}, {"_id": 0}).to_list(1000)
+    receitas_concluidas_manual = await db.receitas.find({"tipo": "concluida_nao_faturada"}, {"_id": 0}).to_list(1000)
+    receitas_futuras_manual = await db.receitas.find({"tipo": "futura"}, {"_id": 0}).to_list(1000)
+    
+    # Buscar obras para calcular receitas automáticas
+    todas_obras = await db.clientes.find({"os_ativada": True}, {"_id": 0}).to_list(1000)
+    
+    # Separar obras por status
+    obras_concluidas_nao_faturadas = []
+    obras_futuras = []
+    
+    for obra in todas_obras:
+        # Verificar se tem etapa EXECUÇÃO concluída
+        etapas = obra.get("etapas", [])
+        execucao_concluida = False
+        faturamento_concluido = False
+        
+        for etapa in etapas:
+            if etapa.get("nome") == "EXECUÇÃO" and etapa.get("concluida"):
+                execucao_concluida = True
+            if etapa.get("nome") == "FATURAMENTO" and etapa.get("concluida"):
+                faturamento_concluido = True
+        
+        # Se execução concluída mas não faturado
+        if execucao_concluida and not faturamento_concluido and not obra.get("data_faturamento"):
+            obras_concluidas_nao_faturadas.append({
+                "id": obra.get("id"),
+                "descricao": f"OS {obra.get('os')} - {obra.get('nome')}",
+                "valor": obra.get("valor_orcado", 0),
+                "cliente_nome": obra.get("nome"),
+                "tipo": "obra_concluida"
+            })
+        # Se obra orçada mas EXECUÇÃO não concluída
+        elif not execucao_concluida and obra.get("valor_orcado"):
+            obras_futuras.append({
+                "id": obra.get("id"),
+                "descricao": f"OS {obra.get('os')} - {obra.get('nome')}",
+                "valor": obra.get("valor_orcado", 0),
+                "cliente_nome": obra.get("nome"),
+                "tipo": "obra_futura"
+            })
+    
+    # Combinar receitas manuais com receitas automáticas das obras
+    receitas_concluidas = receitas_concluidas_manual + obras_concluidas_nao_faturadas
+    receitas_futuras = receitas_futuras_manual + obras_futuras
     
     # Calcular totais de despesas por categoria
     despesas_por_categoria = {}
