@@ -814,13 +814,22 @@ const DashboardObras = ({ user }) => {
           <DialogHeader>
             <div className="flex items-center justify-between">
               <DialogTitle className="modal-title">Detalhes da Obra - OS {obraSelecionada?.numero_os}</DialogTitle>
-              <Button
-                onClick={() => handleGerarFormularios(obraSelecionada.id)}
-                className="bg-red-600 hover:bg-red-700 flex items-center gap-2"
-              >
-                <FileText className="h-4 w-4" />
-                Gerar Formulários
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  onClick={() => setShowNotaDialog(true)}
+                  className="bg-blue-600 hover:bg-blue-700 flex items-center gap-2"
+                >
+                  <MessageSquare className="h-4 w-4" />
+                  Nova Nota
+                </Button>
+                <Button
+                  onClick={() => handleGerarFormularios(obraSelecionada.id)}
+                  className="bg-red-600 hover:bg-red-700 flex items-center gap-2"
+                >
+                  <FileText className="h-4 w-4" />
+                  Gerar Formulários
+                </Button>
+              </div>
             </div>
           </DialogHeader>
           {obraSelecionada && (
