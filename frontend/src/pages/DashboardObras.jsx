@@ -1016,19 +1016,20 @@ const DashboardObras = ({ user }) => {
                     </div>
                   </div>
 
-                  {obraSelecionada.notas && obraSelecionada.notas.length > 0 && (
-                    <div className="notas-section mt-4 p-4 bg-slate-50 rounded-lg">
-                      <div className="flex justify-between items-center mb-3">
-                        <h3 className="text-lg font-semibold text-slate-700">Notas e Observações</h3>
-                        <Button 
-                          size="sm"
-                          onClick={() => setShowNotaDialog(true)}
-                          className="bg-blue-600 hover:bg-blue-700"
-                        >
-                          <Plus className="h-4 w-4 mr-1" />
-                          Nova Nota
-                        </Button>
-                      </div>
+                  <div className="notas-section mt-4 p-4 bg-slate-50 rounded-lg">
+                    <div className="flex justify-between items-center mb-3">
+                      <h3 className="text-lg font-semibold text-slate-700">Notas e Observações</h3>
+                      <Button 
+                        size="sm"
+                        onClick={() => setShowNotaDialog(true)}
+                        className="bg-blue-600 hover:bg-blue-700"
+                      >
+                        <Plus className="h-4 w-4 mr-1" />
+                        Nova Nota
+                      </Button>
+                    </div>
+                    
+                    {obraSelecionada.notas && obraSelecionada.notas.length > 0 ? (
                       <div className="space-y-3">
                         {obraSelecionada.notas.map((nota, idx) => (
                           <div key={nota.id || idx} className="bg-white p-3 rounded border border-slate-200">
@@ -1048,8 +1049,13 @@ const DashboardObras = ({ user }) => {
                           </div>
                         ))}
                       </div>
-                    </div>
-                  )}
+                    ) : (
+                      <div className="text-center py-6 text-slate-500">
+                        <p className="text-sm">Nenhuma nota adicionada ainda.</p>
+                        <p className="text-xs mt-1">Clique em "Nova Nota" para adicionar observações sobre esta obra.</p>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
