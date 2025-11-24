@@ -633,6 +633,11 @@ async def atualizar_etapa(
     # Atualizar etapa
     cliente["etapas"][etapa_index].update(etapa_data)
     
+    # Adicionar informações de quem atualizou
+    cliente["etapas"][etapa_index]["atualizado_por"] = user.name
+    cliente["etapas"][etapa_index]["atualizado_por_id"] = user.id
+    cliente["etapas"][etapa_index]["atualizado_em"] = datetime.now(timezone.utc).isoformat()
+    
     # Se marcou como concluída, garantir que tem data
     if etapa_data.get("concluida") and not cliente["etapas"][etapa_index].get("data_conclusao"):
         cliente["etapas"][etapa_index]["data_conclusao"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -641,6 +646,16 @@ async def atualizar_etapa(
     etapas_concluidas = sum(1 for etapa in cliente["etapas"] if etapa.get("concluida"))
     percentual = round(etapas_concluidas * 8.33, 2)
     
+    # Atualizar no banco de dados
+    await db.clientes.update_one(
+        {"id": cliente_id},
+        {"$set": {
+            "etapas": cliente["etapas"],
+            "percentual_conclusao": percentual
+        }}
+    )
+    
+    return {"success": True, "message": "Etapa atualizada com sucesso", "percentual_conclusao": percentual}
 
 
 # Endpoints de Equipes
