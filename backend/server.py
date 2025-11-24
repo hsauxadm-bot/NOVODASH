@@ -2015,11 +2015,16 @@ async def get_resumo_financeiro(
         despesas_por_categoria[categoria] += valor
         total_despesas += valor
     
-    # Calcular totais de receitas
-    total_receitas_recebidas = sum(r.get("valor", 0) for r in receitas_recebidas)
-    total_receitas_faturadas = sum(r.get("valor", 0) for r in receitas_faturadas)
-    total_receitas_concluidas = sum(r.get("valor", 0) for r in receitas_concluidas)
-    total_receitas_futuras = sum(r.get("valor", 0) for r in receitas_futuras)
+    # Calcular totais de receitas (garantindo conversão para float)
+    def safe_float(val):
+        if isinstance(val, str):
+            return float(val) if val else 0
+        return val if val is not None else 0
+    
+    total_receitas_recebidas = sum(safe_float(r.get("valor", 0)) for r in receitas_recebidas)
+    total_receitas_faturadas = sum(safe_float(r.get("valor", 0)) for r in receitas_faturadas)
+    total_receitas_concluidas = sum(safe_float(r.get("valor", 0)) for r in receitas_concluidas)
+    total_receitas_futuras = sum(safe_float(r.get("valor", 0)) for r in receitas_futuras)
     
     return {
         "mes": mes,
