@@ -1016,10 +1016,38 @@ const DashboardObras = ({ user }) => {
                     </div>
                   </div>
 
-                  {obraSelecionada.notas && (
-                    <div className="notas-section mt-4">
-                      <h3 className="modal-section-title">Observações</h3>
-                      <div className="notas-content">{obraSelecionada.notas}</div>
+                  {obraSelecionada.notas && obraSelecionada.notas.length > 0 && (
+                    <div className="notas-section mt-4 p-4 bg-slate-50 rounded-lg">
+                      <div className="flex justify-between items-center mb-3">
+                        <h3 className="text-lg font-semibold text-slate-700">Notas e Observações</h3>
+                        <Button 
+                          size="sm"
+                          onClick={() => setShowNotaDialog(true)}
+                          className="bg-blue-600 hover:bg-blue-700"
+                        >
+                          <Plus className="h-4 w-4 mr-1" />
+                          Nova Nota
+                        </Button>
+                      </div>
+                      <div className="space-y-3">
+                        {obraSelecionada.notas.map((nota, idx) => (
+                          <div key={nota.id || idx} className="bg-white p-3 rounded border border-slate-200">
+                            <div className="flex justify-between items-start mb-1">
+                              <p className="text-sm font-semibold text-slate-700">{nota.usuario_nome}</p>
+                              <p className="text-xs text-slate-500">
+                                {new Date(nota.data_hora).toLocaleString('pt-BR', {
+                                  day: '2-digit',
+                                  month: '2-digit',
+                                  year: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit'
+                                })}
+                              </p>
+                            </div>
+                            <p className="text-sm text-slate-600">{nota.texto}</p>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
