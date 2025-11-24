@@ -759,6 +759,7 @@ const DashboardObras = ({ user }) => {
               <th>CIDADE</th>
               <th>PROGRESSÃO</th>
               <th>AGUARDANDO</th>
+              <th>NOTAS</th>
             </tr>
           </thead>
           <tbody>
