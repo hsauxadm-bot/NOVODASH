@@ -1065,8 +1065,8 @@ class Receita(BaseModel):
     data_conclusao: Optional[str] = None  # Para tipo "concluida_nao_faturada"
     data_prevista: Optional[str] = None  # Para tipo "futura"
     observacoes: Optional[str] = None
-    criado_por: str
-    criado_por_id: str
+    criado_por: Optional[str] = None
+    criado_por_id: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 @api_router.patch("/despesas-campo/{despesa_id}/aprovar")
