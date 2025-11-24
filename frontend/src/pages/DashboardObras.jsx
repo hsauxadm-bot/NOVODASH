@@ -456,6 +456,18 @@ const DashboardObras = ({ user }) => {
   const handleAtualizarEtapa = async (etapaIndex, data_conclusao) => {
     if (!obraSelecionada) return;
     
+    // Verificar se é a etapa de FATURAMENTO
+    const etapa = obraSelecionada.etapas[etapaIndex];
+    if (etapa.nome === 'FATURAMENTO' && data_conclusao && !obraSelecionada.data_faturamento) {
+      // Abrir modal de faturamento
+      setFormFaturamento({
+        ...formFaturamento,
+        data_faturamento: data_conclusao
+      });
+      setShowFaturamentoDialog(true);
+      return;
+    }
+    
     try {
       const response = await axios.put(
         `${API}/clientes/${obraSelecionada.id}/etapas/${etapaIndex}`,
@@ -483,6 +495,69 @@ const DashboardObras = ({ user }) => {
     } catch (error) {
       console.error('Erro ao atualizar etapa:', error);
       toast.error('Erro ao atualizar etapa');
+    }
+  };
+
+  const handleRegistrarFaturamento = async () => {
+    if (!obraSelecionada) return;
+    
+    // Validar campos obrigatórios
+    if (!formFaturamento.nf_servicos_numero || !formFaturamento.nf_servicos_valor) {
+      toast.error('Preencha pelo menos o número e valor da NF de Serviços');
+      return;
+    }
+    
+    try {
+      const payload = {
+        nf_servicos_numero: formFaturamento.nf_servicos_numero,
+        nf_servicos_valor: parseFloat(formFaturamento.nf_servicos_valor),
+        nf_material_numero: formFaturamento.nf_material_numero || null,
+        nf_material_valor: formFaturamento.nf_material_valor ? parseFloat(formFaturamento.nf_material_valor) : null,
+        data_faturamento: formFaturamento.data_faturamento
+      };
+      
+      const response = await axios.post(
+        `${API}/clientes/${obraSelecionada.id}/faturamento`,
+        payload
+      );
+      
+      toast.success('Faturamento registrado com sucesso! Receita criada automaticamente.');
+      
+      // Marcar a etapa FATURAMENTO como concluída
+      const faturamentoIndex = obraSelecionada.etapas.findIndex(e => e.nome === 'FATURAMENTO');
+      if (faturamentoIndex >= 0) {
+        await axios.put(
+          `${API}/clientes/${obraSelecionada.id}/etapas/${faturamentoIndex}`,
+          {
+            data_conclusao: formFaturamento.data_faturamento,
+            concluida: true
+          }
+        );
+      }
+      
+      // Fechar modal
+      setShowFaturamentoDialog(false);
+      setFormFaturamento({
+        nf_servicos_numero: '',
+        nf_servicos_valor: '',
+        nf_material_numero: '',
+        nf_material_valor: '',
+        data_faturamento: ''
+      });
+      
+      // Recarregar obras
+      await carregarObras();
+      
+      // Atualizar obra selecionada
+      const obraAtualizada = await axios.get(`${API}/clientes`);
+      const obra = obraAtualizada.data.find(c => c.id === obraSelecionada.id);
+      if (obra) {
+        setObraSelecionada(obra);
+      }
+      
+    } catch (error) {
+      console.error('Erro ao registrar faturamento:', error);
+      toast.error('Erro ao registrar faturamento');
     }
   };
 
