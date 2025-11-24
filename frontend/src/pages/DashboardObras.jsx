@@ -802,6 +802,38 @@ const DashboardObras = ({ user }) => {
                     </div>
                   </td>
                   <td className="col-aguardando">{proximaEtapa}</td>
+                  <td className="col-notas" onClick={(e) => e.stopPropagation()}>
+                    {obra.notas && obra.notas.length > 0 && (
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger>
+                            <div className="flex items-center gap-1">
+                              <MessageSquare className="h-5 w-5 text-blue-600" />
+                              <span className="text-xs font-semibold">{obra.notas.length}</span>
+                            </div>
+                          </TooltipTrigger>
+                          <TooltipContent className="max-w-sm">
+                            <div className="space-y-2">
+                              {obra.notas.slice(-3).reverse().map((nota, idx) => (
+                                <div key={nota.id || idx} className="border-b pb-2 last:border-0">
+                                  <p className="text-sm font-semibold">{nota.usuario_nome}</p>
+                                  <p className="text-xs text-slate-500">
+                                    {new Date(nota.data_hora).toLocaleString('pt-BR')}
+                                  </p>
+                                  <p className="text-sm mt-1">{nota.texto}</p>
+                                </div>
+                              ))}
+                              {obra.notas.length > 3 && (
+                                <p className="text-xs text-slate-400 text-center">
+                                  +{obra.notas.length - 3} nota(s) mais antigas
+                                </p>
+                              )}
+                            </div>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    )}
+                  </td>
                 </tr>
               );
             })}
