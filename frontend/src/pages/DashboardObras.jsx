@@ -110,6 +110,7 @@ const DashboardObras = ({ user }) => {
           quantidade_cilindros: cliente.quantidade_cilindros || null,
           quantidade_tubulacao_estimada: cliente.quantidade_tubulacao_estimada || null,
           consultor_comercial: cliente.consultor_comercial || null,
+          data_prevista_inicio: cliente.data_prevista_inicio || null,
           etapas: cliente.etapas || [],
           notas: cliente.notas || [],
           geolocalizacao: cliente.geolocalizacao,
