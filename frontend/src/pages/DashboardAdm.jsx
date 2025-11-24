@@ -77,11 +77,19 @@ const DashboardAdm = ({ user }) => {
 
   const handleAdicionarDespesa = async () => {
     try {
-      await axios.post(`${API}/despesas-administrativas`, {
-        ...formDespesa,
+      const payload = {
         mes: mesAtual,
-        valor: parseFloat(formDespesa.valor)
-      });
+        categoria: formDespesa.categoria,
+        subcategoria: formDespesa.subcategoria || null,
+        descricao: formDespesa.descricao,
+        valor: parseFloat(formDespesa.valor),
+        data_vencimento: formDespesa.data_vencimento || null,
+        data_pagamento: formDespesa.data_pagamento || null,
+        status: formDespesa.status,
+        observacoes: formDespesa.observacoes || null
+      };
+      
+      await axios.post(`${API}/despesas-administrativas`, payload);
       
       toast.success('Despesa adicionada com sucesso!');
       setShowModalDespesa(false);
