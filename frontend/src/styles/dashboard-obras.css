@@ -147,26 +147,28 @@
 .kpi-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 15px;
-  margin-bottom: 20px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
 .kpi-card {
   background: var(--bg-white);
   border-radius: 8px;
-  padding: 20px;
+  padding: 14px 16px;
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 12px;
   box-shadow: var(--shadow);
   cursor: pointer;
   transition: all 0.2s;
-  border-left: 4px solid;
+  border: 1px solid var(--border-color);
+  border-left: 3px solid;
 }
 
 .kpi-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
   box-shadow: var(--shadow-hover);
+  border-color: transparent;
 }
 
 .kpi-total { border-left-color: var(--primary); }
