@@ -73,6 +73,15 @@ class EtapaObra(BaseModel):
     observacoes: Optional[str] = None
 
 
+class Nota(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    texto: str
+    usuario_nome: str
+    usuario_id: str
+    data_hora: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
 class Tecnico(BaseModel):
     model_config = ConfigDict(extra="ignore")
     nome: str
