@@ -317,7 +317,7 @@ const Clientes = () => {
       telefone: cliente.telefone || '',
       ponto_focal: cliente.ponto_focal || '',
       valor_orcado: cliente.valor_orcado || '',
-      geolocalizacao: cliente.geolocalizacao || '',
+      geolocalizacao: '',
       quantidade_cilindros: cliente.quantidade_cilindros || '',
       quantidade_tubulacao_estimada: cliente.quantidade_tubulacao_estimada || '',
       consultor_comercial: cliente.consultor_comercial || '',
