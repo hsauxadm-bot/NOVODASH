@@ -1259,12 +1259,17 @@ const DashboardObras = ({ user }) => {
                   )}
                   
                   <div className="space-y-3">
-                    {obraSelecionada.etapas && obraSelecionada.etapas.map((etapa, index) => (
-                      <div key={index} className={`p-3 rounded border ${etapa.concluida ? 'bg-green-50 border-green-200' : 'bg-slate-50 border-slate-200'}`}>
+                    {obraSelecionada.etapas && obraSelecionada.etapas.map((etapa, index) => {
+                      const podeEditar = canEditEtapa(etapa.nome);
+                      return (
+                      <div key={index} className={`p-3 rounded border ${etapa.concluida ? 'bg-green-50 border-green-200' : 'bg-slate-50 border-slate-200'} ${!podeEditar ? 'opacity-60' : ''}`}>
                         <div className="flex items-center justify-between mb-2">
                           <div className="flex items-center space-x-2">
                             {etapa.concluida && <CheckCircle className="h-4 w-4 text-green-600" />}
                             <span className="font-semibold text-sm">{etapa.nome}</span>
+                            {!podeEditar && (
+                              <span className="text-xs text-slate-500 ml-2">(Sem permissão)</span>
+                            )}
                           </div>
                         </div>
                         <div className="flex items-center space-x-2">
@@ -1277,11 +1282,13 @@ const DashboardObras = ({ user }) => {
                               setObraSelecionada({ ...obraSelecionada, etapas: novasEtapas });
                             }}
                             className="text-sm"
+                            disabled={!podeEditar}
                           />
                           <Button
                             size="sm"
                             onClick={() => handleAtualizarEtapa(index, obraSelecionada.etapas[index].data_conclusao)}
                             className="bg-blue-600 hover:bg-blue-700"
+                            disabled={!podeEditar}
                           >
                             Salvar
                           </Button>
