@@ -40,6 +40,29 @@ const Clientes = () => {
       currency: 'BRL'
     }).format(numero);
   };
+
+  // Função para formatar valor enquanto digita
+  const formatarMoedaInput = (valor) => {
+    // Remove tudo que não é número
+    const numeros = valor.replace(/\D/g, '');
+    
+    if (!numeros) return '';
+    
+    // Converte para número (em centavos) e formata
+    const numero = parseFloat(numeros) / 100;
+    
+    return numero.toLocaleString('pt-BR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  };
+
+  // Função para converter valor formatado de volta para número
+  const desformatarMoeda = (valorFormatado) => {
+    if (!valorFormatado) return '';
+    const numero = valorFormatado.replace(/\./g, '').replace(',', '.');
+    return parseFloat(numero);
+  };
   const [dialogOpen, setDialogOpen] = useState(false);
   const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [importPdfDialogOpen, setImportPdfDialogOpen] = useState(false);
