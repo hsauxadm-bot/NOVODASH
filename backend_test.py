@@ -118,10 +118,20 @@ class BackendTester:
         """Verify the final state of the client after OS activation"""
         print("\n🔍 Verifying final state...")
         
-        response = self.session.get(f"{BASE_URL}/clientes/{self.test_client_id}")
+        # Get all clients and find our test client
+        response = self.session.get(f"{BASE_URL}/clientes")
         
         if response.status_code == 200:
-            client = response.json()
+            clients = response.json()
+            client = None
+            for c in clients:
+                if c.get('id') == self.test_client_id:
+                    client = c
+                    break
+            
+            if not client:
+                print(f"❌ Test client not found in client list")
+                return False
             
             print(f"📊 Final Client State:")
             print(f"   - Name: {client.get('nome', 'N/A')}")
