@@ -1023,11 +1023,11 @@ const Clientes = () => {
                 <div>
                   <Label htmlFor="edit-valor_orcado">Valor Orçado (R$)</Label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600">R$</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 font-medium">R$</span>
                     <Input
                       id="edit-valor_orcado"
                       type="text"
-                      value={formData.valor_orcado ? formatarMoedaInput(String(formData.valor_orcado)) : ''}
+                      value={formData.valor_orcado ? formatarMoedaInput(formData.valor_orcado) : ''}
                       onChange={(e) => {
                         const valorFormatado = formatarMoedaInput(e.target.value);
                         setFormData({...formData, valor_orcado: valorFormatado ? desformatarMoeda(valorFormatado) : ''});
