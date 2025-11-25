@@ -834,7 +834,7 @@ const Clientes = () => {
                       onChange={(e) => setFormData({...formData, nome: e.target.value})}
                       placeholder="Nome do cliente"
                       required
-                      className="font-semibold"
+                      className={`font-semibold ${!formData.nome ? 'placeholder:text-gray-300' : ''}`}
                     />
                   </div>
                   <div>
@@ -844,6 +844,7 @@ const Clientes = () => {
                       value={formData.nome_fantasia}
                       onChange={(e) => setFormData({...formData, nome_fantasia: e.target.value})}
                       placeholder="Nome fantasia"
+                      className={!formData.nome_fantasia ? 'placeholder:text-gray-300' : ''}
                     />
                   </div>
                 </div>
@@ -856,7 +857,7 @@ const Clientes = () => {
                       value={formData.cnpj_cpf}
                       onChange={(e) => setFormData({...formData, cnpj_cpf: e.target.value})}
                       placeholder="00.000.000/0000-00"
-                      className="font-semibold"
+                      className={`font-semibold ${!formData.cnpj_cpf ? 'placeholder:text-gray-300' : ''}`}
                     />
                   </div>
                   <div>
@@ -867,7 +868,7 @@ const Clientes = () => {
                       onChange={(e) => setFormData({...formData, os: e.target.value})}
                       placeholder="000000"
                       maxLength="6"
-                      className="font-semibold"
+                      className={`font-semibold ${!formData.os ? 'placeholder:text-gray-300' : ''}`}
                     />
                   </div>
                   <div>
@@ -877,7 +878,7 @@ const Clientes = () => {
                       value={formData.bic}
                       onChange={(e) => setFormData({...formData, bic: e.target.value})}
                       placeholder="2510295257.01"
-                      className="font-semibold"
+                      className={`font-semibold ${!formData.bic ? 'placeholder:text-gray-300' : ''}`}
                     />
                   </div>
                 </div>
