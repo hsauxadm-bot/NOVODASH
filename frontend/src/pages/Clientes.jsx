@@ -1037,7 +1037,8 @@ const Clientes = () => {
                   value={formData.geolocalizacao}
                   onChange={(e) => setFormData({...formData, geolocalizacao: e.target.value})}
                   onBlur={(e) => buscarEnderecoPorGeo(e.target.value)}
-                  placeholder="-16.442570935541184, -39.07728506068524"
+                  placeholder="-00.0000000000, -00.000000000000000"
+                  className={!formData.geolocalizacao ? 'placeholder:text-gray-300' : ''}
                 />
                 <p className="text-xs text-slate-500 mt-1">
                   Preencha para buscar endereço automaticamente
