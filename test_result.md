@@ -219,6 +219,39 @@ frontend:
     status_history:
       - working: true
         agent: "main"
+        comment: |
+          ✅ TESTADO E FUNCIONANDO PERFEITAMENTE!
+          - POST /api/clientes/{cliente_id}/ativar-os
+          - Marca OS como ativada
+          - Marca primeira etapa (OS RECEBIDA) como concluída automaticamente
+          - Calcula percentual inicial (8.33%)
+          - Teste realizado com sucesso
+      - working: true
+        agent: "testing"
+        comment: |
+          ✅ TESTE COMPLETO DO FLUXO DE ATIVAÇÃO DE OS PARA CLIENTES PRÉ-CADASTRADOS REALIZADO COM SUCESSO!
+          
+          CENÁRIO TESTADO: Bug corrigido onde clientes pré-cadastrados (criados antes da funcionalidade de etapas) 
+          apareciam com TODAS as etapas concluídas ao ativar a OS. Agora aparece apenas "OS RECEBIDA" marcada como concluída.
+          
+          FLUXO TESTADO:
+          ✅ Login com admin@gastech.com / admin123
+          ✅ Criação de cliente de teste sem OS nem etapas (simulando pré-cadastrado)
+          ✅ Atualização do cliente adicionando OS "999999" e data_prevista_inicio "2025-12-31"
+          ✅ Ativação da OS via POST /api/clientes/{cliente_id}/ativar-os
+          
+          VALIDAÇÕES REALIZADAS:
+          ✅ os_ativada: true
+          ✅ etapas: 12 elementos criados
+          ✅ etapas[0] (OS RECEBIDA): concluida=true com data_conclusao preenchida
+          ✅ etapas[1] até etapas[11]: concluida=false e data_conclusao=null
+          ✅ percentual_conclusao: 8.33% (1 de 12 etapas)
+          ✅ prazo_final: "2025-12-31" (corrigido - campo adicionado ao modelo Cliente)
+          
+          CORREÇÃO APLICADA: Adicionado campo "prazo_final" ao modelo Cliente que estava faltando.
+          
+          RESULTADO: Apenas a primeira etapa (OS RECEBIDA) está concluída, todas as outras estão pendentes.
+          O bug foi corrigido com sucesso!
 
 
   - task: "Novos Campos no Formulário de Cliente"
