@@ -41,10 +41,18 @@ const Clientes = () => {
     }).format(numero);
   };
 
-  // Função para formatar valor enquanto digita
+  // Função para formatar valor enquanto digita (input de moeda)
   const formatarMoedaInput = (valor) => {
+    // Se já é um número, formata direto
+    if (typeof valor === 'number') {
+      return valor.toLocaleString('pt-BR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+    
     // Remove tudo que não é número
-    const numeros = valor.replace(/\D/g, '');
+    const numeros = String(valor).replace(/\D/g, '');
     
     if (!numeros) return '';
     
@@ -60,7 +68,7 @@ const Clientes = () => {
   // Função para converter valor formatado de volta para número
   const desformatarMoeda = (valorFormatado) => {
     if (!valorFormatado) return '';
-    const numero = valorFormatado.replace(/\./g, '').replace(',', '.');
+    const numero = String(valorFormatado).replace(/\./g, '').replace(',', '.');
     return parseFloat(numero);
   };
   const [dialogOpen, setDialogOpen] = useState(false);
