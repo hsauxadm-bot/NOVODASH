@@ -135,7 +135,8 @@ class BackendTester:
                     print(f"   - OS: {c.get('os', 'None')}")
                     print(f"   - data_prevista_inicio: {c.get('data_prevista_inicio', 'None')}")
                     print(f"   - os_ativada: {c.get('os_ativada', False)}")
-                    print(f"   - etapas: {len(c.get('etapas', []))} stages")
+                    etapas = c.get('etapas', [])
+                    print(f"   - etapas: {len(etapas) if etapas else 0} stages")
                     break
         
         response = self.session.post(f"{BASE_URL}/clientes/{self.test_client_id}/ativar-os")
