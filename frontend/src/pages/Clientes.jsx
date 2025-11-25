@@ -972,6 +972,7 @@ const Clientes = () => {
                     value={formData.email}
                     onChange={(e) => setFormData({...formData, email: e.target.value})}
                     placeholder="email@exemplo.com"
+                    className={!formData.email ? 'placeholder:text-gray-300' : ''}
                   />
                 </div>
                 <div>
@@ -980,8 +981,9 @@ const Clientes = () => {
                     id="edit-telefone"
                     value={formData.telefone}
                     onChange={(e) => setFormData({...formData, telefone: e.target.value})}
-                    placeholder="(11) 99999-9999"
+                    placeholder="(00) 00000-0000"
                     required
+                    className={!formData.telefone ? 'placeholder:text-gray-300' : ''}
                   />
                 </div>
               </div>
@@ -993,6 +995,7 @@ const Clientes = () => {
                   value={formData.ponto_focal}
                   onChange={(e) => setFormData({...formData, ponto_focal: e.target.value})}
                   placeholder="Nome do contato principal"
+                  className={!formData.ponto_focal ? 'placeholder:text-gray-300' : ''}
                 />
               </div>
 
