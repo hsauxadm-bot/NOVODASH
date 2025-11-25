@@ -1008,18 +1008,25 @@ const Clientes = () => {
                     onChange={(e) => setFormData({...formData, os: e.target.value})}
                     placeholder="000000"
                     maxLength="6"
+                    className={!formData.os ? 'placeholder:text-gray-300' : ''}
                   />
                 </div>
                 <div>
                   <Label htmlFor="edit-valor_orcado">Valor Orçado (R$)</Label>
-                  <Input
-                    id="edit-valor_orcado"
-                    type="number"
-                    step="0.01"
-                    value={formData.valor_orcado}
-                    onChange={(e) => setFormData({...formData, valor_orcado: e.target.value})}
-                    placeholder="0.00"
-                  />
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600">R$</span>
+                    <Input
+                      id="edit-valor_orcado"
+                      type="text"
+                      value={formData.valor_orcado ? formatarMoedaInput(String(formData.valor_orcado)) : ''}
+                      onChange={(e) => {
+                        const valorFormatado = formatarMoedaInput(e.target.value);
+                        setFormData({...formData, valor_orcado: valorFormatado ? desformatarMoeda(valorFormatado) : ''});
+                      }}
+                      placeholder="1.234,56"
+                      className={`pl-10 ${!formData.valor_orcado ? 'placeholder:text-gray-300' : ''}`}
+                    />
+                  </div>
                 </div>
               </div>
 
