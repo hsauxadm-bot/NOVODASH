@@ -1143,7 +1143,8 @@ const Clientes = () => {
       <div className={viewMode === 'grid' 
         ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" 
         : "flex flex-col gap-3"
-      }>
+      }
+      >
         {filteredClientes.length === 0 ? (
           <Card className="col-span-full">
             <CardContent className="pt-6 text-center text-slate-500">
