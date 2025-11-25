@@ -1322,7 +1322,8 @@ const DashboardObras = ({ user }) => {
                           </div>
                         )}
                       </div>
-                    ))}
+                    );
+                    })}
                   </div>
                   
                   <div className="mt-4 p-3 bg-blue-50 rounded border border-blue-200">
