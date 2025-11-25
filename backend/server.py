@@ -582,6 +582,51 @@ async def update_cliente(cliente_id: str, cliente_update: dict, user: User = Dep
     cliente = await db.clientes.find_one({"id": cliente_id}, {"_id": 0})
     return cliente
 
+
+@api_router.delete("/clientes/{cliente_id}")
+async def delete_cliente(cliente_id: str, user: User = Depends(require_auth)):
+    """Deletar um cliente e todas suas informações associadas"""
+    # Buscar cliente antes de deletar
+    cliente = await db.clientes.find_one({"id": cliente_id}, {"_id": 0})
+    if not cliente:
+        raise HTTPException(status_code=404, detail="Cliente não encontrado")
+    
+    # Deletar receita associada se existir
+    if cliente.get("receita_id"):
+        await db.receitas.delete_one({"id": cliente.get("receita_id")})
+    
+    # Deletar cliente
+    result = await db.clientes.delete_one({"id": cliente_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Cliente não encontrado")
+    
+    return {"success": True, "message": "Cliente excluído com sucesso"}
+
+@api_router.post("/clientes/excluir-multiplos")
+async def delete_clientes_multiplos(cliente_ids: list[str], user: User = Depends(require_auth)):
+    """Deletar múltiplos clientes de uma vez"""
+    if not cliente_ids or len(cliente_ids) == 0:
+        raise HTTPException(status_code=400, detail="Lista de IDs vazia")
+    
+    # Buscar clientes para deletar receitas associadas
+    clientes = await db.clientes.find({"id": {"$in": cliente_ids}}, {"_id": 0}).to_list(1000)
+    
+    # Deletar receitas associadas
+    receita_ids = [c.get("receita_id") for c in clientes if c.get("receita_id")]
+    if receita_ids:
+        await db.receitas.delete_many({"id": {"$in": receita_ids}})
+    
+    # Deletar clientes
+    result = await db.clientes.delete_many({"id": {"$in": cliente_ids}})
+    
+    return {
+        "success": True, 
+        "message": f"{result.deleted_count} cliente(s) excluído(s) com sucesso",
+        "deleted_count": result.deleted_count
+    }
+
+
 @api_router.post("/clientes/{cliente_id}/ativar-os")
 async def ativar_os(cliente_id: str, user: User = Depends(require_auth)):
     """Ativar Ordem de Serviço de um cliente"""
