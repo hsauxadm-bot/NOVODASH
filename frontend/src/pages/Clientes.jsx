@@ -1080,70 +1080,21 @@ const Clientes = () => {
         </Dialog>
 
 
-      {/* Search e Controles */}
-      <div className="flex gap-3 items-center flex-wrap">
-        <div className="relative flex-1 min-w-[250px]">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 h-5 w-5" />
-          <Input
-            type="text"
-            placeholder="Buscar por nome, email, telefone ou endereço..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-10"
-            data-testid="cliente-search-input"
-          />
-        </div>
-        
-        <div className="flex gap-2">
-          <Select value={sortBy} onValueChange={setSortBy}>
-            <SelectTrigger className="w-[180px]">
-              <ArrowUpDown className="mr-2 h-4 w-4" />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="recente">Mais Recente</SelectItem>
-              <SelectItem value="numero">Nº Cadastro</SelectItem>
-              <SelectItem value="alfabetica">Ordem Alfabética</SelectItem>
-              <SelectItem value="cidade">Por Cidade</SelectItem>
-            </SelectContent>
-          </Select>
-          
-          <div className="flex border rounded-md">
-            <Button
-              variant={viewMode === 'grid' ? 'default' : 'ghost'}
-              size="sm"
-              onClick={() => setViewMode('grid')}
-              className="rounded-r-none"
-            >
-              <Grid className="h-4 w-4" />
-            </Button>
-            <Button
-              variant={viewMode === 'list' ? 'default' : 'ghost'}
-              size="sm"
-              onClick={() => setViewMode('list')}
-              className="rounded-l-none"
-            >
-              <List className="h-4 w-4" />
-            </Button>
-          </div>
-          
-          {filteredClientes.length > 0 && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleSelectAll}
-            >
-              {selectedClientes.length === filteredClientes.length ? 'Desmarcar' : 'Selecionar'} Todos
-            </Button>
-          )}
-        </div>
+      {/* Search */}
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 h-5 w-5" />
+        <Input
+          type="text"
+          placeholder="Buscar por nome, email, telefone ou endereço..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pl-10"
+          data-testid="cliente-search-input"
+        />
       </div>
 
-      {/* Clientes Grid/List */}
-      <div className={viewMode === 'grid' 
-        ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" 
-        : "flex flex-col gap-3"
-      }>
+      {/* Clientes Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredClientes.length === 0 ? (
           <Card className="col-span-full">
             <CardContent className="pt-6 text-center text-slate-500">
