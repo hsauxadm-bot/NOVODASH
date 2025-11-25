@@ -125,6 +125,19 @@ class BackendTester:
         """Activate OS for the client"""
         print("\n🚀 Activating OS...")
         
+        # First, let's check the client data before activation
+        print("🔍 Checking client data before OS activation...")
+        clients_response = self.session.get(f"{BASE_URL}/clientes")
+        if clients_response.status_code == 200:
+            clients = clients_response.json()
+            for c in clients:
+                if c.get('id') == self.test_client_id:
+                    print(f"   - OS: {c.get('os', 'None')}")
+                    print(f"   - data_prevista_inicio: {c.get('data_prevista_inicio', 'None')}")
+                    print(f"   - os_ativada: {c.get('os_ativada', False)}")
+                    print(f"   - etapas: {len(c.get('etapas', []))} stages")
+                    break
+        
         response = self.session.post(f"{BASE_URL}/clientes/{self.test_client_id}/ativar-os")
         
         if response.status_code == 200:
