@@ -679,12 +679,8 @@ async def ativar_os(cliente_id: str, user: User = Depends(require_auth)):
         
         # Adicionar prazo final se tiver data prevista
         if cliente.get("data_prevista_inicio"):
-            logger.info(f"OS Activation Debug - Setting prazo_final to {cliente['data_prevista_inicio']}")
             update_data["prazo_final"] = cliente["data_prevista_inicio"]
-        else:
-            logger.info("OS Activation Debug - No data_prevista_inicio found")
     else:
-        logger.info("OS Activation Debug - Client already has etapas, updating first stage")
         # Se já tem etapas, apenas marcar primeira como concluída
         cliente["etapas"][0]["data_conclusao"] = data_atual
         cliente["etapas"][0]["concluida"] = True
