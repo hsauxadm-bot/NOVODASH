@@ -660,7 +660,6 @@ async def ativar_os(cliente_id: str, user: User = Depends(require_auth)):
     
     # Se não tem etapas, criar etapas padrão
     if not cliente.get("etapas"):
-        logger.info("OS Activation Debug - Creating default stages (no etapas found)")
         etapas_padrao = [
             {"nome": "OS RECEBIDA", "data_conclusao": data_atual, "concluida": True, "observacoes": None, "atualizado_por": user.name, "atualizado_em": datetime.now(timezone.utc).isoformat()},
             {"nome": "PRIMEIRO CONTATO", "data_conclusao": None, "concluida": False, "observacoes": None},
