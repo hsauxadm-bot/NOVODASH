@@ -1124,11 +1124,25 @@ const Clientes = () => {
                         )}
                       </div>
                     </div>
-                    {cliente.tipo && (
-                      <Badge className={tipoColors[tipo]}>
-                        {tipo}
-                      </Badge>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {cliente.tipo && (
+                        <Badge className={tipoColors[tipo]}>
+                          {tipo}
+                        </Badge>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteCliente(cliente.id);
+                        }}
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50 h-8 w-8 p-0"
+                        title="Excluir cliente"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
                   
                   <div className="space-y-2 text-sm text-slate-600">
