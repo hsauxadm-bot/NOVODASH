@@ -128,6 +128,22 @@ const Clientes = () => {
     }
   };
 
+  const handleDeleteCliente = async (clienteId) => {
+    if (!window.confirm('Tem certeza que deseja excluir este cliente? Esta ação não pode ser desfeita.')) {
+      return;
+    }
+    
+    try {
+      await axios.delete(`${API}/clientes/${clienteId}`);
+      toast.success('Cliente excluído com sucesso!');
+      await fetchClientes();
+    } catch (error) {
+      console.error('Erro ao excluir cliente:', error);
+      toast.error('Erro ao excluir cliente');
+    }
+  };
+
+
 
   const handleDeleteCliente = async (clienteId) => {
     if (!window.confirm('Tem certeza que deseja excluir este cliente? Esta ação não pode ser desfeita.')) {
