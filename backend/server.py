@@ -657,12 +657,40 @@ async def ativar_os(cliente_id: str, user: User = Depends(require_auth)):
             tecnicos_nomes = [t.get('nome', '') for t in equipe.get('tecnicos', [])]
             update_data["equipe_nome"] = " + ".join(tecnicos_nomes) if tecnicos_nomes else "Equipe"
     
-    # Se tem etapas, marcar primeira como concluída
-    if cliente.get("etapas") and len(cliente["etapas"]) > 0:
+    # Se não tem etapas, criar etapas padrão
+    if not cliente.get("etapas"):
+        etapas_padrao = [
+            {"nome": "OS RECEBIDA", "data_conclusao": data_atual, "concluida": True, "observacoes": None, "atualizado_por": user.name, "atualizado_em": datetime.now(timezone.utc).isoformat()},
+            {"nome": "PRIMEIRO CONTATO", "data_conclusao": None, "concluida": False, "observacoes": None},
+            {"nome": "VISITA", "data_conclusao": None, "concluida": False, "observacoes": None},
+            {"nome": "ENVIO DADOS ULTRAGAZ", "data_conclusao": None, "concluida": False, "observacoes": None},
+            {"nome": "ENVIO PROJETO CLIENTE", "data_conclusao": None, "concluida": False, "observacoes": None},
+            {"nome": "CONSTRUIR ABRIGO", "data_conclusao": None, "concluida": False, "observacoes": None},
+            {"nome": "LIBERAR B190", "data_conclusao": None, "concluida": False, "observacoes": None},
+            {"nome": "ENTREGUE B190", "data_conclusao": None, "concluida": False, "observacoes": None},
+            {"nome": "AGENDAR MONTAGEM", "data_conclusao": None, "concluida": False, "observacoes": None},
+            {"nome": "EXECUÇÃO", "data_conclusao": None, "concluida": False, "observacoes": None},
+            {"nome": "ENVIAR PASTA", "data_conclusao": None, "concluida": False, "observacoes": None},
+            {"nome": "FATURAMENTO", "data_conclusao": None, "concluida": False, "observacoes": None}
+        ]
+        update_data["etapas"] = etapas_padrao
+        update_data["percentual_conclusao"] = 8.33  # 1 de 12 etapas (OS RECEBIDA)
+        
+        # Adicionar prazo final se tiver data prevista
+        if cliente.get("data_prevista_inicio"):
+            update_data["prazo_final"] = cliente["data_prevista_inicio"]
+    else:
+        # Se já tem etapas, apenas marcar primeira como concluída
         cliente["etapas"][0]["data_conclusao"] = data_atual
         cliente["etapas"][0]["concluida"] = True
+        cliente["etapas"][0]["atualizado_por"] = user.name
+        cliente["etapas"][0]["atualizado_em"] = datetime.now(timezone.utc).isoformat()
         update_data["etapas"] = cliente["etapas"]
         update_data["percentual_conclusao"] = 8.33  # 1 de 12 etapas
+        
+        # Adicionar prazo final se tiver data prevista
+        if cliente.get("data_prevista_inicio"):
+            update_data["prazo_final"] = cliente["data_prevista_inicio"]
     
     await db.clientes.update_one(
         {"id": cliente_id},
