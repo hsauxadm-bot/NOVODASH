@@ -78,6 +78,35 @@ const DashboardObras = ({ user }) => {
   });
 
   const canViewFinancial = ['admin', 'financeiro'].includes(user?.role);
+  
+  // Função para verificar se usuário pode editar uma etapa específica
+  const canEditEtapa = (nomeEtapa) => {
+    const role = user?.role;
+    
+    // Admin e Supervisor podem editar tudo
+    if (['admin', 'supervisor'].includes(role)) {
+      return true;
+    }
+    
+    // Técnico pode editar apenas etapas de campo
+    if (role === 'tecnico') {
+      const etapasTecnico = ['VISITA', 'AGENDAR MONTAGEM', 'EXECUÇÃO', 'ENVIAR PASTA'];
+      return etapasTecnico.includes(nomeEtapa);
+    }
+    
+    // Financeiro pode editar apenas FATURAMENTO
+    if (role === 'financeiro') {
+      return nomeEtapa === 'FATURAMENTO';
+    }
+    
+    // Vendas pode editar etapas iniciais
+    if (role === 'vendas') {
+      const etapasVendas = ['OS RECEBIDA', 'PRIMEIRO CONTATO', 'ENVIO DADOS ULTRAGAZ', 'ENVIO PROJETO CLIENTE'];
+      return etapasVendas.includes(nomeEtapa);
+    }
+    
+    return false;
+  };
   const isAdmin = user?.role === 'admin';
 
   useEffect(() => {
