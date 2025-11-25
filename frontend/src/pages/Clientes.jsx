@@ -1027,10 +1027,11 @@ const Clientes = () => {
                     <Input
                       id="edit-valor_orcado"
                       type="text"
-                      value={formData.valor_orcado ? formatarMoedaInput(formData.valor_orcado) : ''}
-                      onChange={(e) => {
+                      defaultValue={formData.valor_orcado ? formatarMoedaInput(formData.valor_orcado) : ''}
+                      onBlur={(e) => {
                         const valorFormatado = formatarMoedaInput(e.target.value);
                         setFormData({...formData, valor_orcado: valorFormatado ? desformatarMoeda(valorFormatado) : ''});
+                        e.target.value = valorFormatado;
                       }}
                       placeholder="1.234,56"
                       className={`pl-10 ${!formData.valor_orcado ? 'placeholder:text-gray-300' : ''}`}
