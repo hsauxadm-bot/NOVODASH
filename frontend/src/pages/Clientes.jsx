@@ -31,18 +31,18 @@ const Clientes = () => {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
 
-  // Função para formatar valores em Real Brasileiro
-  const formatarMoeda = (valor) => {
+  // Função para formatar valores em Real Brasileiro (otimizada com useCallback)
+  const formatarMoeda = useCallback((valor) => {
     if (!valor || valor === '' || valor === null) return 'R$ 0,00';
     const numero = typeof valor === 'string' ? parseFloat(valor) : valor;
     return new Intl.NumberFormat('pt-BR', {
       style: 'currency',
       currency: 'BRL'
     }).format(numero);
-  };
+  }, []);
 
-  // Função para formatar valor enquanto digita (input de moeda)
-  const formatarMoedaInput = (valor) => {
+  // Função para formatar valor enquanto digita (input de moeda) - otimizada
+  const formatarMoedaInput = useCallback((valor) => {
     // Se já é um número, formata direto
     if (typeof valor === 'number') {
       return valor.toLocaleString('pt-BR', {
@@ -63,14 +63,14 @@ const Clientes = () => {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     });
-  };
+  }, []);
 
-  // Função para converter valor formatado de volta para número
-  const desformatarMoeda = (valorFormatado) => {
+  // Função para converter valor formatado de volta para número - otimizada
+  const desformatarMoeda = useCallback((valorFormatado) => {
     if (!valorFormatado) return '';
     const numero = String(valorFormatado).replace(/\./g, '').replace(',', '.');
     return parseFloat(numero);
-  };
+  }, []);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [importPdfDialogOpen, setImportPdfDialogOpen] = useState(false);
