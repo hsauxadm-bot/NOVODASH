@@ -1054,6 +1054,7 @@ const Clientes = () => {
                     value={formData.quantidade_cilindros}
                     onChange={(e) => setFormData({...formData, quantidade_cilindros: e.target.value})}
                     placeholder="0"
+                    className={!formData.quantidade_cilindros ? 'placeholder:text-gray-300' : ''}
                   />
                 </div>
                 <div>
@@ -1065,6 +1066,7 @@ const Clientes = () => {
                     value={formData.quantidade_tubulacao_estimada}
                     onChange={(e) => setFormData({...formData, quantidade_tubulacao_estimada: e.target.value})}
                     placeholder="0.00"
+                    className={!formData.quantidade_tubulacao_estimada ? 'placeholder:text-gray-300' : ''}
                   />
                 </div>
               </div>
@@ -1077,6 +1079,7 @@ const Clientes = () => {
                     value={formData.consultor_comercial}
                     onChange={(e) => setFormData({...formData, consultor_comercial: e.target.value})}
                     placeholder="Nome do consultor"
+                    className={!formData.consultor_comercial ? 'placeholder:text-gray-300' : ''}
                   />
                 </div>
                 <div>
@@ -1086,6 +1089,7 @@ const Clientes = () => {
                     type="date"
                     value={formData.data_prevista_inicio}
                     onChange={(e) => setFormData({...formData, data_prevista_inicio: e.target.value})}
+                    className={!formData.data_prevista_inicio ? 'placeholder:text-gray-300' : ''}
                   />
                 </div>
               </div>
