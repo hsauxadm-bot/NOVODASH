@@ -78,6 +78,17 @@ class BackendTester:
             response = self.session.put(f"{BASE_URL}/clientes/{self.test_client_id}", json=update_data)
             if response.status_code == 200:
                 print("✅ Stages removed - client is now pre-registered")
+                
+                # Verify the client now has no etapas
+                clients_response = self.session.get(f"{BASE_URL}/clientes")
+                if clients_response.status_code == 200:
+                    clients = clients_response.json()
+                    for c in clients:
+                        if c.get('id') == self.test_client_id:
+                            etapas = c.get('etapas', [])
+                            print(f"   - Verified: Client now has {len(etapas) if etapas else 0} stages")
+                            break
+                
                 return True
             else:
                 print(f"❌ Failed to remove stages - Status: {response.status_code}")
