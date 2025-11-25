@@ -643,6 +643,11 @@ async def ativar_os(cliente_id: str, user: User = Depends(require_auth)):
     if not cliente.get("os"):
         raise HTTPException(status_code=400, detail="Número da OS é obrigatório")
     
+    # Debug: Log client data to see what we have
+    import logging
+    logger = logging.getLogger(__name__)
+    logger.info(f"OS Activation Debug - Cliente data: os={cliente.get('os')}, data_prevista_inicio={cliente.get('data_prevista_inicio')}, etapas={len(cliente.get('etapas', []))}")
+    
     # Ativar OS e marcar primeira etapa (OS RECEBIDA) com data atual
     data_atual = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     
