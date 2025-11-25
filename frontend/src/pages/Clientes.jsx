@@ -1177,9 +1177,18 @@ const Clientes = () => {
             const tipo = cliente.tipo || 'comercial';
             const IconComponent = tipoIcons[tipo];
             return (
-              <Card key={cliente.id} className="hover:shadow-lg transition-shadow" data-testid={`cliente-card-${cliente.id}`}>
+              <Card key={cliente.id} className="hover:shadow-lg transition-shadow relative" data-testid={`cliente-card-${cliente.id}`}>
                 <CardContent className="pt-6">
-                  <div className="flex items-start justify-between mb-3">
+                  <div className="absolute top-3 left-3">
+                    <input
+                      type="checkbox"
+                      checked={selectedClientes.includes(cliente.id)}
+                      onChange={() => handleSelectCliente(cliente.id)}
+                      className="w-4 h-4 text-blue-600 rounded"
+                      onClick={(e) => e.stopPropagation()}
+                    />
+                  </div>
+                  <div className="flex items-start justify-between mb-3 ml-6">
                     <div className="flex items-center space-x-3">
                       <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
                         <IconComponent className="h-5 w-5 text-blue-600" />
