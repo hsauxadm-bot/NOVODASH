@@ -99,18 +99,21 @@ const Clientes = () => {
   };
 
   useEffect(() => {
+    let filtered = clientes;
+    
     if (search) {
-      const filtered = clientes.filter(cliente => 
+      filtered = clientes.filter(cliente => 
         cliente.nome.toLowerCase().includes(search.toLowerCase()) ||
         cliente.email?.toLowerCase().includes(search.toLowerCase()) ||
         cliente.telefone.includes(search) ||
         cliente.endereco.toLowerCase().includes(search.toLowerCase())
       );
-      setFilteredClientes(filtered);
-    } else {
-      setFilteredClientes(clientes);
     }
-  }, [search, clientes]);
+    
+    // Aplicar ordenação
+    const sorted = sortClientes(filtered);
+    setFilteredClientes(sorted);
+  }, [search, clientes, sortBy]);
 
   const fetchClientes = async () => {
     try {
