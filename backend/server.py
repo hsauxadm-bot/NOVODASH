@@ -127,6 +127,7 @@ class Cliente(BaseModel):
     quantidade_tubulacao_estimada: Optional[float] = None
     consultor_comercial: Optional[str] = None
     data_prevista_inicio: Optional[str] = None
+    prazo_final: Optional[str] = None
     equipe_id: Optional[str] = None
     equipe_nome: Optional[str] = None
     os_ativada: bool = False
