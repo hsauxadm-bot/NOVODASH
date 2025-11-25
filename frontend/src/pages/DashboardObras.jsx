@@ -1322,7 +1322,7 @@ const DashboardObras = ({ user }) => {
                           </div>
                         )}
                       </div>
-                    );
+                    )
                     })}
                   </div>
                   
