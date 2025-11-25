@@ -913,8 +913,9 @@ const Clientes = () => {
                     value={formData.cep}
                     onChange={(e) => setFormData({...formData, cep: e.target.value})}
                     onBlur={(e) => buscarCEP(e.target.value)}
-                    placeholder="00000-000"
-                    maxLength="9"
+                    placeholder="00.000-000"
+                    maxLength="10"
+                    className={!formData.cep ? 'placeholder:text-gray-300' : ''}
                   />
                 </div>
                 <div className="col-span-2">
@@ -923,7 +924,8 @@ const Clientes = () => {
                     id="edit-logradouro"
                     value={formData.logradouro}
                     onChange={(e) => setFormData({...formData, logradouro: e.target.value})}
-                    placeholder="Rua, Av, etc"
+                    placeholder="Rua, Avenida, Travessa..."
+                    className={!formData.logradouro ? 'placeholder:text-gray-300' : ''}
                   />
                 </div>
               </div>
@@ -936,6 +938,7 @@ const Clientes = () => {
                     value={formData.numero}
                     onChange={(e) => setFormData({...formData, numero: e.target.value})}
                     placeholder="123"
+                    className={!formData.numero ? 'placeholder:text-gray-300' : ''}
                   />
                 </div>
                 <div>
@@ -944,7 +947,8 @@ const Clientes = () => {
                     id="edit-bairro"
                     value={formData.bairro}
                     onChange={(e) => setFormData({...formData, bairro: e.target.value})}
-                    placeholder="Bairro"
+                    placeholder="Nome do bairro"
+                    className={!formData.bairro ? 'placeholder:text-gray-300' : ''}
                   />
                 </div>
                 <div>
@@ -953,7 +957,8 @@ const Clientes = () => {
                     id="edit-cidade"
                     value={formData.cidade}
                     onChange={(e) => setFormData({...formData, cidade: e.target.value})}
-                    placeholder="Cidade"
+                    placeholder="Nome da cidade"
+                    className={!formData.cidade ? 'placeholder:text-gray-300' : ''}
                   />
                 </div>
               </div>
