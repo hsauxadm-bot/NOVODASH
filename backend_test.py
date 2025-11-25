@@ -68,7 +68,20 @@ class BackendTester:
             print(f"   - OS: {client.get('os', 'None')}")
             print(f"   - OS Activated: {client.get('os_ativada', False)}")
             print(f"   - Stages: {len(client.get('etapas', []))} stages")
-            return True
+            
+            # Now remove etapas to simulate a pre-registered client
+            print("📝 Removing stages to simulate pre-registered client...")
+            update_data = {
+                "etapas": None
+            }
+            
+            response = self.session.put(f"{BASE_URL}/clientes/{self.test_client_id}", json=update_data)
+            if response.status_code == 200:
+                print("✅ Stages removed - client is now pre-registered")
+                return True
+            else:
+                print(f"❌ Failed to remove stages - Status: {response.status_code}")
+                return False
         else:
             print(f"❌ Failed to create client - Status: {response.status_code}")
             print(f"Response: {response.text}")
