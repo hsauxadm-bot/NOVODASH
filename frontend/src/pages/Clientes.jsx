@@ -1114,6 +1114,43 @@ const Clientes = () => {
         </Dialog>
 
 
+      {/* Controles de Ação */}
+      <div className="flex items-center gap-3 mb-4">
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setViewMode(viewMode === 'grid' ? 'list' : 'grid')}
+            title={viewMode === 'grid' ? 'Mudar para lista' : 'Mudar para grade'}
+          >
+            {viewMode === 'grid' ? <List className="h-4 w-4" /> : <Grid className="h-4 w-4" />}
+          </Button>
+          
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="px-3 py-2 border border-slate-300 rounded-md text-sm"
+          >
+            <option value="recente">Mais recentes</option>
+            <option value="alfabetica">Ordem alfabética</option>
+            <option value="numero">Número do cliente</option>
+            <option value="cidade">Cidade</option>
+          </select>
+        </div>
+        
+        {selectedClientes.length > 0 && (
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={handleDeleteSelected}
+            className="ml-auto"
+          >
+            <Trash2 className="h-4 w-4 mr-2" />
+            Excluir {selectedClientes.length} selecionado(s)
+          </Button>
+        )}
+      </div>
+
       {/* Search */}
       <div className="relative">
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 h-5 w-5" />
