@@ -78,6 +78,11 @@ const Clientes = () => {
   
   const [editingCliente, setEditingCliente] = useState(null);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  
+  // Novos estados para seleção e visualização
+  const [selectedClientes, setSelectedClientes] = useState([]);
+  const [viewMode, setViewMode] = useState('grid'); // 'grid' ou 'list'
+  const [sortBy, setSortBy] = useState('recente'); // 'numero', 'alfabetica', 'cidade', 'recente'
 
   useEffect(() => {
     fetchClientes();
