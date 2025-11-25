@@ -501,44 +501,32 @@ const Clientes = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-3">
+      <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-slate-900" data-testid="clientes-page-title">Clientes</h1>
           <p className="text-slate-600 mt-1">Gerencie sua base de clientes</p>
         </div>
         
-        <div className="flex items-center gap-2 flex-wrap">
-          {selectedClientes.length > 0 && (
-            <Button 
-              onClick={handleDeleteSelected}
-              variant="destructive"
-              className="bg-red-600 hover:bg-red-700"
-            >
-              <Trash2 className="mr-2 h-4 w-4" />
-              Excluir Selecionados ({selectedClientes.length})
+        <Button 
+          onClick={() => setImportPdfDialogOpen(true)}
+          variant="outline"
+          className="border-red-600 text-red-600 hover:bg-red-50"
+          data-testid="btn-importar-pdf"
+        >
+          <FileText className="mr-2 h-4 w-4" />
+          Importar PDF
+        </Button>
+        
+        <Dialog open={dialogOpen} onOpenChange={(open) => {
+          setDialogOpen(open);
+          if (!open) setFormData(initialFormData);
+        }}>
+          <DialogTrigger asChild>
+            <Button className="bg-blue-600 hover:bg-blue-700" data-testid="add-cliente-button">
+              <Plus className="mr-2 h-4 w-4" />
+              Novo Cliente
             </Button>
-          )}
-          
-          <Button 
-            onClick={() => setImportPdfDialogOpen(true)}
-            variant="outline"
-            className="border-red-600 text-red-600 hover:bg-red-50"
-            data-testid="btn-importar-pdf"
-          >
-            <FileText className="mr-2 h-4 w-4" />
-            Importar PDF
-          </Button>
-          
-          <Dialog open={dialogOpen} onOpenChange={(open) => {
-            setDialogOpen(open);
-            if (!open) setFormData(initialFormData);
-          }}>
-            <DialogTrigger asChild>
-              <Button className="bg-blue-600 hover:bg-blue-700" data-testid="add-cliente-button">
-                <Plus className="mr-2 h-4 w-4" />
-                Novo Cliente
-              </Button>
-            </DialogTrigger>
+          </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Criar Novo Cliente</DialogTitle>
