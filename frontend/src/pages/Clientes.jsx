@@ -1155,44 +1155,25 @@ const Clientes = () => {
             const tipo = cliente.tipo || 'comercial';
             const IconComponent = tipoIcons[tipo];
             return (
-              <Card key={cliente.id} className={`hover:shadow-lg transition-shadow ${selectedClientes.includes(cliente.id) ? 'ring-2 ring-blue-500' : ''}`} data-testid={`cliente-card-${cliente.id}`}>
-                <CardContent className="pt-4">
+              <Card key={cliente.id} className="hover:shadow-lg transition-shadow" data-testid={`cliente-card-${cliente.id}`}>
+                <CardContent className="pt-6">
                   <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center space-x-3 flex-1">
-                      <input
-                        type="checkbox"
-                        checked={selectedClientes.includes(cliente.id)}
-                        onChange={() => handleSelectCliente(cliente.id)}
-                        className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
-                      />
+                    <div className="flex items-center space-x-3">
                       <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
                         <IconComponent className="h-5 w-5 text-blue-600" />
                       </div>
-                      <div className="flex-1">
+                      <div>
                         <h3 className="font-semibold text-slate-900">{cliente.nome}</h3>
                         {cliente.numero_cliente && (
                           <p className="text-xs text-slate-500">Cliente #{cliente.numero_cliente}</p>
                         )}
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      {cliente.tipo && (
-                        <Badge className={tipoColors[tipo]}>
-                          {tipo}
-                        </Badge>
-                      )}
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDeleteCliente(cliente.id);
-                        }}
-                        className="text-red-600 hover:text-red-700 hover:bg-red-50 h-8 w-8 p-0"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
+                    {cliente.tipo && (
+                      <Badge className={tipoColors[tipo]}>
+                        {tipo}
+                      </Badge>
+                    )}
                   </div>
                   
                   <div className="space-y-2 text-sm text-slate-600">
