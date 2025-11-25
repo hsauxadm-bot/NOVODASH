@@ -125,6 +125,77 @@ const Clientes = () => {
     }
   };
 
+
+  const handleDeleteCliente = async (clienteId) => {
+    if (!window.confirm('Tem certeza que deseja excluir este cliente? Esta ação não pode ser desfeita.')) {
+      return;
+    }
+    
+    try {
+      await axios.delete(`${API}/clientes/${clienteId}`);
+      toast.success('Cliente excluído com sucesso!');
+      await fetchClientes();
+      setSelectedClientes(selectedClientes.filter(id => id !== clienteId));
+    } catch (error) {
+      console.error('Erro ao excluir cliente:', error);
+      toast.error('Erro ao excluir cliente');
+    }
+  };
+
+  const handleDeleteSelected = async () => {
+    if (selectedClientes.length === 0) {
+      toast.error('Nenhum cliente selecionado');
+      return;
+    }
+    
+    if (!window.confirm(`Tem certeza que deseja excluir ${selectedClientes.length} cliente(s)? Esta ação não pode ser desfeita.`)) {
+      return;
+    }
+    
+    try {
+      await axios.post(`${API}/clientes/excluir-multiplos`, selectedClientes);
+      toast.success(`${selectedClientes.length} cliente(s) excluído(s) com sucesso!`);
+      setSelectedClientes([]);
+      await fetchClientes();
+    } catch (error) {
+      console.error('Erro ao excluir clientes:', error);
+      toast.error('Erro ao excluir clientes');
+    }
+  };
+
+  const handleSelectCliente = (clienteId) => {
+    if (selectedClientes.includes(clienteId)) {
+      setSelectedClientes(selectedClientes.filter(id => id !== clienteId));
+    } else {
+      setSelectedClientes([...selectedClientes, clienteId]);
+    }
+  };
+
+  const handleSelectAll = () => {
+    if (selectedClientes.length === filteredClientes.length) {
+      setSelectedClientes([]);
+    } else {
+      setSelectedClientes(filteredClientes.map(c => c.id));
+    }
+  };
+
+  const sortClientes = (clientesList) => {
+    const sorted = [...clientesList];
+    
+    switch (sortBy) {
+      case 'numero':
+        return sorted.sort((a, b) => (a.numero_cliente || 0) - (b.numero_cliente || 0));
+      case 'alfabetica':
+        return sorted.sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+      case 'cidade':
+        return sorted.sort((a, b) => (a.cidade || '').localeCompare(b.cidade || ''));
+      case 'recente':
+      default:
+        return sorted.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    }
+  };
+
+
   const handleCreateCliente = async (e) => {
     e.preventDefault();
     
