@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Backend Test Suite for ERP GasTech
-Testing OS activation flow for pre-registered clients
+Testing Fleet Management flow (Jornadas + Despesas)
 """
 
 import requests
@@ -13,6 +13,8 @@ from datetime import datetime
 BASE_URL = "https://pipemaster-app.preview.emergentagent.com/api"
 ADMIN_EMAIL = "admin@gastech.com"
 ADMIN_PASSWORD = "admin123"
+TECNICO_EMAIL = "tecnico@gastech.com"
+TECNICO_PASSWORD = "tecnico123"
 
 class BackendTester:
     def __init__(self):
