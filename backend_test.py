@@ -261,15 +261,225 @@ class FleetManagementTester:
             print(f"Response: {response.text}")
             return False
     
+    def register_food_expense(self):
+        """FLUXO 3: Register food expense"""
+        print("\n🍽️ FLUXO 3: Registering food expense...")
+        
+        expense_data = {
+            "jornada_id": self.jornada_id,
+            "veiculo_id": self.veiculo_id,
+            "motorista_id": self.tecnico_user_id,
+            "motorista_nome": "João Técnico",
+            "tipo": "alimentacao",
+            "valor": 45.00,
+            "descricao": "Almoço no restaurante",
+            "latitude": -12.9714,
+            "longitude": -38.5014
+        }
+        
+        response = self.tecnico_session.post(f"{BASE_URL}/despesas-viagem", json=expense_data)
+        
+        if response.status_code == 200:
+            despesa = response.json()
+            self.despesas_ids.append(despesa['id'])
+            print(f"✅ Food expense registered successfully")
+            print(f"   - ID: {despesa.get('id', 'N/A')}")
+            print(f"   - Type: {despesa.get('tipo', 'N/A')}")
+            print(f"   - Value: R$ {despesa.get('valor', 'N/A')}")
+            print(f"   - Description: {despesa.get('descricao', 'N/A')}")
+            return True
+        else:
+            print(f"❌ Failed to register food expense - Status: {response.status_code}")
+            print(f"Response: {response.text}")
+            return False
+
+    def register_fuel_expense(self):
+        """FLUXO 3: Register fuel expense"""
+        print("\n⛽ FLUXO 3: Registering fuel expense...")
+        
+        expense_data = {
+            "jornada_id": self.jornada_id,
+            "veiculo_id": self.veiculo_id,
+            "motorista_id": self.tecnico_user_id,
+            "motorista_nome": "João Técnico",
+            "tipo": "combustivel",
+            "valor": 300.00,
+            "descricao": "Abastecimento Posto Shell",
+            "km_odometro": 25100,
+            "valor_por_litro": 5.50,
+            "litros_abastecidos": 54.54,
+            "latitude": -12.9714,
+            "longitude": -38.5014
+        }
+        
+        response = self.tecnico_session.post(f"{BASE_URL}/despesas-viagem", json=expense_data)
+        
+        if response.status_code == 200:
+            despesa = response.json()
+            self.despesas_ids.append(despesa['id'])
+            print(f"✅ Fuel expense registered successfully")
+            print(f"   - ID: {despesa.get('id', 'N/A')}")
+            print(f"   - Type: {despesa.get('tipo', 'N/A')}")
+            print(f"   - Value: R$ {despesa.get('valor', 'N/A')}")
+            print(f"   - Description: {despesa.get('descricao', 'N/A')}")
+            print(f"   - Odometer KM: {despesa.get('km_odometro', 'N/A')}")
+            print(f"   - Liters: {despesa.get('litros_abastecidos', 'N/A')}")
+            print(f"   - Price per liter: R$ {despesa.get('valor_por_litro', 'N/A')}")
+            return True
+        else:
+            print(f"❌ Failed to register fuel expense - Status: {response.status_code}")
+            print(f"Response: {response.text}")
+            return False
+
+    def list_expenses(self):
+        """FLUXO 3: List expenses for journey"""
+        print("\n📋 FLUXO 3: Listing expenses for journey...")
+        
+        response = self.tecnico_session.get(f"{BASE_URL}/despesas-viagem?jornada_id={self.jornada_id}")
+        
+        if response.status_code == 200:
+            despesas = response.json()
+            print(f"✅ Expenses listed successfully - Found {len(despesas)} expenses")
+            
+            if len(despesas) >= 2:
+                print(f"✅ Expected 2 expenses, found {len(despesas)}")
+                for i, despesa in enumerate(despesas):
+                    print(f"   {i+1}. {despesa.get('tipo', 'N/A')} - R$ {despesa.get('valor', 'N/A')} - {despesa.get('descricao', 'N/A')}")
+                return True
+            else:
+                print(f"❌ Expected 2 expenses, found {len(despesas)}")
+                return False
+        else:
+            print(f"❌ Failed to list expenses - Status: {response.status_code}")
+            print(f"Response: {response.text}")
+            return False
+
+    def update_location(self):
+        """FLUXO 4: Update location"""
+        print("\n📍 FLUXO 4: Updating location...")
+        
+        location_data = {
+            "latitude": -12.9800,
+            "longitude": -38.5100
+        }
+        
+        response = self.tecnico_session.post(f"{BASE_URL}/jornadas/{self.jornada_id}/localizacao", json=location_data)
+        
+        if response.status_code == 200:
+            result = response.json()
+            print(f"✅ Location updated successfully")
+            print(f"   - Success: {result.get('success', False)}")
+            print(f"   - Message: {result.get('message', 'N/A')}")
+            return True
+        else:
+            print(f"❌ Failed to update location - Status: {response.status_code}")
+            print(f"Response: {response.text}")
+            return False
+
+    def finalize_journey(self):
+        """FLUXO 5: Finalize journey (Check-out)"""
+        print("\n🏁 FLUXO 5: Finalizing journey (Check-out)...")
+        
+        finalize_data = {
+            "km_final": 25150,
+            "ocorrencias": "Tudo OK, sem problemas"
+        }
+        
+        response = self.tecnico_session.post(f"{BASE_URL}/jornadas/{self.jornada_id}/finalizar", json=finalize_data)
+        
+        if response.status_code == 200:
+            result = response.json()
+            print(f"✅ Journey finalized successfully")
+            print(f"   - Success: {result.get('success', False)}")
+            print(f"   - Message: {result.get('message', 'N/A')}")
+            return True
+        else:
+            print(f"❌ Failed to finalize journey - Status: {response.status_code}")
+            print(f"Response: {response.text}")
+            return False
+
+    def verify_journey_finalized(self):
+        """Verify journey is finalized"""
+        print("\n🔍 Verifying journey finalized...")
+        
+        response = self.tecnico_session.get(f"{BASE_URL}/jornadas")
+        
+        if response.status_code == 200:
+            jornadas = response.json()
+            for jornada in jornadas:
+                if jornada.get('id') == self.jornada_id:
+                    ativa = jornada.get('ativa', True)
+                    km_rodados = jornada.get('km_rodados', 0)
+                    km_inicial = jornada.get('km_inicial', 0)
+                    km_final = jornada.get('km_final', 0)
+                    
+                    print(f"✅ Journey found:")
+                    print(f"   - ID: {jornada.get('id', 'N/A')}")
+                    print(f"   - Active: {ativa}")
+                    print(f"   - Initial KM: {km_inicial}")
+                    print(f"   - Final KM: {km_final}")
+                    print(f"   - KM Driven: {km_rodados}")
+                    
+                    if not ativa and km_rodados == 150:
+                        print(f"✅ Journey correctly finalized")
+                        return True
+                    else:
+                        print(f"❌ Journey not properly finalized")
+                        return False
+            
+            print(f"❌ Journey not found")
+            return False
+        else:
+            print(f"❌ Failed to get journeys - Status: {response.status_code}")
+            print(f"Response: {response.text}")
+            return False
+
+    def verify_vehicle_available(self):
+        """Verify vehicle is back to available status"""
+        print("\n🔍 Verifying vehicle back to available...")
+        
+        response = self.tecnico_session.get(f"{BASE_URL}/veiculos")
+        
+        if response.status_code == 200:
+            veiculos = response.json()
+            for veiculo in veiculos:
+                if veiculo.get('id') == self.veiculo_id:
+                    status = veiculo.get('status', 'N/A')
+                    km_atual = veiculo.get('km_atual', 0)
+                    
+                    print(f"✅ Vehicle found:")
+                    print(f"   - ID: {veiculo.get('id', 'N/A')}")
+                    print(f"   - Placa: {veiculo.get('placa', 'N/A')}")
+                    print(f"   - Status: {status}")
+                    print(f"   - Current KM: {km_atual}")
+                    
+                    if status == 'disponivel' and km_atual == 25150:
+                        print(f"✅ Vehicle correctly back to available with updated KM")
+                        return True
+                    else:
+                        print(f"❌ Vehicle status or KM not properly updated")
+                        return False
+            
+            print(f"❌ Vehicle not found")
+            return False
+        else:
+            print(f"❌ Failed to get vehicles - Status: {response.status_code}")
+            print(f"Response: {response.text}")
+            return False
+
     def cleanup(self):
         """Clean up test data"""
-        if self.test_client_id:
-            print(f"\n🧹 Cleaning up test client...")
-            response = self.session.delete(f"{BASE_URL}/clientes/{self.test_client_id}")
+        print(f"\n🧹 Cleaning up test data...")
+        
+        # Clean up vehicle if created
+        if self.veiculo_id:
+            response = self.admin_session.delete(f"{BASE_URL}/veiculos/{self.veiculo_id}")
             if response.status_code == 200:
-                print(f"✅ Test client deleted successfully")
+                print(f"✅ Test vehicle deleted successfully")
             else:
-                print(f"⚠️  Failed to delete test client - Status: {response.status_code}")
+                print(f"⚠️  Failed to delete test vehicle - Status: {response.status_code}")
+        
+        print(f"✅ Cleanup completed")
     
     def run_complete_test(self):
         """Run the complete OS activation test flow"""
