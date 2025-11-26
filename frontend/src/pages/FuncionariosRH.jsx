@@ -175,6 +175,18 @@ const FuncionariosRH = ({ user }) => {
                   <FileText className="h-4 w-4 mr-2" />
                   Ver Ficha
                 </Button>
+                <Button 
+                  size="sm" 
+                  className="flex-1 bg-blue-600 hover:bg-blue-700"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const url = `${API_URL}/api/rh/funcionarios/${funcionario.id}/formularios/fo06`;
+                    window.open(url, '_blank');
+                  }}
+                >
+                  <FileText className="h-4 w-4 mr-2" />
+                  Gerar Formulários
+                </Button>
               </div>
             </CardContent>
           </Card>
