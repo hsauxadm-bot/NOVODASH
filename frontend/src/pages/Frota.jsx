@@ -300,10 +300,7 @@ const Frota = ({ user }) => {
                       variant="outline" 
                       size="sm" 
                       className="w-full"
-                      onClick={() => {
-                        setVeiculoSelecionado(veiculo);
-                        // Aqui você pode abrir um modal com detalhes ou navegar para página de detalhes
-                      }}
+                      onClick={() => window.location.href = `/veiculo/${veiculo.id}`}
                     >
                       Ver Detalhes
                     </Button>
