@@ -107,3 +107,29 @@ async def dashboard_rh(user: User = Depends(require_role([UserRole.admin, UserRo
         "total_cargos": total_cargos,
         "folha_salarial": folha_salarial
     }
+
+
+@router.get("/funcionarios/{funcionario_id}/formularios/fo06")
+async def gerar_formulario_fo06(funcionario_id: str, user: User = Depends(require_role([UserRole.admin, UserRole.rh]))):
+    """Gerar PDF da Ficha Individual do Funcionário (FO06)"""
+    # Buscar dados do funcionário
+    funcionario = await db.funcionarios_rh.find_one({"id": funcionario_id}, {"_id": 0})
+    if not funcionario:
+        raise HTTPException(status_code=404, detail="Funcionário não encontrado")
+    
+    # Gerar PDF
+    try:
+        pdf_buffer = gerar_ficha_funcionario(funcionario)
+        
+        # Retornar como download
+        nome_arquivo = f"FO06_{funcionario.get('nome_completo', 'Funcionario').replace(' ', '_')}.pdf"
+        
+        return StreamingResponse(
+            pdf_buffer,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f"attachment; filename={nome_arquivo}"
+            }
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erro ao gerar PDF: {str(e)}")
