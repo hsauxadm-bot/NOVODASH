@@ -52,7 +52,7 @@ const DashboardFrota = ({ user }) => {
     <div className="space-y-6 p-6">
       <div>
         <h1 className="text-3xl font-bold text-slate-900">Dashboard de Frota</h1>
-        <p className="text-slate-600">Vis\u00e3o geral da frota de ve\u00edculos</p>
+        <p className="text-slate-600">Visão geral da frota de veículos</p>
       </div>
 
       {/* KPIs */}
