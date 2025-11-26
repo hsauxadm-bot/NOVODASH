@@ -1,26 +1,48 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { Route, MapPin, Calendar } from 'lucide-react';
+import { Route, MapPin, Calendar, Plus, CheckCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const Viagens = ({ user }) => {
   const [viagens, setViagens] = useState([]);
+  const [veiculos, setVeiculos] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  
+  const [formData, setFormData] = useState({
+    veiculo_id: '',
+    origem: '',
+    destino: '',
+    data_saida: '',
+    km_inicial: '',
+    motorista_nome: user?.name || '',
+    proposito: ''
+  });
 
   useEffect(() => {
-    carregarViagens();
+    carregarDados();
   }, []);
 
-  const carregarViagens = async () => {
+  const carregarDados = async () => {
     try {
-      const response = await axios.get(`${API}/viagens`);
-      setViagens(response.data || []);
+      const [viagensRes, veicRes] = await Promise.all([
+        axios.get(`${API}/viagens`),
+        axios.get(`${API}/veiculos`)
+      ]);
+      setViagens(viagensRes.data || []);
+      setVeiculos(veicRes.data || []);
     } catch (error) {
-      toast.error('Erro ao carregar viagens');
+      toast.error('Erro ao carregar dados');
     } finally {
       setLoading(false);
     }
