@@ -1,81 +1,80 @@
 <analysis>**original_problem_statement:**
-O usuário solicitou inicialmente a criação de um aplicativo web completo de Gestão Empresarial e Gestão de Serviços em Campo (ERP/FSM). Posteriormente, o escopo foi expandido para incluir dois grandes módulos adicionais:
-1.  **Módulo de Gestão de Frota:** Controle de veículos, jornadas de motoristas (check-in/check-out), manutenções, despesas de viagem (combustível, alimentação, hospedagem), controle de multas, e alertas de licenciamento e troca de óleo.
-2.  **Módulo de Gestão de RH:** Um sistema completo para cadastro e gestão de funcionários, baseado em um procedimento operacional detalhado (PO02). Inclui gestão de cargos, um fluxo de cadastro em 7 etapas (wizard), ficha individual do funcionário, gestão de treinamentos e qualificações.
+O usuário solicitou inicialmente a criação de um aplicativo web completo de Gestão Empresarial e Gestão de Serviços em Campo (ERP/FSM). O escopo foi subsequentemente expandido com dois grandes módulos:
+1.  **Módulo de Gestão de RH:** Um sistema completo para cadastro e gestão de funcionários, baseado em um procedimento operacional detalhado (PO02).
+2.  **Módulo de Gestão de Frota:** Controle de veículos, jornadas, manutenções, despesas, multas e alertas. Recentemente, o usuário forneceu um prompt muito mais detalhado, expandindo significativamente os requisitos para este módulo, incluindo:
+    - Cadastro de veículos com mais campos (RENAVAM, Chassi, Seguro, etc.).
+    - Gestão de manutenções com agendamento e histórico.
+    - Controle de abastecimento com cálculo de consumo médio (km/l) e custo por km.
+    - Rastreamento de viagens e associação com ordens de serviço.
+    - Dashboards com indicadores chave e relatórios exportáveis.
 
 **PRODUCT REQUIREMENTS:**
 - **Stack:** Frontend React (SPA), Backend FastAPI, Banco de Dados MongoDB.
 - **Perfis de Usuário:** Administrador, Supervisor, Financeiro, RH, Vendas, Técnico de Campo com permissões distintas.
-- **Autenticação:** JWT.
-- **UI/UX:** Layout moderno com painel lateral, header fixo, responsivo, e modo claro/escuro.
+- **Autenticação:** JWT (via cookies HttpOnly).
+- **UI/UX:** Layout moderno com painel lateral, header fixo, responsivo.
 
 **User's preferred language**: O usuário se comunica em **Português (Brasil)**. O próximo agente DEVE responder em português.
 
 **what currently exists?**
-O projeto é um aplicativo full-stack (React/FastAPI/MongoDB) com autenticação e vários módulos funcionais.
-- **Módulos Principais (Estáveis):** , , e . A página , que era anteriormente instável, foi corrigida e agora inclui funcionalidades de exclusão individual/em massa, seleção, ordenação e alternância de visualização (grade/lista).
-- **Módulo de Gestão de Frota (Em Andamento):** O backend foi totalmente implementado, com modelos Pydantic e endpoints para veículos, jornadas, despesas, etc. O frontend possui páginas de placeholder (, , , , ) e rotas criadas. O bug de cadastro de veículo foi corrigido e validado.
-- **Módulo de Gestão de RH (Em Andamento):** O backend foi totalmente implementado com base nas especificações detalhadas do usuário (PO02), incluindo todos os modelos de dados e endpoints da API. O frontend possui arquivos de página de placeholder recém-criados (, , , ) e rotas adicionadas em .
+O projeto é um aplicativo full-stack (React/FastAPI/MongoDB) com vários módulos.
+- **Módulo de RH:** Totalmente funcional (backend e frontend). As páginas de Dashboard, Funcionários e Cargos foram implementadas, testadas e populadas com dados de exemplo. O fluxo completo, desde a adição de um cargo até o cadastro de um funcionário, foi validado.
+- **Módulo de Gestão de Frota (Backend Expandido):** O backend foi massivamente atualizado para incorporar os novos requisitos detalhados do usuário. Todos os modelos Pydantic (, , , etc.) foram expandidos e novos modelos (, , ) foram criados. Novos endpoints para CRUD e relatórios foram adicionados ao .
+- **Módulo de Gestão de Frota (Frontend em Construção):** A implementação do frontend para o módulo de frota expandido foi iniciada. A página principal () foi atualizada para incluir um formulário em abas para o cadastro de veículos. Novas páginas vazias (, ) foram criadas e as rotas/links de navegação foram adicionados.
 
 **Last working item**:
-- **Last item agent was working:** O agente estava no início da implementação do frontend para o novo e extenso **Módulo de Gestão de RH**. Ele acabou de criar os arquivos de página essenciais: , , , e o mais complexo , que abrigará um wizard de 7 etapas para cadastro de funcionários.
-    - **Reasoning:** Esta tarefa é a continuação direta da última solicitação do usuário (continue desenvolvimento completo das telas), que pediu a implementação completa do módulo de RH após o agente ter concluído o backend.
+- **Last item agent was working:** Início da implementação do frontend para as novas funcionalidades do **Módulo de Gestão de Frota**. O agente criou as páginas de placeholder  e , adicionou as rotas correspondentes em  e os links no menu de navegação em .
+    - **Reasoning:** Esta é a continuação direta da solicitação do usuário (inicie a implementacao do frontend para as funcionalidades mencionadas) após o agente concluir a expansão do backend do módulo de frota.
 - **Status:** IN PROGRESS
-- **Agent Testing Done:** N (Agente apenas verificou a compilação bem-sucedida após a criação dos arquivos).
-- **Which testing method agent to use?** Frontend testing agent (após a implementação da UI).
+- **Agent Testing Done:** N
+- **Which testing method agent to use?** Frontend testing agent (após a implementação da UI para as novas páginas de Frota).
 - **User Testing Done:** N
 
 **All Pending/In progress Issue list**:
-Nenhum problema crítico ativo. O foco principal é a continuação das tarefas de desenvolvimento.
+Nenhum problema crítico ativo que impeça o desenvolvimento. A prioridade é continuar a implementação de recursos.
 
 **In progress Task List**:
-- **Task 1: Concluir implementação do Frontend do Módulo de RH (P0)**
-    - **Where to resume:** Começar a popular os arquivos  recém-criados na pasta  (, , , e ). Implementar a UI para cada página, com atenção especial ao wizard de 7 etapas em . Adicionar links ao menu de navegação em .
-    - **What will be achieved with this?** Um módulo de RH funcional, permitindo o cadastro completo de funcionários conforme a especificação detalhada do usuário (PO02).
-    - **Status:** IN PROGRESS
-    - **Should Test frontend/backend/both after fix?** Both
-    - **Blocked on something:** None
-
-- **Task 2: Concluir implementação do Frontend do Módulo de Gestão de Frota (P1)**
-    - **Where to resume:** Implementar a UI e a lógica para as páginas de placeholder existentes: , , ,  e . Integrar os formulários com os endpoints do backend já criados.
-    - **What will be achieved with this?** Um módulo de Gestão de Frota funcional para gerenciamento de veículos, jornadas e despesas.
+- **Task 1: Concluir implementação do Frontend do Módulo de Gestão de Frota (P0)**
+    - **Where to resume:** Começar a popular os arquivos  recém-criados e os existentes: , , . Será necessário criar as páginas restantes (Viagens, Manutenções, Multas, etc.) e os componentes de UI para formulários, tabelas e dashboards, integrando-os com os novos endpoints do backend.
+    - **What will be achieved with this?** Um módulo de Gestão de Frota funcional, alinhado com os requisitos detalhados fornecidos pelo usuário.
     - **Status:** IN PROGRESS
     - **Should Test frontend/backend/both after fix?** Both
     - **Blocked on something:** None
 
 **Upcoming and Future Tasks**
 - **Upcoming Tasks:**
-    - **P2:** Implementar sistema de upload de fotos para comprovantes de despesas e multas no módulo de frota.
-    - **P2:** Concluir a implementação das permissões de usuário (Técnico só pode ver/editar informações relevantes).
+    - **P1:** Implementar a lógica de cálculo de consumo de combustível (Km/L) e custo por Km nos relatórios.
+    - **P1:** Implementar os dashboards e relatórios exportáveis (PDF/Excel) para o módulo de frota.
+    - **P2:** Implementar o sistema de alertas para vencimentos (documentação, revisões) no dashboard.
+    - **P2:** Concluir a implementação das permissões de usuário (restringir a visão do perfil Técnico / Motorista).
 - **Future Tasks:**
-    - Habilitar funcionalidade PWA (Progressive Web App) para uso offline pelos técnicos.
+    - Habilitar funcionalidade PWA (Progressive Web App).
     - Módulo de Roteirização com Mapas.
-    - Expansão dos módulos Financeiro, RH e Inventário para funcionalidades completas.
+    - Expansão dos módulos Financeiro e Inventário.
 
 **Completed work in this session**
 - **Recently completed:**
-  - **Módulo Clientes (Estabilizado):**
-    - Corrigido bug de inicialização de etapas ao ativar OS para clientes antigos (DONE).
-    - Otimizado o desempenho do formulário de edição (DONE).
-    - Reimplementado com sucesso as funcionalidades de seleção, exclusão em massa, ordenação e troca de visualização (DONE).
-  - **Módulo Obras:**
-    - Implementada lógica de permissão para desabilitar a edição de certas etapas por usuários com perfil Técnico (DONE).
-  - **Módulo Gestão de Frota (Backend e Esqueleto do Frontend):**
-    - Criados todos os modelos Pydantic e endpoints da API no  (DONE).
-    - Corrigido bug crítico de serialização  no cadastro de veículos (DONE).
-    - Criados os arquivos de página placeholder no frontend e adicionadas as rotas (DONE).
-  - **Módulo Gestão de RH (Backend e Esqueleto do Frontend):**
-    - Criados todos os modelos Pydantic e endpoints da API no  com base na especificação PO02 (DONE).
-    - Criados os arquivos de página placeholder no frontend e adicionadas as rotas (DONE).
+  - **Módulo de RH (Backend & Frontend - DONE):**
+    - Refatorados endpoints duplicados de funcionários no  (DONE).
+    - Adicionadas rotas e links de navegação no frontend (DONE).
+    - Módulo totalmente testado e validado: backend responde corretamente e frontend exibe os dados (dashboards, listas) conforme o esperado (DONE).
+  - **Módulo de Gestão de Frota (Backend - DONE):**
+    - Expandidos todos os modelos de dados (, , , , ) para incluir novos campos do prompt detalhado (DONE).
+    - Criados novos modelos (, , , , ) (DONE).
+    - Criados novos endpoints da API para gerenciar oficinas, abastecimentos, viagens e gerar relatórios (DONE).
+  - **Módulo de Gestão de Frota (Frontend - IN PROGRESS):**
+    - Atualizada a página  com um formulário de abas mais completo para cadastro de veículos (IN PROGRESS).
+    - Criados arquivos de placeholder para  e  (DONE).
+    - Adicionadas rotas e links no menu para as novas páginas (DONE).
 
 **Earlier issues found/mentioned but not fixed**
-- A busca de CEP pode ter um tratamento de erro que mascara um problema de CORS subjacente (baixa prioridade).
+- **Refatoração do  (Prioridade Crítica):** O arquivo atingiu **4286 linhas** e está extremamente difícil de manter. A divisão da lógica em múltiplos arquivos usando  (ex: , ) é urgente e deve ser planejada.
 
 **Known issue recurrence from previous fork**
-- **Issue recurrence in previous fork:** Erros de serialização de  do MongoDB ( / ).
+- **Issue recurrence in previous fork:** Erros de serialização de  do MongoDB.
 - **Recurrence count:** 5+
-- **Status:** RESOLVED (para o endpoint de cadastro de veículo).
-- **Note:** Este é um erro padrão neste projeto. O próximo agente deve estar ciente de que, ao criar novos endpoints que retornam documentos do MongoDB, é **mandatório** excluir o campo  da resposta para evitar quebras. Ex:  ou remover  do dicionário antes de retornar.
+- **Status:** RESOLVED (nos fluxos atuais).
+- **Note:** O próximo agente deve continuar vigilante e sempre excluir o campo  das respostas da API () para evitar a quebra de novos endpoints.
 
 **Code Architecture**
 
@@ -85,42 +84,48 @@ Nenhum problema crítico ativo. O foco principal é a continuação das tarefas 
 - **Frontend:** React, React Router, Axios, TailwindCSS, Shadcn, , .
 
 **key DB schema**
-- **Novas Coleções (Frota):** , , , , .
-- **Novas Coleções (RH):** , , , , , .
+- **Novas Coleções Implícitas (Frota):** , , , , , , , .
+- **Coleções (RH):** , .
 
 **All files**
-- : **Massivamente modificado.** Contém agora todos os modelos e endpoints para os módulos de Frota e RH.
-- : Atualizado com as rotas para todas as novas páginas de Frota e RH.
-- : Atualizado para incluir links de menu para as novas páginas de Frota e RH.
-- **Novos Arquivos de Página (Frota):** , , , , .
-- **Novos Arquivos de Página (RH):** , , , .
+- : **Massivamente modificado.** Contém todos os modelos e endpoints expandidos para o módulo de Frota.
+- : Atualizado com um formulário de abas mais completo.
+- : **Novo arquivo (placeholder).**
+- : **Novo arquivo (placeholder).**
+- : Atualizado com as rotas para as novas páginas.
+- : Atualizado com links de menu para as novas páginas.
 
 **Areas that need refactoring**:
-- ** (Prioridade Crítica):** O arquivo ultrapassou 3000 linhas e é extremamente difícil de manter. É **urgente** refatorá-lo, dividindo a lógica em múltiplos arquivos usando  (ex: , ). Isso deve ser feito o mais rápido possível.
-- **Páginas complexas ():** Ao implementar, devem ser construídas usando componentes reutilizáveis para cada etapa do wizard, a fim de evitar a criação de outro arquivo monolítico e frágil.
+- ** (Prioridade Crítica):** O arquivo é um monolito insustentável. A refatoração para s é a dívida técnica mais importante do projeto e deve ser abordada assim que possível para não comprometer o desenvolvimento futuro.
 
 **key api endpoints**
-- **Frota:** , , , , , .
-- **RH:** , , , , .
+- **Novos Endpoints (Frota):**
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+- **Endpoints de RH (Estáveis):** , , .
 
 **Critical Info for New Agent**
-- **Refatoração do Backend é Urgente:** O arquivo  está insustentável. O próximo agente deve priorizar a divisão dos endpoints em s distintos para melhorar a organização e manutenção.
-- **Atenção ao Erro de :** Este é o bug mais recorrente do projeto. Sempre garanta que os endpoints da API não retornem o campo  do MongoDB para evitar erros de serialização no FastAPI.
-- **Foco no Frontend:** O trabalho atual está focado em construir a UI para os módulos de RH e Frota. O backend para ambos está (em grande parte) pronto. Siga a prioridade das tarefas para implementar as telas.
+- **Foco no Frontend da Frota:** A tarefa imediata é construir a UI para o módulo de frota, utilizando os novos e expandidos endpoints do backend. Siga o prompt detalhado do usuário como guia.
+- **Refatoração do Backend é Urgente:** O tamanho do  é um risco significativo. Planeje a refatoração para s como uma tarefa de alta prioridade a ser discutida com o usuário após a conclusão de uma parte funcional do frontend da frota.
+- **Atenção ao Erro de :** Continue aplicando a correção de remover o campo  de todas as consultas ao MongoDB que são retornadas pela API.
 
 **Last 5 User Messages and any pending user messages**
-1.  **User:** Solicitou a criação de um módulo de RH completo, fornecendo um prompt muito detalhado (PO02).
-2.  **User:** Confirmou o início da implementação: implementação completa.
-3.  **User:** Após a criação dos backends e do esqueleto do frontend, solicitou a continuação: continue desenvolvimento completo das telas.
-4.  **User:** Solicitou a execução de uma lista de 6 passos, começando pelo teste do fluxo de frota.
-5.  **User:** Solicitou a criação do módulo de RH, detalhando os requisitos. **Status: IN PROGRESS** (Frontend em desenvolvimento).
+1.  **User:** Concordou com a ordem de prioridade (RH primeiro, depois Frota).
+2.  **User:** Pediu para começar imediatamente o módulo de RH. **Status: COMPLETED**
+3.  **User:** Após a conclusão do RH, pediu para continuar com o módulo de frota e forneceu um prompt extremamente detalhado com novos requisitos.
+4.  **User:** Escolheu a opção b: expandir todo o backend da frota primeiro, antes de trabalhar no frontend. **Status: COMPLETED**
+5.  **User:** Após a conclusão da expansão do backend, solicitou o início da implementação do frontend para as funcionalidades mencionadas. **Status: IN PROGRESS**
 
 **Project Health Check:**
-- **Broken:** Não. No entanto, os dois maiores módulos da aplicação (Frota e RH) não possuem frontend funcional, apenas arquivos de placeholder.
+- **Broken:** Não. O aplicativo está funcional, com o módulo de RH completo e estável. O módulo de Frota está em intenso desenvolvimento.
 - **Mocked:** N/A
 
 **Testing status**
-- **Testing agent used after significant changes:** YES (para validar o fluxo de backend do módulo de jornadas/frota).
+- **Testing agent used after significant changes:** YES (o agente anterior usou para validar o backend, mas o agente atual validou o módulo de RH com screenshots e chamadas ).
 - **Troubleshoot agent used after agent stuck in loop:** NO
 - **Test files created:** []
 - **Known regressions:** N/A
@@ -130,5 +135,4 @@ Nenhum problema crítico ativo. O foco principal é a continuação das tarefas 
 - **Senha:** 
 
 **What agent forgot to execute**
-- O agente estava no meio de uma implementação massiva e foi interrompido. Nenhum passo foi esquecido, mas a implementação dos frontends para os módulos de Frota e RH está no início e é a principal tarefa pendente.
-- O link para a página  não foi adicionado ao menu de navegação em .</analysis>
+- O agente não esqueceu nada. Ele parou no meio de uma implementação grande (frontend do Módulo de Frota) e o trabalho pendente está corretamente documentado como a principal tarefa em andamento.</analysis>
