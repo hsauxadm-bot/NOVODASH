@@ -70,7 +70,7 @@ const Frota = ({ user }) => {
       setDialogOpen(false);
       setVeiculoEdit(null);
       resetForm();
-      carregarVeiculos();
+      carregarDados();
     } catch (error) {
       console.error('Erro ao salvar veículo:', error);
       toast.error(error.response?.data?.detail || 'Erro ao salvar veículo');
