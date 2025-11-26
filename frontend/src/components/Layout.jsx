@@ -154,6 +154,7 @@ const Layout = ({ children, user, setUser }) => {
         icon: Truck,
         roles: ['admin', 'supervisor', 'tecnico'],
         items: [
+          { name: 'Dashboard Frota', href: '/frota/dashboard', icon: LayoutDashboard, roles: ['admin', 'supervisor'] },
           { name: 'Veículos', href: '/frota', icon: Truck, roles: ['admin', 'supervisor'] },
           { name: 'Oficinas', href: '/oficinas', icon: Wrench, roles: ['admin', 'supervisor'] },
           { name: 'Multas', href: '/multas', icon: AlertCircle, roles: ['admin', 'supervisor'] },
