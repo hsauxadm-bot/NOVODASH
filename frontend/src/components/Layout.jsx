@@ -226,63 +226,6 @@ const Layout = ({ children, user, setUser }) => {
     return items.filter(item => item.roles.includes(user?.role));
   };
 
-  // Componente para renderizar um item do menu
-  const MenuItem = ({ item, onClick }) => {
-    const isActive = location.pathname === item.href;
-    return (
-      <Link
-        to={item.href}
-        onClick={onClick}
-        data-testid={`nav-${item.name.toLowerCase().replace(/\s+/g, '-')}`}
-        className={`
-          group flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-all
-          ${isActive 
-            ? 'bg-slate-700 text-white shadow-md' 
-            : 'text-slate-300 hover:bg-slate-700 hover:text-white'
-          }
-        `}
-      >
-        <item.icon className={`mr-3 flex-shrink-0 h-4 w-4 ${isActive ? 'text-blue-400' : 'text-slate-400 group-hover:text-white'}`} />
-        {item.name}
-      </Link>
-    );
-  };
-
-  // Componente para renderizar uma categoria expansível
-  const CategoryMenu = ({ category, onClick }) => {
-    const isOpen = openCategories.includes(category.id);
-    const filteredItems = filterItemsByRole(category.items);
-    
-    if (filteredItems.length === 0) return null;
-
-    return (
-      <div className="mb-1">
-        <button
-          onClick={() => toggleCategory(category.id)}
-          className="w-full group flex items-center justify-between px-3 py-2.5 text-sm font-medium rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition-all"
-        >
-          <div className="flex items-center">
-            <category.icon className="mr-3 flex-shrink-0 h-5 w-5 text-slate-400 group-hover:text-white" />
-            <span>{category.name}</span>
-          </div>
-          {isOpen ? (
-            <ChevronDown className="h-4 w-4 text-slate-400 group-hover:text-white" />
-          ) : (
-            <ChevronRight className="h-4 w-4 text-slate-400 group-hover:text-white" />
-          )}
-        </button>
-        
-        {isOpen && (
-          <div className="ml-4 mt-1 space-y-1">
-            {filteredItems.map((item) => (
-              <MenuItem key={item.name} item={item} onClick={onClick} />
-            ))}
-          </div>
-        )}
-      </div>
-    );
-  };
-
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Sidebar Desktop */}
