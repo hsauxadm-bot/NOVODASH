@@ -575,16 +575,78 @@ class Viagem(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+class Abastecimento(BaseModel):
+    """Registro detalhado de abastecimento (histórico e cálculo de consumo)"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    veiculo_id: str
+    veiculo_placa: str
+    motorista_id: str
+    motorista_nome: str
+    data_hora: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    
+    # Dados do abastecimento
+    posto_nome: Optional[str] = None
+    cidade: str
+    uf: Optional[str] = None
+    tipo_combustivel: TipoCombustivel
+    km_odometro: float
+    quantidade_litros: float
+    valor_por_litro: float
+    valor_total: float
+    forma_pagamento: FormaPagamentoDespesa
+    tanque_completo: bool = False  # Se encheu o tanque
+    
+    # Cálculos automáticos
+    km_desde_ultimo: Optional[float] = None
+    consumo_km_l: Optional[float] = None
+    custo_por_km: Optional[float] = None
+    
+    # Localização
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    
+    # Comprovante
+    comprovante_url: Optional[str] = None
+    numero_nota_fiscal: Optional[str] = None
+    
+    observacoes: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
 class ConfiguracaoFrota(BaseModel):
+    """Configurações expandidas do módulo de frota"""
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default="config_frota")
-    limite_alimentacao: float = 50.0  # R$ por refeição
-    limite_hospedagem: float = 200.0  # R$ por diária
-    km_por_litro_esperado: float = 10.0  # km/l médio esperado
-    alerta_extrapolacao_percentual: float = 10.0  # %
+    
+    # Limites de despesas
+    limite_alimentacao: float = 50.0
+    limite_hospedagem: float = 200.0
+    limite_pedagio_por_viagem: float = 500.0
+    
+    # Consumo esperado por tipo de veículo
+    km_por_litro_carro: float = 10.0
+    km_por_litro_moto: float = 25.0
+    km_por_litro_caminhonete: float = 8.0
+    km_por_litro_furgao: float = 7.0
+    alerta_extrapolacao_percentual: float = 10.0
+    
+    # Manutenções
     km_troca_oleo: float = 10000.0
-    km_alerta_troca_oleo: float = 1000.0  # Avisar 1000km antes
+    km_alerta_troca_oleo: float = 1000.0
+    intervalo_revisao_meses: int = 6
+    km_troca_pneus: float = 50000.0
+    km_alinhamento: float = 20000.0
+    
+    # Alertas de vencimentos
+    dias_alerta_ipva: int = 30
     dias_alerta_licenciamento: int = 30
+    dias_alerta_seguro: int = 30
+    dias_alerta_multas: int = 15
+    
+    # Notificações
+    enviar_email_alertas: bool = True
+    email_gestor_frota: Optional[str] = None
+    
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class CNH(BaseModel):
