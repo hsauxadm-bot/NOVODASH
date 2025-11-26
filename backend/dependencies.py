@@ -3,9 +3,8 @@ Dependências compartilhadas (auth, permissões, etc)
 """
 from fastapi import HTTPException, Cookie, Depends
 from typing import Optional, List
-import jwt
 from datetime import datetime, timezone
-from config import db, JWT_SECRET, JWT_ALGORITHM
+from config import db
 from models.auth import User
 from models.base import UserRole
 
