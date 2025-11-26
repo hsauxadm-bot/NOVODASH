@@ -64,7 +64,7 @@ class FleetManagementTester:
             "role": "tecnico"
         }
         
-        response = self.admin_session.post(f"{BASE_URL}/users/register", json=user_data)
+        response = self.admin_session.post(f"{BASE_URL}/auth/register", json=user_data)
         
         if response.status_code == 200:
             user = response.json()
