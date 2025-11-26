@@ -135,49 +135,53 @@ const CusteioDespesas = ({ user }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Validações
+    if (!comprovante) {
+      toast.error('Por favor, anexe um comprovante!');
+      return;
+    }
+
+    if (!localizacao) {
+      toast.error('Aguardando captura de localização...');
+      return;
+    }
+
     setLoading(true);
 
     try {
       const despesaData = {
-        ...formData,
+        tipo: formData.tipo,
         valor: parseFloat(formData.valor),
+        quantidade_tecnicos: parseInt(formData.quantidade_tecnicos),
+        data: new Date(formData.data).toISOString(),
         usuario_id: user.id,
         usuario_nome: user.name,
+        equipe_id: equipeUsuario?.id,
+        equipe_nome: equipeUsuario?.nome,
         latitude: localizacao?.latitude,
         longitude: localizacao?.longitude,
-        data: new Date(formData.data).toISOString(),
+        descricao: formData.descricao || `Despesa de ${tiposDespesa.find(t => t.id === formData.tipo)?.nome}`,
       };
 
-      // Se for combustível, incluir campos específicos
-      if (tipoSelecionado === 'combustivel') {
-        despesaData.km_odometro = parseFloat(formData.km_atual);
-        despesaData.valor_por_litro = parseFloat(formData.preco_litro);
-        despesaData.litros_abastecidos = parseFloat(formData.litros_abastecidos);
-      }
-
-      // Se for alimentação, incluir quantidade de técnicos
-      if (tipoSelecionado === 'alimentacao' && formData.quantidade_tecnicos) {
-        despesaData.quantidade_tecnicos = parseInt(formData.quantidade_tecnicos);
-      }
+      // TODO: Implementar upload do comprovante
+      // const formDataUpload = new FormData();
+      // formDataUpload.append('comprovante', comprovante);
+      // formDataUpload.append('despesa', JSON.stringify(despesaData));
 
       await axios.post(`${API}/despesas-campo`, despesaData);
 
-      toast.success('Despesa lançada com sucesso!');
+      toast.success('Despesa lançada com sucesso!', { duration: 3000 });
       
       // Resetar formulário
       setTipoSelecionado(null);
       setComprovante(null);
       setFormData({
-        equipe_id: '',
         tipo: '',
         valor: '',
         descricao: '',
         data: new Date().toISOString().split('T')[0],
-        quantidade_tecnicos: '',
-        veiculo_id: '',
-        km_atual: '',
-        preco_litro: '',
-        litros_abastecidos: '',
+        quantidade_tecnicos: '1',
       });
 
     } catch (error) {
