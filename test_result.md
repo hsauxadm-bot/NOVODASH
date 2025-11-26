@@ -547,11 +547,13 @@ metadata:
 
 test_plan:
   current_focus:
+    - "Módulo RH - Interface Completa"
     - "Sistema de Clientes com novos campos"
     - "Edição de clientes"
     - "Ativação de OS"
     - "Dashboard de Obras com gestão de etapas"
-  stuck_tasks: []
+  stuck_tasks:
+    - "Módulo RH - Interface Completa"
   test_all: false
   test_priority: "high_first"
 
