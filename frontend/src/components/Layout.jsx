@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { 
@@ -19,7 +19,19 @@ import {
   DollarSign,
   UserCog,
   Briefcase,
-  AlertCircle
+  AlertCircle,
+  ChevronDown,
+  ChevronRight,
+  Package,
+  Wallet,
+  UsersRound,
+  ClipboardList,
+  Fuel,
+  Route,
+  Building,
+  CreditCard,
+  ReceiptText,
+  GraduationCap
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
