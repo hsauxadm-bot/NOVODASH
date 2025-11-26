@@ -16,11 +16,16 @@ ADMIN_PASSWORD = "admin123"
 TECNICO_EMAIL = "tecnico@gastech.com"
 TECNICO_PASSWORD = "tecnico123"
 
-class BackendTester:
+class FleetManagementTester:
     def __init__(self):
-        self.session = requests.Session()
-        self.session_token = None
-        self.test_client_id = None
+        self.admin_session = requests.Session()
+        self.tecnico_session = requests.Session()
+        self.admin_token = None
+        self.tecnico_token = None
+        self.tecnico_user_id = None
+        self.veiculo_id = None
+        self.jornada_id = None
+        self.despesas_ids = []
         
     def login(self):
         """Test login functionality"""
