@@ -36,6 +36,7 @@ import Treinamentos from '@/pages/Treinamentos';
 import Inventario from '@/pages/Inventario';
 import Financeiro from '@/pages/Financeiro';
 import OrdensServico from '@/pages/OrdensServico';
+import CusteioDespesas from '@/pages/CusteioDespesas';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
