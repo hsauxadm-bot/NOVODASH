@@ -194,9 +194,17 @@ const CusteioDespesas = ({ user }) => {
 
   const tipoAtual = tiposDespesa.find(t => t.id === tipoSelecionado);
 
+  if (!equipeUsuario) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4 md:p-6">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-3 md:p-6">
+      <div className="max-w-2xl mx-auto space-y-4 pb-6">
         
         {/* Header */}
         <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl p-6 shadow-xl">
