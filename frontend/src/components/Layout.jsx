@@ -109,7 +109,7 @@ const Layout = ({ children, user, setUser }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [openCategories, setOpenCategories] = useState(() => {
     const saved = localStorage.getItem('openMenuCategories');
-    return saved ? JSON.parse(saved) : ['clientes', 'frota', 'custeio', 'rh', 'gestao'];
+    return saved ? JSON.parse(saved) : ['clientes', 'frota', 'rh', 'gestao'];
   });
   const location = useLocation();
   const navigate = useNavigate();
