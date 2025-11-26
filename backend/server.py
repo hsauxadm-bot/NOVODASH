@@ -2284,6 +2284,446 @@ async def get_resumo_financeiro(
     }
 
 
+
+
+# ========== GESTÃO DE FROTA - ENDPOINTS ==========
+
+# Veículos
+@api_router.get("/veiculos")
+async def listar_veiculos(user: User = Depends(require_auth)):
+    """Listar todos os veículos"""
+    veiculos = await db.veiculos.find({}, {"_id": 0}).to_list(1000)
+    return veiculos
+
+@api_router.post("/veiculos")
+async def criar_veiculo(veiculo: Veiculo, user: User = Depends(require_auth)):
+    """Cadastrar novo veículo"""
+    if user.role not in ['admin', 'supervisor']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    # Verificar se placa já existe
+    existente = await db.veiculos.find_one({"placa": veiculo.placa})
+    if existente:
+        raise HTTPException(status_code=400, detail="Placa já cadastrada")
+    
+    veiculo_dict = veiculo.model_dump()
+    veiculo_dict['km_atual'] = veiculo.km_inicial
+    veiculo_dict['km_ultima_troca_oleo'] = veiculo.km_inicial
+    veiculo_dict['km_proxima_troca_oleo'] = veiculo.km_inicial + veiculo.km_troca_oleo
+    
+    # Calcular data de vencimento do licenciamento baseado no final da placa
+    if veiculo.placa:
+        ultimo_digito = veiculo.placa[-1]
+        mes_licenciamento = {
+            '1': 1, '2': 2, '3': 3, '4': 4, '5': 5,
+            '6': 6, '7': 7, '8': 8, '9': 9, '0': 10
+        }.get(ultimo_digito, 1)
+        ano_atual = datetime.now().year
+        veiculo_dict['data_vencimento_licenciamento'] = f"{ano_atual}-{mes_licenciamento:02d}-28"
+    
+    await db.veiculos.insert_one(veiculo_dict)
+    return {"success": True, "veiculo": veiculo_dict}
+
+@api_router.put("/veiculos/{veiculo_id}")
+async def atualizar_veiculo(veiculo_id: str, veiculo: dict, user: User = Depends(require_auth)):
+    """Atualizar dados do veículo"""
+    if user.role not in ['admin', 'supervisor']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    await db.veiculos.update_one({"id": veiculo_id}, {"$set": veiculo})
+    return {"success": True}
+
+@api_router.delete("/veiculos/{veiculo_id}")
+async def deletar_veiculo(veiculo_id: str, user: User = Depends(require_auth)):
+    """Deletar veículo"""
+    if user.role not in ['admin']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    await db.veiculos.delete_one({"id": veiculo_id})
+    return {"success": True}
+
+# Jornadas
+@api_router.get("/jornadas")
+async def listar_jornadas(veiculo_id: Optional[str] = None, ativa: Optional[bool] = None, user: User = Depends(require_auth)):
+    """Listar jornadas"""
+    filtro = {}
+    if veiculo_id:
+        filtro["veiculo_id"] = veiculo_id
+    if ativa is not None:
+        filtro["ativa"] = ativa
+    
+    jornadas = await db.jornadas.find(filtro, {"_id": 0}).sort("data_inicio", -1).to_list(1000)
+    return jornadas
+
+@api_router.post("/jornadas/iniciar")
+async def iniciar_jornada(data: dict, user: User = Depends(require_auth)):
+    """Iniciar uma jornada (check-in do veículo)"""
+    veiculo_id = data.get("veiculo_id")
+    checklist = data.get("checklist")
+    
+    # Verificar se veículo existe e está disponível
+    veiculo = await db.veiculos.find_one({"id": veiculo_id}, {"_id": 0})
+    if not veiculo:
+        raise HTTPException(status_code=404, detail="Veículo não encontrado")
+    
+    if veiculo.get("status") == "em_uso":
+        raise HTTPException(status_code=400, detail="Veículo já está em uso")
+    
+    # Criar jornada
+    jornada = Jornada(
+        veiculo_id=veiculo_id,
+        veiculo_placa=veiculo['placa'],
+        motorista_id=user.id,
+        motorista_nome=user.name,
+        km_inicial=checklist['km_inicial'],
+        checklist_inicio=ChecklistJornada(**checklist)
+    )
+    
+    jornada_dict = jornada.model_dump()
+    await db.jornadas.insert_one(jornada_dict)
+    
+    # Atualizar veículo
+    await db.veiculos.update_one(
+        {"id": veiculo_id},
+        {"$set": {
+            "status": "em_uso",
+            "motorista_atual_id": user.id,
+            "motorista_atual_nome": user.name,
+            "jornada_ativa_id": jornada.id
+        }}
+    )
+    
+    return {"success": True, "jornada": jornada_dict}
+
+@api_router.post("/jornadas/{jornada_id}/finalizar")
+async def finalizar_jornada(jornada_id: str, data: dict, user: User = Depends(require_auth)):
+    """Finalizar uma jornada (check-out do veículo)"""
+    km_final = data.get("km_final")
+    ocorrencias = data.get("ocorrencias", "")
+    
+    jornada = await db.jornadas.find_one({"id": jornada_id}, {"_id": 0})
+    if not jornada:
+        raise HTTPException(status_code=404, detail="Jornada não encontrada")
+    
+    if jornada['motorista_id'] != user.id and user.role not in ['admin', 'supervisor']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    km_rodados = km_final - jornada['km_inicial']
+    tem_ocorrencia_anormal = bool(ocorrencias and any(palavra in ocorrencias.lower() for palavra in ['problema', 'defeito', 'multa', 'acidente', 'pneu']))
+    
+    # Atualizar jornada
+    await db.jornadas.update_one(
+        {"id": jornada_id},
+        {"$set": {
+            "data_fim": datetime.now(timezone.utc),
+            "km_final": km_final,
+            "km_rodados": km_rodados,
+            "ocorrencias": ocorrencias,
+            "tem_ocorrencia_anormal": tem_ocorrencia_anormal,
+            "ativa": False
+        }}
+    )
+    
+    # Atualizar veículo
+    veiculo_update = {
+        "status": "disponivel",
+        "motorista_atual_id": None,
+        "motorista_atual_nome": None,
+        "jornada_ativa_id": None,
+        "km_atual": km_final
+    }
+    
+    if tem_ocorrencia_anormal:
+        veiculo_update["tem_alerta"] = True
+        veiculo_update["alerta_tipo"] = "ocorrencia"
+        veiculo_update["alerta_descricao"] = f"Ocorrência relatada: {ocorrencias[:100]}"
+    
+    await db.veiculos.update_one({"id": jornada['veiculo_id']}, {"$set": veiculo_update})
+    
+    return {"success": True}
+
+@api_router.post("/jornadas/{jornada_id}/localizacao")
+async def atualizar_localizacao(jornada_id: str, data: dict, user: User = Depends(require_auth)):
+    """Atualizar localização em tempo real durante a jornada"""
+    latitude = data.get("latitude")
+    longitude = data.get("longitude")
+    
+    localizacao = {
+        "lat": latitude,
+        "lng": longitude,
+        "timestamp": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.jornadas.update_one(
+        {"id": jornada_id},
+        {"$push": {"localizacoes": localizacao}}
+    )
+    
+    return {"success": True}
+
+# Despesas de Viagem
+@api_router.post("/despesas-viagem")
+async def criar_despesa_viagem(despesa: DespesaViagem, user: User = Depends(require_auth)):
+    """Registrar despesa de viagem"""
+    # Buscar configurações
+    config = await db.configuracao_frota.find_one({"id": "config_frota"}, {"_id": 0})
+    if not config:
+        config = ConfiguracaoFrota().model_dump()
+    
+    # Verificar extrapolação
+    alerta = False
+    percentual_extra = 0
+    
+    if despesa.tipo == TipoDespesaViagem.alimentacao:
+        limite = config['limite_alimentacao']
+        if despesa.valor > limite * (1 + config['alerta_extrapolacao_percentual']/100):
+            alerta = True
+            percentual_extra = ((despesa.valor / limite) - 1) * 100
+    
+    elif despesa.tipo == TipoDespesaViagem.hospedagem:
+        limite = config['limite_hospedagem']
+        if despesa.valor > limite * (1 + config['alerta_extrapolacao_percentual']/100):
+            alerta = True
+            percentual_extra = ((despesa.valor / limite) - 1) * 100
+    
+    elif despesa.tipo == TipoDespesaViagem.combustivel:
+        # Calcular km/l
+        if despesa.km_odometro and despesa.litros_abastecidos:
+            # Buscar último abastecimento para calcular km rodados
+            ultima_despesa = await db.despesas_viagem.find_one(
+                {"veiculo_id": despesa.veiculo_id, "tipo": "combustivel"},
+                {"_id": 0},
+                sort=[("km_odometro", -1)]
+            )
+            
+            if ultima_despesa and ultima_despesa.get('km_odometro'):
+                km_rodados = despesa.km_odometro - ultima_despesa['km_odometro']
+                km_por_litro = km_rodados / despesa.litros_abastecidos
+                
+                km_esperado = config['km_por_litro_esperado']
+                if km_por_litro < km_esperado * (1 - config['alerta_extrapolacao_percentual']/100):
+                    alerta = True
+                    percentual_extra = ((km_esperado / km_por_litro) - 1) * 100
+    
+    despesa_dict = despesa.model_dump()
+    despesa_dict['alerta_extrapolacao'] = alerta
+    despesa_dict['percentual_extrapolacao'] = percentual_extra if alerta else None
+    
+    await db.despesas_viagem.insert_one(despesa_dict)
+    
+    return {"success": True, "despesa": despesa_dict, "alerta": alerta}
+
+@api_router.get("/despesas-viagem")
+async def listar_despesas_viagem(jornada_id: Optional[str] = None, veiculo_id: Optional[str] = None, user: User = Depends(require_auth)):
+    """Listar despesas de viagem"""
+    filtro = {}
+    if jornada_id:
+        filtro["jornada_id"] = jornada_id
+    if veiculo_id:
+        filtro["veiculo_id"] = veiculo_id
+    
+    despesas = await db.despesas_viagem.find(filtro, {"_id": 0}).sort("data", -1).to_list(1000)
+    return despesas
+
+# Multas
+@api_router.post("/multas")
+async def registrar_multa(multa: Multa, user: User = Depends(require_auth)):
+    """Registrar multa"""
+    if user.role not in ['admin', 'supervisor']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    multa_dict = multa.model_dump()
+    await db.multas.insert_one(multa_dict)
+    
+    # Atualizar veículo com alerta
+    await db.veiculos.update_one(
+        {"id": multa.veiculo_id},
+        {"$set": {
+            "tem_alerta": True,
+            "alerta_tipo": "multa",
+            "alerta_descricao": f"Multa de R$ {multa.valor:.2f} - {multa.descricao_infracao}"
+        }}
+    )
+    
+    return {"success": True, "multa": multa_dict}
+
+@api_router.get("/multas")
+async def listar_multas(veiculo_id: Optional[str] = None, motorista_id: Optional[str] = None, paga: Optional[bool] = None, user: User = Depends(require_auth)):
+    """Listar multas"""
+    filtro = {}
+    if veiculo_id:
+        filtro["veiculo_id"] = veiculo_id
+    if motorista_id:
+        filtro["motorista_id"] = motorista_id
+    if paga is not None:
+        filtro["paga"] = paga
+    
+    multas = await db.multas.find(filtro, {"_id": 0}).sort("data_infracao", -1).to_list(1000)
+    return multas
+
+@api_router.put("/multas/{multa_id}/pagar")
+async def pagar_multa(multa_id: str, data: dict, user: User = Depends(require_auth)):
+    """Marcar multa como paga"""
+    if user.role not in ['admin', 'supervisor', 'financeiro']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    await db.multas.update_one(
+        {"id": multa_id},
+        {"$set": {
+            "paga": True,
+            "comprovante_pagamento_url": data.get("comprovante_url")
+        }}
+    )
+    
+    return {"success": True}
+
+# Manutenções
+@api_router.post("/manutencoes")
+async def registrar_manutencao(manutencao: ManutencaoVeiculo, user: User = Depends(require_auth)):
+    """Registrar manutenção de veículo"""
+    manutencao_dict = manutencao.model_dump()
+    await db.manutencoes.insert_one(manutencao_dict)
+    
+    # Se for troca de óleo, atualizar veículo
+    if manutencao.tipo == "troca_oleo":
+        config = await db.configuracao_frota.find_one({"id": "config_frota"}, {"_id": 0})
+        km_troca = config.get('km_troca_oleo', 10000) if config else 10000
+        
+        await db.veiculos.update_one(
+            {"id": manutencao.veiculo_id},
+            {"$set": {
+                "km_ultima_troca_oleo": manutencao.km_realizada,
+                "km_proxima_troca_oleo": manutencao.km_realizada + km_troca,
+                "tem_alerta": False,
+                "alerta_tipo": None,
+                "alerta_descricao": None
+            }}
+        )
+    
+    return {"success": True, "manutencao": manutencao_dict}
+
+@api_router.get("/manutencoes")
+async def listar_manutencoes(veiculo_id: Optional[str] = None, user: User = Depends(require_auth)):
+    """Listar manutenções"""
+    filtro = {}
+    if veiculo_id:
+        filtro["veiculo_id"] = veiculo_id
+    
+    manutencoes = await db.manutencoes.find(filtro, {"_id": 0}).sort("data", -1).to_list(1000)
+    return manutencoes
+
+# Configurações da Frota
+@api_router.get("/configuracao-frota")
+async def obter_configuracao_frota(user: User = Depends(require_auth)):
+    """Obter configurações da frota"""
+    config = await db.configuracao_frota.find_one({"id": "config_frota"}, {"_id": 0})
+    if not config:
+        config = ConfiguracaoFrota().model_dump()
+        await db.configuracao_frota.insert_one(config)
+    return config
+
+@api_router.put("/configuracao-frota")
+async def atualizar_configuracao_frota(config: ConfiguracaoFrota, user: User = Depends(require_auth)):
+    """Atualizar configurações da frota"""
+    if user.role not in ['admin']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    config_dict = config.model_dump()
+    config_dict['updated_at'] = datetime.now(timezone.utc)
+    
+    await db.configuracao_frota.update_one(
+        {"id": "config_frota"},
+        {"$set": config_dict},
+        upsert=True
+    )
+    
+    return {"success": True, "config": config_dict}
+
+# Funcionários
+@api_router.get("/funcionarios")
+async def listar_funcionarios(user: User = Depends(require_auth)):
+    """Listar funcionários"""
+    funcionarios = await db.funcionarios.find({}, {"_id": 0}).to_list(1000)
+    return funcionarios
+
+@api_router.post("/funcionarios")
+async def criar_funcionario(funcionario: Funcionario, user: User = Depends(require_auth)):
+    """Cadastrar funcionário"""
+    if user.role not in ['admin', 'rh']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    funcionario_dict = funcionario.model_dump()
+    await db.funcionarios.insert_one(funcionario_dict)
+    
+    return {"success": True, "funcionario": funcionario_dict}
+
+@api_router.put("/funcionarios/{funcionario_id}")
+async def atualizar_funcionario(funcionario_id: str, funcionario: dict, user: User = Depends(require_auth)):
+    """Atualizar dados do funcionário"""
+    if user.role not in ['admin', 'rh']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    await db.funcionarios.update_one({"id": funcionario_id}, {"$set": funcionario})
+    return {"success": True}
+
+# Dashboard de Frota
+@api_router.get("/dashboard-frota")
+async def dashboard_frota(user: User = Depends(require_auth)):
+    """Dashboard com alertas e resumo da frota"""
+    # Veículos com alerta
+    veiculos_alerta = await db.veiculos.find({"tem_alerta": True}, {"_id": 0}).to_list(100)
+    
+    # Veículos próximos da troca de óleo
+    config = await db.configuracao_frota.find_one({"id": "config_frota"}, {"_id": 0})
+    km_alerta = config.get('km_alerta_troca_oleo', 1000) if config else 1000
+    
+    veiculos = await db.veiculos.find({}, {"_id": 0}).to_list(1000)
+    veiculos_troca_oleo = [
+        v for v in veiculos 
+        if (v.get('km_proxima_troca_oleo', 0) - v.get('km_atual', 0)) <= km_alerta
+    ]
+    
+    # Licenciamentos próximos do vencimento
+    dias_alerta = config.get('dias_alerta_licenciamento', 30) if config else 30
+    data_hoje = datetime.now().date()
+    data_limite = data_hoje + timedelta(days=dias_alerta)
+    
+    veiculos_licenciamento = []
+    for v in veiculos:
+        if v.get('data_vencimento_licenciamento') and not v.get('licenciamento_pago'):
+            data_venc = datetime.strptime(v['data_vencimento_licenciamento'], '%Y-%m-%d').date()
+            if data_venc <= data_limite:
+                v['dias_restantes'] = (data_venc - data_hoje).days
+                veiculos_licenciamento.append(v)
+    
+    # Multas não pagas
+    multas_pendentes = await db.multas.find({"paga": False}, {"_id": 0}).to_list(100)
+    
+    # Despesas com alerta
+    despesas_alerta = await db.despesas_viagem.find({"alerta_extrapolacao": True}, {"_id": 0}).sort("data", -1).limit(20).to_list(20)
+    
+    # Resumo
+    total_veiculos = len(veiculos)
+    veiculos_em_uso = len([v for v in veiculos if v.get('status') == 'em_uso'])
+    veiculos_disponiveis = len([v for v in veiculos if v.get('status') == 'disponivel'])
+    veiculos_manutencao = len([v for v in veiculos if v.get('status') == 'manutencao'])
+    
+    return {
+        "resumo": {
+            "total_veiculos": total_veiculos,
+            "em_uso": veiculos_em_uso,
+            "disponiveis": veiculos_disponiveis,
+            "em_manutencao": veiculos_manutencao
+        },
+        "alertas": {
+            "veiculos_com_ocorrencia": veiculos_alerta,
+            "veiculos_troca_oleo": veiculos_troca_oleo,
+            "veiculos_licenciamento": veiculos_licenciamento,
+            "multas_pendentes": multas_pendentes,
+            "despesas_extrapoladas": despesas_alerta
+        }
+    }
+
 # Include the router in the main app
 app.include_router(api_router)
 
