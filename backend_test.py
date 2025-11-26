@@ -27,29 +27,29 @@ class FleetManagementTester:
         self.jornada_id = None
         self.despesas_ids = []
         
-    def login(self):
-        """Test login functionality"""
-        print("🔐 Testing login...")
+    def login_admin(self):
+        """Test admin login functionality"""
+        print("🔐 Testing admin login...")
         
         login_data = {
             "email": ADMIN_EMAIL,
             "password": ADMIN_PASSWORD
         }
         
-        response = self.session.post(f"{BASE_URL}/auth/login", json=login_data)
+        response = self.admin_session.post(f"{BASE_URL}/auth/login", json=login_data)
         
         if response.status_code == 200:
             data = response.json()
-            print(f"✅ Login successful - User: {data['user']['name']} ({data['user']['role']})")
+            print(f"✅ Admin login successful - User: {data['user']['name']} ({data['user']['role']})")
             
             # Extract session token from cookies
             if 'session_token' in response.cookies:
-                self.session_token = response.cookies['session_token']
-                print(f"✅ Session token obtained")
+                self.admin_token = response.cookies['session_token']
+                print(f"✅ Admin session token obtained")
             
             return True
         else:
-            print(f"❌ Login failed - Status: {response.status_code}")
+            print(f"❌ Admin login failed - Status: {response.status_code}")
             print(f"Response: {response.text}")
             return False
     
