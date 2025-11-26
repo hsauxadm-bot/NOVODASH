@@ -177,8 +177,9 @@ const Layout = ({ children, user, setUser }) => {
         id: 'gestao',
         name: 'Gestão Administrativa',
         icon: Building,
-        roles: ['admin', 'financeiro'],
+        roles: ['admin', 'financeiro', 'supervisor', 'tecnico', 'vendas', 'rh'],
         items: [
+          { name: 'Despesas', href: '/custeio-despesas', icon: Receipt, roles: ['admin', 'financeiro', 'supervisor', 'tecnico', 'vendas', 'rh'] },
           { name: 'Inventário', href: '/inventario', icon: Package, roles: ['admin'] },
           { name: 'Financeiro', href: '/financeiro', icon: DollarSign, roles: ['admin', 'financeiro'] },
           { name: 'Dashboard Obras', href: '/dashboard-obras', icon: Building2, roles: ['admin'] },
