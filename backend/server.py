@@ -2431,7 +2431,7 @@ async def finalizar_jornada(jornada_id: str, data: dict, user: User = Depends(re
     await db.jornadas.update_one(
         {"id": jornada_id},
         {"$set": {
-            "data_fim": datetime.now(timezone.utc),
+            "data_fim": datetime.now(timezone.utc).isoformat(),
             "km_final": km_final,
             "km_rodados": km_rodados,
             "ocorrencias": ocorrencias,
