@@ -967,3 +967,58 @@ agent_communication:
       
       Todos os fluxos de gestão de frota estão funcionando perfeitamente.
       O sistema atende todos os requisitos especificados no teste.
+---
+## 🔧 Correção do Bloqueador Crítico - $(date '+%Y-%m-%d %H:%M')
+
+### Problema Identificado
+**Issue P0:** Falha na autenticação do Frontend após refatoração do Backend
+
+### Causa Raiz (RCA)
+1. **Problema de Validação de Token:** 
+   - O `dependencies.py` estava tentando decodificar o `session_token` como JWT (`jwt.decode()`)
+   - Porém, o sistema usa tokens UUID simples armazenados na coleção `user_sessions`
+   - Resultado: Todos os tokens válidos eram rejeitados com "Invalid token"
+
+2. **Problema de CORS:**
+   - Backend configurado com `allow_origins=["*"]` + `allow_credentials=True`
+   - Navegadores modernos rejeitam essa combinação por segurança
+   - Frontend não conseguia enviar cookies de autenticação
+
+3. **Endpoints Desatualizados no Frontend:**
+   - Após refatoração, endpoints de RH foram movidos para `/api/rh/*`
+   - Frontend ainda chamava endpoints antigos como `/api/funcionarios`
+
+### Correções Aplicadas
+1. ✅ **Corrigido `dependencies.py`:**
+   - Alterado `require_auth()` para buscar session na coleção `user_sessions`
+   - Removida dependência de JWT para validação de sessão
+   - Adicionada verificação de expiração de sessão
+
+2. ✅ **Corrigido CORS no `server.py`:**
+   - Substituído `allow_origins=["*"]` por lista específica de origens permitidas
+   - Mantido `allow_credentials=True` funcionando corretamente
+
+3. ✅ **Atualizado Endpoints do Frontend:**
+   - `FuncionariosRH.jsx`: `/api/funcionarios` → `/api/rh/funcionarios`
+   - `CargosRH.jsx`: `/api/cargos` → `/api/rh/cargos`
+   - `NovoFuncionarioRH.jsx`: Endpoints atualizados
+
+### Testes Realizados
+✅ Login via curl com session cookies
+✅ Acesso a endpoints protegidos (`/api/auth/me`, `/api/rh/funcionarios`, `/api/veiculos`)
+✅ Login via frontend com screenshot (sucesso)
+✅ Carregamento de dados de veículos (1 registro visível)
+✅ Carregamento de dados de funcionários (1 registro visível)
+✅ Carregamento de página de cargos (funcionando)
+
+### Status Final
+🟢 **RESOLVIDO:** Autenticação frontend ↔ backend totalmente funcional
+- Usuários conseguem fazer login
+- Dados autenticados são carregados corretamente
+- Todos os módulos principais (RH, Frota, Despesas) acessíveis
+
+### Próximos Passos
+- Continuar implementação do frontend do módulo de Frota
+- Implementar endpoints faltantes (Jornadas)
+- Implementar dashboards e relatórios
+
