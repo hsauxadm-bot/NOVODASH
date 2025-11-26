@@ -10,7 +10,7 @@ import uuid
 from datetime import datetime
 
 # Configuration
-BASE_URL = "https://pipemaster-app.preview.emergentagent.com/api"
+BASE_URL = "https://enterprise-suite-30.preview.emergentagent.com/api"
 ADMIN_EMAIL = "admin@gastech.com"
 ADMIN_PASSWORD = "admin123"
 TECNICO_EMAIL = "tecnico@gastech.com"
