@@ -91,6 +91,10 @@ function App() {
                     <Route path="/veiculo/:id" element={<VeiculoDetalhes user={user} />} />
                     <Route path="/jornadas" element={<Jornadas user={user} />} />
                     <Route path="/despesas-viagem" element={<DespesasViagem user={user} />} />
+                    <Route path="/rh/dashboard" element={<DashboardRH user={user} />} />
+                    <Route path="/rh/funcionarios" element={<FuncionariosRH user={user} />} />
+                    <Route path="/rh/funcionarios/novo" element={<NovoFuncionarioRH user={user} />} />
+                    <Route path="/rh/cargos" element={<CargosRH user={user} />} />
                   </Routes>
                 </Layout>
               ) : (
