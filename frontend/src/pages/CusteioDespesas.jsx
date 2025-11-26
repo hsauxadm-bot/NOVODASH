@@ -233,32 +233,33 @@ const CusteioDespesas = ({ user }) => {
         </Card>
 
         {/* Seleção do Tipo de Despesa */}
-        <Card className="bg-slate-800 border-slate-700 shadow-xl">
-          <CardContent className="pt-6">
-            <Label className="flex items-center text-slate-300 text-lg mb-4">
-              <Receipt className="w-5 h-5 mr-2 text-blue-400" />
+        <Card className="bg-slate-800 border-slate-700 shadow-lg">
+          <CardContent className="pt-4 pb-4">
+            <Label className="flex items-center text-slate-300 text-sm mb-3">
+              <Receipt className="w-4 h-4 mr-2 text-blue-400" />
               Tipo de Despesa
             </Label>
             
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 gap-3">
               {tiposDespesa.map((tipo) => {
                 const Icon = tipo.icon;
                 const isSelected = tipoSelecionado === tipo.id;
                 return (
                   <button
                     key={tipo.id}
+                    type="button"
                     onClick={() => handleTipoClick(tipo)}
                     className={`
-                      relative overflow-hidden rounded-xl p-6 transition-all duration-300
+                      relative overflow-hidden rounded-xl p-4 transition-all duration-200
                       ${isSelected 
-                        ? `bg-gradient-to-br ${tipo.cor} shadow-2xl scale-105 ring-4 ring-blue-400` 
-                        : 'bg-slate-700 hover:bg-slate-600 shadow-lg hover:scale-102'
+                        ? `bg-gradient-to-br ${tipo.cor} shadow-lg scale-105 ring-2 ring-white` 
+                        : 'bg-slate-700 hover:bg-slate-600 shadow active:scale-95'
                       }
                     `}
                   >
-                    <div className="flex flex-col items-center space-y-3">
-                      <Icon className={`w-12 h-12 ${isSelected ? 'text-white' : 'text-slate-400'}`} />
-                      <span className={`font-semibold text-base ${isSelected ? 'text-white' : 'text-slate-300'}`}>
+                    <div className="flex flex-col items-center gap-2">
+                      <Icon className={`w-8 h-8 md:w-10 md:h-10 ${isSelected ? 'text-white' : 'text-slate-400'}`} />
+                      <span className={`font-medium text-xs md:text-sm ${isSelected ? 'text-white' : 'text-slate-300'}`}>
                         {tipo.nome}
                       </span>
                     </div>
