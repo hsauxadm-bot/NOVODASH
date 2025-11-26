@@ -2385,7 +2385,17 @@ async def iniciar_jornada(data: dict, user: User = Depends(require_auth)):
     )
     
     jornada_dict = jornada.model_dump()
-    await db.jornadas.insert_one(jornada_dict)
+    
+    # Convert datetime objects to ISO strings for database storage
+    jornada_dict_db = jornada_dict.copy()
+    if isinstance(jornada_dict_db.get('data_inicio'), datetime):
+        jornada_dict_db['data_inicio'] = jornada_dict_db['data_inicio'].isoformat()
+    if isinstance(jornada_dict_db.get('data_fim'), datetime):
+        jornada_dict_db['data_fim'] = jornada_dict_db['data_fim'].isoformat()
+    if isinstance(jornada_dict_db.get('created_at'), datetime):
+        jornada_dict_db['created_at'] = jornada_dict_db['created_at'].isoformat()
+    
+    await db.jornadas.insert_one(jornada_dict_db)
     
     # Atualizar veículo
     await db.veiculos.update_one(
@@ -2398,7 +2408,8 @@ async def iniciar_jornada(data: dict, user: User = Depends(require_auth)):
         }}
     )
     
-    return {"success": True, "jornada": jornada_dict}
+    # Return the jornada with proper serialization
+    return jornada
 
 @api_router.post("/jornadas/{jornada_id}/finalizar")
 async def finalizar_jornada(jornada_id: str, data: dict, user: User = Depends(require_auth)):
