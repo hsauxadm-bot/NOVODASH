@@ -1,25 +1,46 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Fuel, TrendingUp } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Fuel, TrendingUp, Plus, Droplet } from 'lucide-react';
 import { toast } from 'sonner';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const Abastecimentos = ({ user }) => {
   const [abastecimentos, setAbastecimentos] = useState([]);
+  const [veiculos, setVeiculos] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  
+  const [formData, setFormData] = useState({
+    veiculo_id: '',
+    data: new Date().toISOString().split('T')[0],
+    litros: '',
+    valor_total: '',
+    km_atual: '',
+    posto: '',
+    motorista_nome: user?.name || ''
+  });
 
   useEffect(() => {
-    carregarAbastecimentos();
+    carregarDados();
   }, []);
 
-  const carregarAbastecimentos = async () => {
+  const carregarDados = async () => {
     try {
-      const response = await axios.get(`${API}/abastecimentos`);
-      setAbastecimentos(response.data || []);
+      const [abastRes, veicRes] = await Promise.all([
+        axios.get(`${API}/abastecimentos`),
+        axios.get(`${API}/veiculos`)
+      ]);
+      setAbastecimentos(abastRes.data || []);
+      setVeiculos(veicRes.data || []);
     } catch (error) {
-      toast.error('Erro ao carregar abastecimentos');
+      toast.error('Erro ao carregar dados');
     } finally {
       setLoading(false);
     }
