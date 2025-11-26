@@ -107,34 +107,34 @@ class FleetManagementTester:
             print(f"Response: {response.text}")
             return False
     
-    def activate_os(self):
-        """Activate OS for the client"""
-        print("\n🚀 Activating OS...")
+    def list_available_vehicles(self):
+        """FLUXO 2: List available vehicles"""
+        print("\n🚗 FLUXO 2: Listing available vehicles...")
         
-        # First, let's check the client data before activation
-        print("🔍 Checking client data before OS activation...")
-        clients_response = self.session.get(f"{BASE_URL}/clientes")
-        if clients_response.status_code == 200:
-            clients = clients_response.json()
-            for c in clients:
-                if c.get('id') == self.test_client_id:
-                    print(f"   - OS: {c.get('os', 'None')}")
-                    print(f"   - data_prevista_inicio: {c.get('data_prevista_inicio', 'None')}")
-                    print(f"   - os_ativada: {c.get('os_ativada', False)}")
-                    etapas = c.get('etapas', [])
-                    print(f"   - etapas: {len(etapas) if etapas else 0} stages")
-                    break
-        
-        response = self.session.post(f"{BASE_URL}/clientes/{self.test_client_id}/ativar-os")
+        response = self.tecnico_session.get(f"{BASE_URL}/veiculos")
         
         if response.status_code == 200:
-            result = response.json()
-            print(f"✅ OS activated successfully")
-            print(f"   - Success: {result.get('success', False)}")
-            print(f"   - Message: {result.get('message', 'N/A')}")
-            return True
+            veiculos = response.json()
+            print(f"✅ Vehicles listed successfully - Found {len(veiculos)} vehicles")
+            
+            # Find an available vehicle
+            available_vehicles = [v for v in veiculos if v.get('status') == 'disponivel']
+            
+            if available_vehicles:
+                self.veiculo_id = available_vehicles[0]['id']
+                print(f"✅ Found available vehicle:")
+                print(f"   - ID: {self.veiculo_id}")
+                print(f"   - Placa: {available_vehicles[0].get('placa', 'N/A')}")
+                print(f"   - Modelo: {available_vehicles[0].get('modelo', 'N/A')}")
+                print(f"   - Status: {available_vehicles[0].get('status', 'N/A')}")
+                print(f"   - KM Atual: {available_vehicles[0].get('km_atual', 'N/A')}")
+                return True
+            else:
+                print(f"❌ No available vehicles found")
+                # Create a test vehicle
+                return self.create_test_vehicle()
         else:
-            print(f"❌ Failed to activate OS - Status: {response.status_code}")
+            print(f"❌ Failed to list vehicles - Status: {response.status_code}")
             print(f"Response: {response.text}")
             return False
     
