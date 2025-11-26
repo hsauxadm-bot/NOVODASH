@@ -19,11 +19,26 @@ const Frota = ({ user }) => {
   const [veiculoSelecionado, setVeiculoSelecionado] = useState(null);
   
   const [formData, setFormData] = useState({
+    // Dados gerais
+    codigo_interno: '',
+    tipo: 'carro',
     placa: '',
+    renavam: '',
+    marca: '',
     modelo: '',
-    ano: new Date().getFullYear(),
+    ano_fabricacao: new Date().getFullYear(),
+    ano_modelo: new Date().getFullYear(),
     cor: '',
-    km_inicial: 0
+    chassi: '',
+    categoria_uso: 'equipes_tecnicas',
+    // Parâmetros
+    km_inicial: 0,
+    intervalo_revisao_km: 10000,
+    intervalo_revisao_meses: 6,
+    // Documentação
+    data_vencimento_ipva: '',
+    data_vencimento_licenciamento: '',
+    data_vencimento_seguro_obrigatorio: ''
   });
 
   useEffect(() => {
