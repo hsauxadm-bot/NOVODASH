@@ -243,26 +243,32 @@ const Layout = ({ children, user, setUser }) => {
             </div>
           </div>
           <nav className="flex-1 px-3 space-y-1">
-            {filteredNavigation.map((item) => {
-              const isActive = location.pathname === item.href;
-              return (
-                <Link
-                  key={item.name}
-                  to={item.href}
-                  data-testid={`nav-${item.name.toLowerCase().replace(/\s+/g, '-')}`}
-                  className={`
-                    group flex items-center px-3 py-3 text-sm font-medium rounded-lg
-                    ${isActive 
-                      ? 'bg-slate-700 text-white shadow-md' 
-                      : 'text-slate-300 hover:bg-slate-700 hover:text-white'
-                    }
-                  `}
-                >
-                  <item.icon className={`mr-3 flex-shrink-0 h-5 w-5 ${isActive ? 'text-blue-400' : 'text-slate-400 group-hover:text-white'}`} />
-                  {item.name}
-                </Link>
-              );
-            })}
+            {/* Top Items (Dashboard Geral) */}
+            {filterItemsByRole(menuStructure.topItems).map((item) => (
+              <MenuItem key={item.name} item={item} />
+            ))}
+            
+            {/* Separador */}
+            {filterItemsByRole(menuStructure.topItems).length > 0 && (
+              <div className="my-3 border-t border-slate-700"></div>
+            )}
+
+            {/* Categorias Expansíveis */}
+            {menuStructure.categories.map((category) => 
+              hasAccessToCategory(category) && (
+                <CategoryMenu key={category.id} category={category} />
+              )
+            )}
+
+            {/* Separador */}
+            {filterItemsByRole(menuStructure.bottomItems).length > 0 && (
+              <div className="my-3 border-t border-slate-700"></div>
+            )}
+
+            {/* Bottom Items (App Técnico) */}
+            {filterItemsByRole(menuStructure.bottomItems).map((item) => (
+              <MenuItem key={item.name} item={item} />
+            ))}
           </nav>
         </div>
       </div>
