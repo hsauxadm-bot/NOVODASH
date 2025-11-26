@@ -223,8 +223,16 @@ class DespesaCampo(BaseModel):
     valor: float
     descricao: str
     data: datetime
-    forma_pagamento: str
+    forma_pagamento: str = "Dinheiro"
     comprovante_url: Optional[str] = None  # URL da foto do comprovante
+    comprovante_base64: Optional[str] = None  # Comprovante em base64
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    equipe_id: Optional[str] = None
+    equipe_nome: Optional[str] = None
+    quantidade_tecnicos: Optional[int] = 1
+    usuario_id: Optional[str] = None
+    usuario_nome: Optional[str] = None
     status: StatusDespesa = StatusDespesa.pendente
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
