@@ -129,9 +129,10 @@ const Layout = ({ children, user, setUser }) => {
 
   // Estrutura do menu organizada em categorias
   const menuStructure = {
-    // Item fixo no topo
+    // Itens fixos no topo
     topItems: [
-      { name: 'Dashboard Geral', href: '/', icon: LayoutDashboard, roles: ['admin', 'financeiro', 'supervisor'] }
+      { name: 'Dashboard Geral', href: '/', icon: LayoutDashboard, roles: ['admin', 'financeiro', 'supervisor'] },
+      { name: 'Custeio, Despesas e Impostos', href: '/custeio-despesas', icon: Wallet, roles: ['admin', 'financeiro', 'supervisor', 'tecnico'] }
     ],
     
     // Categorias expansíveis
