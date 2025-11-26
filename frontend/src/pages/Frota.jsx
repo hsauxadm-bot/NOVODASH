@@ -14,6 +14,7 @@ const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const Frota = ({ user }) => {
   const [veiculos, setVeiculos] = useState([]);
+  const [equipes, setEquipes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [busca, setBusca] = useState('');
@@ -32,20 +33,28 @@ const Frota = ({ user }) => {
   });
 
   useEffect(() => {
-    carregarVeiculos();
+    carregarDados();
   }, []);
 
-  const carregarVeiculos = async () => {
+  const carregarDados = async () => {
     try {
       setLoading(true);
-      const response = await axios.get(`${API}/veiculos`);
-      setVeiculos(response.data || []);
+      const [veiculosRes, equipesRes] = await Promise.all([
+        axios.get(`${API}/veiculos`),
+        axios.get(`${API}/equipes`)
+      ]);
+      setVeiculos(veiculosRes.data || []);
+      setEquipes(equipesRes.data || []);
     } catch (error) {
-      console.error('Erro ao carregar veículos:', error);
-      toast.error('Erro ao carregar veículos');
+      console.error('Erro ao carregar dados:', error);
+      toast.error('Erro ao carregar dados');
     } finally {
       setLoading(false);
     }
+  };
+
+  const getEquipeDoVeiculo = (veiculoId) => {
+    return equipes.find(eq => eq.veiculo_id === veiculoId);
   };
 
   const handleSubmit = async (e) => {
