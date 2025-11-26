@@ -148,6 +148,36 @@ backend:
           PROCESSAMENTO PDF: PyPDF2 extraindo dados corretamente do formato RG-CO.22.03
 
 frontend:
+  - task: "Módulo RH - Interface Completa"
+    implemented: true
+    working: false
+    file: "/app/frontend/src/pages/CargosRH.jsx, /app/frontend/src/pages/FuncionariosRH.jsx, /app/frontend/src/pages/NovoFuncionarioRH.jsx, /app/frontend/src/pages/DashboardRH.jsx"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "testing"
+        comment: |
+          ❌ PROBLEMAS CRÍTICOS DE AUTENTICAÇÃO NO FRONTEND
+          
+          BACKEND TESTADO E FUNCIONANDO:
+          ✅ POST /api/cargos - Criação de cargo funcionando
+          ✅ GET /api/cargos - Listagem funcionando
+          ✅ GET /api/funcionarios - Listagem funcionando
+          ✅ GET /api/dashboard-rh - Dashboard funcionando
+          ✅ Cargo "Técnico Mecânico" criado com sucesso via API
+          
+          PROBLEMAS NO FRONTEND:
+          ❌ Sessões expirando rapidamente (401 Unauthorized)
+          ❌ Redirecionamentos constantes para login
+          ❌ Interface RH não carregando consistentemente
+          ❌ Botões "Novo Cargo" e "Novo Funcionário" não aparecendo
+          ❌ Menu de navegação RH não sendo exibido
+          
+          DIAGNÓSTICO: Backend 100% funcional, frontend com problemas de sessão/auth
+          AÇÃO NECESSÁRIA: Corrigir autenticação e persistência de sessão
+
   - task: "UI de Importação de PDF"
     implemented: true
     working: true
