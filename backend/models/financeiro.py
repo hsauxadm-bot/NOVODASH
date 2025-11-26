@@ -40,6 +40,13 @@ class Equipe(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     nome: str
+    codigo: Optional[str] = None
+    email: Optional[str] = None
+    senha: Optional[str] = None
+    telefone: Optional[str] = None
+    veiculo_id: Optional[str] = None
+    veiculo_placa: Optional[str] = None
+    quantidade_tecnicos: Optional[int] = 2
     lider_id: Optional[str] = None
     lider_nome: Optional[str] = None
     membros: list = []
