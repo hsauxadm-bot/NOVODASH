@@ -2525,9 +2525,16 @@ async def criar_despesa_viagem(despesa: DespesaViagem, user: User = Depends(requ
     despesa_dict['alerta_extrapolacao'] = alerta
     despesa_dict['percentual_extrapolacao'] = percentual_extra if alerta else None
     
-    await db.despesas_viagem.insert_one(despesa_dict)
+    # Convert datetime objects to ISO strings for database storage
+    despesa_dict_db = despesa_dict.copy()
+    if isinstance(despesa_dict_db.get('data'), datetime):
+        despesa_dict_db['data'] = despesa_dict_db['data'].isoformat()
+    if isinstance(despesa_dict_db.get('created_at'), datetime):
+        despesa_dict_db['created_at'] = despesa_dict_db['created_at'].isoformat()
     
-    return {"success": True, "despesa": despesa_dict, "alerta": alerta}
+    await db.despesas_viagem.insert_one(despesa_dict_db)
+    
+    return despesa
 
 @api_router.get("/despesas-viagem")
 async def listar_despesas_viagem(jornada_id: Optional[str] = None, veiculo_id: Optional[str] = None, user: User = Depends(require_auth)):
