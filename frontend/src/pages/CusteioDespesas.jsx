@@ -118,21 +118,14 @@ const CusteioDespesas = ({ user }) => {
     }
   };
 
-  const calcularValorTotal = () => {
+  useEffect(() => {
     if (tipoSelecionado === 'combustivel') {
       const litros = parseFloat(formData.litros_abastecidos) || 0;
       const preco = parseFloat(formData.preco_litro) || 0;
       const total = (litros * preco).toFixed(2);
-      setFormData({...formData, valor: total});
+      setFormData(prev => ({...prev, valor: total}));
     }
-  };
-
-  useEffect(() => {
-    if (tipoSelecionado === 'combustivel') {
-      calcularValorTotal();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [formData.litros_abastecidos, formData.preco_litro]);
+  }, [formData.litros_abastecidos, formData.preco_litro, tipoSelecionado]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
