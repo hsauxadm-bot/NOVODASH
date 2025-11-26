@@ -13,7 +13,8 @@ import {
   X,
   LogOut,
   Settings,
-  Building2
+  Building2,
+  Truck
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
