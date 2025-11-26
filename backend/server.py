@@ -2967,32 +2967,32 @@ async def atualizar_configuracao_frota(config: ConfiguracaoFrota, user: User = D
     
     return {"success": True, "config": config_dict}
 
-# Funcionários
-@api_router.get("/funcionarios")
-async def listar_funcionarios(user: User = Depends(require_auth)):
-    """Listar funcionários"""
-    funcionarios = await db.funcionarios.find({}, {"_id": 0}).to_list(1000)
-    return funcionarios
+# Funcionários (ANTIGO - Deprecado - usar endpoints do módulo RH)
+# @api_router.get("/funcionarios")
+# async def listar_funcionarios(user: User = Depends(require_auth)):
+#     """Listar funcionários"""
+#     funcionarios = await db.funcionarios.find({}, {"_id": 0}).to_list(1000)
+#     return funcionarios
 
-@api_router.post("/funcionarios")
-async def criar_funcionario(funcionario: Funcionario, user: User = Depends(require_auth)):
-    """Cadastrar funcionário"""
-    if user.role not in ['admin', 'rh']:
-        raise HTTPException(status_code=403, detail="Sem permissão")
-    
-    funcionario_dict = funcionario.model_dump()
-    await db.funcionarios.insert_one(funcionario_dict)
-    
-    return {"success": True, "funcionario": funcionario_dict}
+# @api_router.post("/funcionarios")
+# async def criar_funcionario(funcionario: Funcionario, user: User = Depends(require_auth)):
+#     """Cadastrar funcionário"""
+#     if user.role not in ['admin', 'rh']:
+#         raise HTTPException(status_code=403, detail="Sem permissão")
+#     
+#     funcionario_dict = funcionario.model_dump()
+#     await db.funcionarios.insert_one(funcionario_dict)
+#     
+#     return {"success": True, "funcionario": funcionario_dict}
 
-@api_router.put("/funcionarios/{funcionario_id}")
-async def atualizar_funcionario(funcionario_id: str, funcionario: dict, user: User = Depends(require_auth)):
-    """Atualizar dados do funcionário"""
-    if user.role not in ['admin', 'rh']:
-        raise HTTPException(status_code=403, detail="Sem permissão")
-    
-    await db.funcionarios.update_one({"id": funcionario_id}, {"$set": funcionario})
-    return {"success": True}
+# @api_router.put("/funcionarios/{funcionario_id}")
+# async def atualizar_funcionario(funcionario_id: str, funcionario: dict, user: User = Depends(require_auth)):
+#     """Atualizar dados do funcionário"""
+#     if user.role not in ['admin', 'rh']:
+#         raise HTTPException(status_code=403, detail="Sem permissão")
+#     
+#     await db.funcionarios.update_one({"id": funcionario_id}, {"$set": funcionario})
+#     return {"success": True}
 
 # Dashboard de Frota
 @api_router.get("/dashboard-frota")
