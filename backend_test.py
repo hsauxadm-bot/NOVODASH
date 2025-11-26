@@ -138,112 +138,126 @@ class FleetManagementTester:
             print(f"Response: {response.text}")
             return False
     
-    def verify_final_state(self):
-        """Verify the final state of the client after OS activation"""
-        print("\n🔍 Verifying final state...")
+    def create_test_vehicle(self):
+        """Create a test vehicle if none available"""
+        print("\n🚗 Creating test vehicle...")
         
-        # Get all clients and find our test client
-        response = self.session.get(f"{BASE_URL}/clientes")
+        vehicle_data = {
+            "placa": "TEST-1234",
+            "modelo": "Fiat Strada",
+            "ano": 2020,
+            "cor": "Branca",
+            "km_inicial": 25000,
+            "km_atual": 25000,
+            "status": "disponivel"
+        }
+        
+        response = self.admin_session.post(f"{BASE_URL}/veiculos", json=vehicle_data)
         
         if response.status_code == 200:
-            clients = response.json()
-            client = None
-            for c in clients:
-                if c.get('id') == self.test_client_id:
-                    client = c
-                    break
-            
-            if not client:
-                print(f"❌ Test client not found in client list")
-                return False
-            
-            print(f"📊 Final Client State:")
-            print(f"   - Name: {client.get('nome', 'N/A')}")
-            print(f"   - OS: {client.get('os', 'N/A')}")
-            print(f"   - OS Activated: {client.get('os_ativada', False)}")
-            print(f"   - Completion Percentage: {client.get('percentual_conclusao', 0)}%")
-            print(f"   - Final Deadline: {client.get('prazo_final', 'N/A')}")
-            
-            # Verify stages
-            etapas = client.get('etapas', [])
-            print(f"   - Total Stages: {len(etapas)}")
-            
-            # Detailed validation
-            validation_results = []
-            
-            # Check os_ativada
-            if client.get('os_ativada') == True:
-                validation_results.append("✅ os_ativada: true")
-            else:
-                validation_results.append("❌ os_ativada should be true")
-            
-            # Check etapas exist and have 12 elements
-            if len(etapas) == 12:
-                validation_results.append("✅ etapas: 12 elements")
-            else:
-                validation_results.append(f"❌ etapas should have 12 elements, found {len(etapas)}")
-            
-            # Check first stage (OS RECEBIDA)
-            if len(etapas) > 0:
-                first_stage = etapas[0]
-                if first_stage.get('nome') == 'OS RECEBIDA' and first_stage.get('concluida') == True and first_stage.get('data_conclusao'):
-                    validation_results.append("✅ etapas[0] (OS RECEBIDA): completed with date")
-                else:
-                    validation_results.append(f"❌ etapas[0] should be completed: {first_stage}")
-            
-            # Check remaining stages (1-11)
-            completed_stages = 0
-            for i, stage in enumerate(etapas):
-                if stage.get('concluida'):
-                    completed_stages += 1
-                    
-                if i > 0:  # Skip first stage
-                    if stage.get('concluida') == False and stage.get('data_conclusao') is None:
-                        continue  # This is correct
-                    else:
-                        validation_results.append(f"❌ etapas[{i}] ({stage.get('nome')}) should be incomplete")
-                        break
-            else:
-                if completed_stages == 1:
-                    validation_results.append("✅ Only first stage completed, others pending")
-                else:
-                    validation_results.append(f"❌ Expected 1 completed stage, found {completed_stages}")
-            
-            # Check percentage
-            expected_percentage = 8.33
-            actual_percentage = client.get('percentual_conclusao', 0)
-            if abs(actual_percentage - expected_percentage) < 0.1:
-                validation_results.append(f"✅ percentual_conclusao: {actual_percentage}% (expected ~8.33%)")
-            else:
-                validation_results.append(f"❌ percentual_conclusao should be ~8.33%, found {actual_percentage}%")
-            
-            # Check prazo_final
-            if client.get('prazo_final') == '2025-12-31':
-                validation_results.append("✅ prazo_final: 2025-12-31")
-            else:
-                validation_results.append(f"❌ prazo_final should be 2025-12-31, found {client.get('prazo_final')}")
-            
-            print("\n🔍 Validation Results:")
-            for result in validation_results:
-                print(f"   {result}")
-            
-            # Print detailed stage information
-            print(f"\n📋 Detailed Stage Information:")
-            for i, stage in enumerate(etapas):
-                status = "✅" if stage.get('concluida') else "⏳"
-                print(f"   {i:2d}. {status} {stage.get('nome', 'N/A'):20} | Completed: {stage.get('concluida', False):5} | Date: {stage.get('data_conclusao', 'None')}")
-            
-            # Count validation failures
-            failures = [r for r in validation_results if r.startswith("❌")]
-            if len(failures) == 0:
-                print(f"\n🎉 ALL VALIDATIONS PASSED! OS activation working correctly for pre-registered clients.")
-                return True
-            else:
-                print(f"\n❌ {len(failures)} validation(s) failed. OS activation has issues.")
-                return False
-                
+            veiculo = response.json()
+            self.veiculo_id = veiculo['id']
+            print(f"✅ Test vehicle created successfully")
+            print(f"   - ID: {self.veiculo_id}")
+            print(f"   - Placa: {veiculo.get('placa', 'N/A')}")
+            print(f"   - Status: {veiculo.get('status', 'N/A')}")
+            return True
         else:
-            print(f"❌ Failed to get client - Status: {response.status_code}")
+            print(f"❌ Failed to create test vehicle - Status: {response.status_code}")
+            print(f"Response: {response.text}")
+            return False
+
+    def start_journey(self):
+        """FLUXO 2: Start journey (Check-in)"""
+        print("\n🚀 FLUXO 2: Starting journey (Check-in)...")
+        
+        journey_data = {
+            "veiculo_id": self.veiculo_id,
+            "checklist": {
+                "calibracao_pneus": True,
+                "nivel_agua_radiador": True,
+                "nivel_oleo": True,
+                "farois_lanternas": True,
+                "km_inicial": 25000,
+                "observacoes": "Veículo em boas condições"
+            }
+        }
+        
+        response = self.tecnico_session.post(f"{BASE_URL}/jornadas/iniciar", json=journey_data)
+        
+        if response.status_code == 200:
+            jornada = response.json()
+            self.jornada_id = jornada['id']
+            print(f"✅ Journey started successfully")
+            print(f"   - Journey ID: {self.jornada_id}")
+            print(f"   - Vehicle ID: {jornada.get('veiculo_id', 'N/A')}")
+            print(f"   - Vehicle Plate: {jornada.get('veiculo_placa', 'N/A')}")
+            print(f"   - Driver: {jornada.get('motorista_nome', 'N/A')}")
+            print(f"   - Initial KM: {jornada.get('km_inicial', 'N/A')}")
+            print(f"   - Active: {jornada.get('ativa', 'N/A')}")
+            return True
+        else:
+            print(f"❌ Failed to start journey - Status: {response.status_code}")
+            print(f"Response: {response.text}")
+            return False
+
+    def verify_active_journey(self):
+        """Verify active journey exists"""
+        print("\n🔍 Verifying active journey...")
+        
+        response = self.tecnico_session.get(f"{BASE_URL}/jornadas?ativa=true")
+        
+        if response.status_code == 200:
+            jornadas = response.json()
+            active_journeys = [j for j in jornadas if j.get('ativa') == True]
+            
+            if active_journeys:
+                print(f"✅ Found {len(active_journeys)} active journey(s)")
+                for journey in active_journeys:
+                    if journey.get('id') == self.jornada_id:
+                        print(f"✅ Our test journey is active:")
+                        print(f"   - ID: {journey.get('id', 'N/A')}")
+                        print(f"   - Vehicle: {journey.get('veiculo_placa', 'N/A')}")
+                        print(f"   - Driver: {journey.get('motorista_nome', 'N/A')}")
+                        return True
+                
+                print(f"❌ Our test journey not found in active journeys")
+                return False
+            else:
+                print(f"❌ No active journeys found")
+                return False
+        else:
+            print(f"❌ Failed to get active journeys - Status: {response.status_code}")
+            print(f"Response: {response.text}")
+            return False
+
+    def verify_vehicle_in_use(self):
+        """Verify vehicle status is 'em_uso'"""
+        print("\n🔍 Verifying vehicle status...")
+        
+        response = self.tecnico_session.get(f"{BASE_URL}/veiculos")
+        
+        if response.status_code == 200:
+            veiculos = response.json()
+            for veiculo in veiculos:
+                if veiculo.get('id') == self.veiculo_id:
+                    status = veiculo.get('status', 'N/A')
+                    print(f"✅ Vehicle found:")
+                    print(f"   - ID: {veiculo.get('id', 'N/A')}")
+                    print(f"   - Placa: {veiculo.get('placa', 'N/A')}")
+                    print(f"   - Status: {status}")
+                    
+                    if status == 'em_uso':
+                        print(f"✅ Vehicle status is correctly 'em_uso'")
+                        return True
+                    else:
+                        print(f"❌ Vehicle status should be 'em_uso', found '{status}'")
+                        return False
+            
+            print(f"❌ Vehicle not found")
+            return False
+        else:
+            print(f"❌ Failed to get vehicles - Status: {response.status_code}")
             print(f"Response: {response.text}")
             return False
     
