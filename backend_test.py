@@ -481,35 +481,85 @@ class FleetManagementTester:
         
         print(f"✅ Cleanup completed")
     
-    def run_complete_test(self):
-        """Run the complete OS activation test flow"""
-        print("🚀 Starting Complete OS Activation Test for Pre-Registered Clients")
+    def run_complete_fleet_test(self):
+        """Run the complete Fleet Management test flow"""
+        print("🚀 Starting Complete Fleet Management Test (Jornadas + Despesas)")
         print("=" * 80)
         
         try:
-            # Step 1: Login
-            if not self.login():
+            # FLUXO 1: Create Technical User
+            print("\n" + "="*50)
+            print("FLUXO 1: CRIAR USUÁRIO TÉCNICO")
+            print("="*50)
+            
+            if not self.login_admin():
                 return False
             
-            # Step 2: Create test client without OS
-            if not self.create_test_client_without_os():
+            if not self.create_tecnico_user():
                 return False
             
-            # Step 3: Update client adding OS
-            if not self.update_client_add_os():
+            # FLUXO 2: Check-in (Start Journey)
+            print("\n" + "="*50)
+            print("FLUXO 2: CHECK-IN (INICIAR JORNADA)")
+            print("="*50)
+            
+            if not self.login_tecnico():
                 return False
             
-            # Step 4: Activate OS
-            if not self.activate_os():
+            if not self.list_available_vehicles():
                 return False
             
-            # Step 5: Verify final state
-            success = self.verify_final_state()
+            if not self.start_journey():
+                return False
             
-            return success
+            if not self.verify_active_journey():
+                return False
+            
+            if not self.verify_vehicle_in_use():
+                return False
+            
+            # FLUXO 3: Register Expenses
+            print("\n" + "="*50)
+            print("FLUXO 3: REGISTRAR DESPESAS")
+            print("="*50)
+            
+            if not self.register_food_expense():
+                return False
+            
+            if not self.register_fuel_expense():
+                return False
+            
+            if not self.list_expenses():
+                return False
+            
+            # FLUXO 4: Update Location
+            print("\n" + "="*50)
+            print("FLUXO 4: ATUALIZAR LOCALIZAÇÃO")
+            print("="*50)
+            
+            if not self.update_location():
+                return False
+            
+            # FLUXO 5: Check-out (Finalize Journey)
+            print("\n" + "="*50)
+            print("FLUXO 5: CHECK-OUT (FINALIZAR JORNADA)")
+            print("="*50)
+            
+            if not self.finalize_journey():
+                return False
+            
+            if not self.verify_journey_finalized():
+                return False
+            
+            if not self.verify_vehicle_available():
+                return False
+            
+            return True
             
         except Exception as e:
             print(f"❌ Test failed with exception: {str(e)}")
+            import traceback
+            traceback.print_exc()
             return False
         finally:
             # Always cleanup
