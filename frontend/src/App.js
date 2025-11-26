@@ -80,6 +80,7 @@ function App() {
                     <Route path="/leads" element={<Leads />} />
                     <Route path="/orcamentos" element={<Orcamentos />} />
                     <Route path="/dashboard-obras" element={<DashboardObras user={user} />} />
+                    <Route path="/frota" element={<Frota user={user} />} />
                   </Routes>
                 </Layout>
               ) : (
