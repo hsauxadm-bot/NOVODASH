@@ -24,6 +24,10 @@ import Frota from '@/pages/Frota';
 import Jornadas from '@/pages/Jornadas';
 import DespesasViagem from '@/pages/DespesasViagem';
 import VeiculoDetalhes from '@/pages/VeiculoDetalhes';
+import DashboardRH from '@/pages/DashboardRH';
+import FuncionariosRH from '@/pages/FuncionariosRH';
+import CargosRH from '@/pages/CargosRH';
+import NovoFuncionarioRH from '@/pages/NovoFuncionarioRH';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
