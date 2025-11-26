@@ -259,32 +259,98 @@ class StatusVeiculo(str, Enum):
     em_uso = "em_uso"
     manutencao = "manutencao"
     inativo = "inativo"
+    reserva = "reserva"
+
+class TipoVeiculo(str, Enum):
+    carro = "carro"
+    moto = "moto"
+    caminhonete = "caminhonete"
+    furgao = "furgao"
+    van = "van"
+    caminhao = "caminhao"
+
+class CategoriaUsoVeiculo(str, Enum):
+    equipes_tecnicas = "equipes_tecnicas"
+    logistica = "logistica"
+    administrativo = "administrativo"
+    diretoria = "diretoria"
+
+class DadosSeguroVeiculo(BaseModel):
+    """Dados do seguro particular do veículo"""
+    model_config = ConfigDict(extra="ignore")
+    seguradora: str
+    numero_apolice: str
+    data_vencimento: str
+    valor_apolice: Optional[float] = None
+    cobertura: Optional[str] = None  # Cobertura total, terceiros, etc
 
 class Veiculo(BaseModel):
+    """Modelo completo de veículo conforme requisitos de gestão de frota"""
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    
+    # Dados gerais
+    codigo_interno: Optional[str] = None  # Código interno da empresa
+    tipo: TipoVeiculo = TipoVeiculo.carro
     placa: str
+    renavam: Optional[str] = None
+    marca: str
     modelo: str
-    ano: int
+    ano_fabricacao: int
+    ano_modelo: int
     cor: str
+    chassi: Optional[str] = None
+    categoria_uso: CategoriaUsoVeiculo = CategoriaUsoVeiculo.equipes_tecnicas
+    
+    # Documentação
+    data_vencimento_ipva: Optional[str] = None
+    ipva_pago: bool = False
+    valor_ipva: Optional[float] = None
+    data_vencimento_licenciamento: Optional[str] = None
+    licenciamento_pago: bool = False
+    comprovante_licenciamento_url: Optional[str] = None
+    data_vencimento_seguro_obrigatorio: Optional[str] = None  # DPVAT
+    seguro_particular: Optional[DadosSeguroVeiculo] = None
+    
+    # Parâmetros de controle
     km_inicial: float
     km_atual: float = 0.0
-    km_troca_oleo: float = 10000.0  # A cada 10.000 km
+    km_proxima_revisao: Optional[float] = None
+    intervalo_revisao_km: float = 10000.0  # Padrão: a cada 10.000 km
+    intervalo_revisao_meses: int = 6  # Padrão: a cada 6 meses
+    data_ultima_revisao: Optional[str] = None
+    
+    # Controle de óleo e manutenções
+    km_troca_oleo: float = 10000.0
     km_ultima_troca_oleo: float = 0.0
     km_proxima_troca_oleo: float = 10000.0
     km_pneus_dianteiros: float = 0.0
     km_pneus_traseiros: float = 0.0
-    motorista_atual_id: Optional[str] = None
+    
+    # Vinculação
+    equipe_id: Optional[str] = None
+    equipe_nome: Optional[str] = None
+    motorista_responsavel_id: Optional[str] = None  # Técnico motorista fixo da equipe
+    motorista_responsavel_nome: Optional[str] = None
+    motorista_atual_id: Optional[str] = None  # Motorista em uso no momento
     motorista_atual_nome: Optional[str] = None
+    
+    # Status e controle
     status: StatusVeiculo = StatusVeiculo.disponivel
     jornada_ativa_id: Optional[str] = None
+    ativo: bool = True
+    
+    # Alertas
     tem_alerta: bool = False
-    alerta_tipo: Optional[str] = None  # "manutencao", "multa", "licenciamento", "ocorrencia"
+    alerta_tipo: Optional[str] = None
     alerta_descricao: Optional[str] = None
-    data_vencimento_licenciamento: Optional[str] = None
-    licenciamento_pago: bool = False
-    comprovante_licenciamento_url: Optional[str] = None
+    
+    # Consumo médio (calculado automaticamente)
+    consumo_medio_km_l: Optional[float] = None
+    custo_medio_por_km: Optional[float] = None
+    
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class ChecklistJornada(BaseModel):
     model_config = ConfigDict(extra="ignore")
