@@ -163,3 +163,31 @@ async def aprovar_despesa(despesa_id: str, data: AprovacaoDespesa, user: User = 
     if result.modified_count == 0:
         raise HTTPException(status_code=404, detail="Despesa nao encontrada")
     return {"message": "Status atualizado"}
+
+
+@router.get("/dashboard-adm/resumo-financeiro")
+async def get_resumo_financeiro(mes: str, user: User = Depends(require_auth)):
+    """Resumo financeiro do mes para dashboard administrativo"""
+    # Parse mes (formato: YYYY-MM)
+    try:
+        ano, mes_num = mes.split('-')
+        ano = int(ano)
+        mes_num = int(mes_num)
+    except:
+        raise HTTPException(status_code=400, detail="Formato de mes invalido. Use YYYY-MM")
+    
+    # Calcular total de despesas do mes
+    despesas = await db.despesas_campo.find({}, {"_id": 0}).to_list(10000)
+    despesas_mes = [d for d in despesas if d.get('data', '').startswith(mes)]
+    total_despesas = sum(d.get('valor', 0) for d in despesas_mes)
+    
+    # Por enquanto, receitas fixas (pode ser expandido depois)
+    total_receitas = 0.0
+    
+    return JSONResponse({
+        "total_despesas": total_despesas,
+        "total_receitas": total_receitas,
+        "saldo": total_receitas - total_despesas,
+        "mes": mes,
+        "por_categoria": {}
+    })
