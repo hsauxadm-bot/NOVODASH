@@ -50,28 +50,103 @@ const API = `${BACKEND_URL}/api`;
 
 const Layout = ({ children, user, setUser }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [openCategories, setOpenCategories] = useState(() => {
+    const saved = localStorage.getItem('openMenuCategories');
+    return saved ? JSON.parse(saved) : ['clientes', 'frota', 'custeio', 'rh', 'gestao'];
+  });
   const location = useLocation();
   const navigate = useNavigate();
 
-  const navigation = [
-    { name: 'Dashboard ADM', href: '/', icon: LayoutDashboard, roles: ['admin', 'financeiro'] },
-    { name: 'Dashboard Obras', href: '/dashboard-obras', icon: Building2, roles: ['admin'] },
-    { name: 'Clientes', href: '/clientes', icon: Users, roles: ['admin', 'vendas'] },
-    { name: 'Frota', href: '/frota', icon: Truck, roles: ['admin', 'supervisor'] },
-    { name: 'Abastecimentos', href: '/abastecimentos', icon: DollarSign, roles: ['tecnico', 'admin', 'supervisor'] },
-    { name: 'Jornadas', href: '/jornadas', icon: MapPin, roles: ['tecnico', 'admin', 'supervisor'] },
-    { name: 'Despesas Viagem', href: '/despesas-viagem', icon: DollarSign, roles: ['tecnico', 'admin', 'supervisor'] },
-    { name: 'Oficinas', href: '/oficinas', icon: Wrench, roles: ['admin', 'supervisor'] },
-    { name: 'Multas', href: '/multas', icon: AlertCircle, roles: ['admin', 'supervisor'] },
-    { name: 'Dashboard RH', href: '/rh/dashboard', icon: UserCog, roles: ['admin', 'rh'] },
-    { name: 'Funcionários', href: '/rh/funcionarios', icon: Users, roles: ['admin', 'rh'] },
-    { name: 'Cargos', href: '/rh/cargos', icon: Briefcase, roles: ['admin', 'rh'] },
-    { name: 'App Técnico', href: '/tecnico', icon: Wrench, roles: ['tecnico'] },
-    { name: 'Despesas', href: '/despesas', icon: Receipt, roles: ['admin', 'financeiro', 'tecnico'] },
-    { name: 'Leads', href: '/leads', icon: UserPlus, roles: ['admin', 'vendas'] },
-    { name: 'Orçamentos', href: '/orcamentos', icon: FileCheck, roles: ['admin', 'vendas'] },
-    { name: 'Equipes', href: '/equipes', icon: Users, roles: ['admin'] },
-  ];
+  // Salvar estado das categorias no localStorage
+  useEffect(() => {
+    localStorage.setItem('openMenuCategories', JSON.stringify(openCategories));
+  }, [openCategories]);
+
+  const toggleCategory = (categoryId) => {
+    setOpenCategories(prev => 
+      prev.includes(categoryId) 
+        ? prev.filter(id => id !== categoryId)
+        : [...prev, categoryId]
+    );
+  };
+
+  // Estrutura do menu organizada em categorias
+  const menuStructure = {
+    // Item fixo no topo
+    topItems: [
+      { name: 'Dashboard Geral', href: '/', icon: LayoutDashboard, roles: ['admin', 'financeiro', 'supervisor'] }
+    ],
+    
+    // Categorias expansíveis
+    categories: [
+      {
+        id: 'clientes',
+        name: 'Clientes',
+        icon: Users,
+        roles: ['admin', 'vendas'],
+        items: [
+          { name: 'Lista de Clientes', href: '/clientes', icon: Users, roles: ['admin', 'vendas'] },
+          { name: 'Ordens de Serviço', href: '/ordens-servico', icon: ClipboardList, roles: ['admin', 'vendas'] },
+          { name: 'Leads', href: '/leads', icon: UserPlus, roles: ['admin', 'vendas'] },
+          { name: 'Orçamentos', href: '/orcamentos', icon: FileCheck, roles: ['admin', 'vendas'] },
+        ]
+      },
+      {
+        id: 'frota',
+        name: 'Frota e Logística',
+        icon: Truck,
+        roles: ['admin', 'supervisor', 'tecnico'],
+        items: [
+          { name: 'Veículos', href: '/frota', icon: Truck, roles: ['admin', 'supervisor'] },
+          { name: 'Oficinas', href: '/oficinas', icon: Wrench, roles: ['admin', 'supervisor'] },
+          { name: 'Multas', href: '/multas', icon: AlertCircle, roles: ['admin', 'supervisor'] },
+          { name: 'Jornadas', href: '/jornadas', icon: MapPin, roles: ['tecnico', 'admin', 'supervisor'] },
+          { name: 'Viagens', href: '/viagens', icon: Route, roles: ['admin', 'supervisor', 'tecnico'] },
+        ]
+      },
+      {
+        id: 'custeio',
+        name: 'Custeio, Despesas e Impostos',
+        icon: Wallet,
+        roles: ['admin', 'financeiro', 'supervisor', 'tecnico'],
+        items: [
+          { name: 'Abastecimentos', href: '/abastecimentos', icon: Fuel, roles: ['tecnico', 'admin', 'supervisor'] },
+          { name: 'Despesas de Viagem', href: '/despesas-viagem', icon: ReceiptText, roles: ['tecnico', 'admin', 'supervisor'] },
+          { name: 'Despesas e Impostos', href: '/despesas', icon: Receipt, roles: ['admin', 'financeiro', 'tecnico'] },
+          { name: 'Outras Despesas', href: '/outras-despesas', icon: CreditCard, roles: ['admin', 'financeiro'] },
+        ]
+      },
+      {
+        id: 'rh',
+        name: 'Recursos Humanos',
+        icon: UsersRound,
+        roles: ['admin', 'rh'],
+        items: [
+          { name: 'Dashboard RH', href: '/rh/dashboard', icon: LayoutDashboard, roles: ['admin', 'rh'] },
+          { name: 'Funcionários', href: '/rh/funcionarios', icon: Users, roles: ['admin', 'rh'] },
+          { name: 'Cargos', href: '/rh/cargos', icon: Briefcase, roles: ['admin', 'rh'] },
+          { name: 'Treinamentos', href: '/rh/treinamentos', icon: GraduationCap, roles: ['admin', 'rh'] },
+        ]
+      },
+      {
+        id: 'gestao',
+        name: 'Gestão Administrativa',
+        icon: Building,
+        roles: ['admin', 'financeiro'],
+        items: [
+          { name: 'Inventário', href: '/inventario', icon: Package, roles: ['admin'] },
+          { name: 'Financeiro', href: '/financeiro', icon: DollarSign, roles: ['admin', 'financeiro'] },
+          { name: 'Dashboard Obras', href: '/dashboard-obras', icon: Building2, roles: ['admin'] },
+          { name: 'Equipes', href: '/equipes', icon: Users, roles: ['admin'] },
+        ]
+      }
+    ],
+
+    // Items especiais (app técnico)
+    bottomItems: [
+      { name: 'App Técnico', href: '/tecnico', icon: Wrench, roles: ['tecnico'] }
+    ]
+  };
 
   const handleLogout = async () => {
     try {
