@@ -40,6 +40,7 @@ const Layout = ({ children, user, setUser }) => {
     { name: 'Dashboard ADM', href: '/', icon: LayoutDashboard, roles: ['admin', 'financeiro'] },
     { name: 'Dashboard Obras', href: '/dashboard-obras', icon: Building2, roles: ['admin'] },
     { name: 'Clientes', href: '/clientes', icon: Users, roles: ['admin', 'vendas'] },
+    { name: 'Frota', href: '/frota', icon: Truck, roles: ['admin', 'supervisor', 'tecnico'] },
     { name: 'App Técnico', href: '/tecnico', icon: Wrench, roles: ['tecnico'] },
     { name: 'Despesas', href: '/despesas', icon: Receipt, roles: ['admin', 'financeiro', 'tecnico'] },
     { name: 'Leads', href: '/leads', icon: UserPlus, roles: ['admin', 'vendas'] },
