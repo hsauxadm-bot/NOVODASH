@@ -270,17 +270,17 @@ const CusteioDespesas = ({ user }) => {
           </CardContent>
         </Card>
 
-        {/* Formulário Condicional */}
+        {/* Formulário Simplificado */}
         {tipoSelecionado && (
-          <form onSubmit={handleSubmit}>
-            <Card className="bg-slate-800 border-slate-700 shadow-xl">
-              <CardHeader className={`bg-gradient-to-r ${tipoAtual.cor} rounded-t-xl`}>
-                <CardTitle className="text-white flex items-center text-xl">
-                  {React.createElement(tipoAtual.icon, { className: "w-6 h-6 mr-2" })}
-                  Detalhes - {tipoAtual.nome}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <Card className="bg-slate-800 border-slate-700 shadow-lg">
+              <CardHeader className={`bg-gradient-to-r ${tipoAtual.cor} p-3`}>
+                <CardTitle className="text-white flex items-center text-base md:text-lg">
+                  {React.createElement(tipoAtual.icon, { className: "w-5 h-5 mr-2" })}
+                  {tipoAtual.nome}
                 </CardTitle>
               </CardHeader>
-              <CardContent className="pt-6 space-y-6">
+              <CardContent className="pt-4 pb-4 space-y-4">
                 
                 {/* Campos comuns para Alimentação e Hospedagem */}
                 {(tipoSelecionado === 'alimentacao' || tipoSelecionado === 'hospedagem') && (
