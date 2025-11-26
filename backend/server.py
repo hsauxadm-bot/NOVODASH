@@ -14,6 +14,7 @@ import httpx
 from passlib.context import CryptContext
 import jwt
 from enum import Enum
+import base64
 
 
 ROOT_DIR = Path(__file__).parent
