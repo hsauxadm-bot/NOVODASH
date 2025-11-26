@@ -36,7 +36,7 @@ const CargosRH = ({ user }) => {
 
   const carregarCargos = async () => {
     try {
-      const response = await axios.get(`${API_URL}/api/cargos`);
+      const response = await axios.get(`${API_URL}/api/rh/cargos`);
       setCargos(response.data);
     } catch (error) {
       console.error('Erro ao carregar cargos:', error);
@@ -59,10 +59,10 @@ const CargosRH = ({ user }) => {
       };
       
       if (cargoSelecionado) {
-        await axios.put(`${API_URL}/api/cargos/${cargoSelecionado.id}`, cargo);
+        await axios.put(`${API_URL}/api/rh/cargos/${cargoSelecionado.id}`, cargo);
         toast.success('Cargo atualizado com sucesso!');
       } else {
-        await axios.post(`${API_URL}/api/cargos`, cargo);
+        await axios.post(`${API_URL}/api/rh/cargos`, cargo);
         toast.success('Cargo cadastrado com sucesso!');
       }
       

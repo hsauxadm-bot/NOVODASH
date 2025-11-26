@@ -96,7 +96,7 @@ const NovoFuncionarioRH = ({ user }) => {
         habilitado_motorista: false
       };
       
-      const respFuncionario = await axios.post(`${API_URL}/api/funcionarios`, funcionario);
+      const respFuncionario = await axios.post(`${API_URL}/api/rh/funcionarios`, funcionario);
       const funcionarioId = respFuncionario.data.funcionario.id;
       
       // 2. Criar ficha individual
