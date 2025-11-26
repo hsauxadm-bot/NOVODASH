@@ -567,16 +567,22 @@ class FleetManagementTester:
 
 def main():
     """Main test execution"""
-    tester = BackendTester()
-    success = tester.run_complete_test()
+    tester = FleetManagementTester()
+    success = tester.run_complete_fleet_test()
     
     print("\n" + "=" * 80)
     if success:
-        print("🎉 TEST SUITE COMPLETED SUCCESSFULLY!")
-        print("✅ OS activation for pre-registered clients is working correctly.")
+        print("🎉 FLEET MANAGEMENT TEST SUITE COMPLETED SUCCESSFULLY!")
+        print("✅ All fleet management flows are working correctly:")
+        print("   ✅ User creation and authentication")
+        print("   ✅ Vehicle management and status tracking")
+        print("   ✅ Journey start/end (check-in/check-out)")
+        print("   ✅ Expense registration (food and fuel)")
+        print("   ✅ Location tracking")
+        print("   ✅ Data validation and integrity")
     else:
-        print("❌ TEST SUITE FAILED!")
-        print("🔧 OS activation for pre-registered clients needs attention.")
+        print("❌ FLEET MANAGEMENT TEST SUITE FAILED!")
+        print("🔧 Fleet management system needs attention.")
     
     return success
 
