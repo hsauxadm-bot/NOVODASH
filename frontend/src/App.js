@@ -28,6 +28,8 @@ import DashboardRH from '@/pages/DashboardRH';
 import FuncionariosRH from '@/pages/FuncionariosRH';
 import CargosRH from '@/pages/CargosRH';
 import NovoFuncionarioRH from '@/pages/NovoFuncionarioRH';
+import Oficinas from '@/pages/Oficinas';
+import Abastecimentos from '@/pages/Abastecimentos';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
