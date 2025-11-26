@@ -13,41 +13,46 @@ const API = `${BACKEND_URL}/api`;
 
 const CusteioDespesas = ({ user }) => {
   const [tipoSelecionado, setTipoSelecionado] = useState(null);
-  const [equipes, setEquipes] = useState([]);
-  const [veiculos, setVeiculos] = useState([]);
   const [loading, setLoading] = useState(false);
   const [localizacao, setLocalizacao] = useState(null);
   const [comprovante, setComprovante] = useState(null);
+  const [equipeUsuario, setEquipeUsuario] = useState(null);
+  const cameraInputRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   const [formData, setFormData] = useState({
-    equipe_id: '',
     tipo: '',
     valor: '',
     descricao: '',
     data: new Date().toISOString().split('T')[0],
-    quantidade_tecnicos: '',
-    // Campos específicos para combustível
-    veiculo_id: '',
-    km_atual: '',
-    preco_litro: '',
-    litros_abastecidos: '',
+    quantidade_tecnicos: '1',
   });
 
   useEffect(() => {
-    carregarDados();
+    obterEquipeUsuario();
     obterLocalizacao();
   }, []);
 
-  const carregarDados = async () => {
+  const obterEquipeUsuario = async () => {
     try {
-      const [equipesRes, veiculosRes] = await Promise.all([
-        axios.get(`${API}/equipes`),
-        axios.get(`${API}/veiculos`)
-      ]);
-      setEquipes(equipesRes.data || []);
-      setVeiculos(veiculosRes.data || []);
+      // Buscar a equipe do usuário logado
+      const response = await axios.get(`${API}/equipes`);
+      const equipes = response.data || [];
+      
+      // Encontrar a equipe que contém o usuário atual
+      const minhaEquipe = equipes.find(eq => 
+        eq.membros?.some(m => m.id === user.id) || eq.lider_id === user.id
+      );
+      
+      if (minhaEquipe) {
+        setEquipeUsuario(minhaEquipe);
+      } else {
+        // Se não encontrar equipe específica, criar uma equipe padrão
+        setEquipeUsuario({ id: 'default', nome: user.name || 'Equipe Padrão' });
+      }
     } catch (error) {
-      console.error('Erro ao carregar dados:', error);
+      console.error('Erro ao buscar equipe:', error);
+      setEquipeUsuario({ id: 'default', nome: user.name || 'Equipe Padrão' });
     }
   };
 
@@ -59,8 +64,12 @@ const CusteioDespesas = ({ user }) => {
             latitude: position.coords.latitude,
             longitude: position.coords.longitude
           });
+          toast.success('Localização capturada!', { duration: 2000 });
         },
-        (error) => console.error('Erro ao obter localização:', error)
+        (error) => {
+          console.error('Erro ao obter localização:', error);
+          toast.warning('Não foi possível capturar a localização');
+        }
       );
     }
   };
