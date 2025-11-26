@@ -27,8 +27,16 @@ async def listar_equipes(user: User = Depends(require_auth)):
 @router.post("/equipes")
 async def criar_equipe(equipe: Equipe, user: User = Depends(require_role([UserRole.admin, UserRole.supervisor]))):
     """Criar equipe"""
+    from config import pwd_context
+    
     equipe_dict = equipe.model_dump()
     equipe_dict['created_at'] = equipe_dict['created_at'].isoformat()
+    
+    # Hash da senha se fornecida
+    if equipe_dict.get('senha'):
+        equipe_dict['senha_hash'] = pwd_context.hash(equipe_dict['senha'])
+        del equipe_dict['senha']
+    
     await db.equipes.insert_one(equipe_dict)
     return {"success": True, "id": equipe_dict['id']}
 
@@ -36,6 +44,13 @@ async def criar_equipe(equipe: Equipe, user: User = Depends(require_role([UserRo
 @router.put("/equipes/{equipe_id}")
 async def atualizar_equipe(equipe_id: str, equipe: dict, user: User = Depends(require_role([UserRole.admin, UserRole.supervisor]))):
     """Atualizar equipe"""
+    from config import pwd_context
+    
+    # Hash da senha se fornecida
+    if equipe.get('senha'):
+        equipe['senha_hash'] = pwd_context.hash(equipe['senha'])
+        del equipe['senha']
+    
     await db.equipes.update_one({"id": equipe_id}, {"$set": equipe})
     return {"success": True}
 
