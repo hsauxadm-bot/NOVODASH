@@ -129,7 +129,7 @@ const DashboardFrota = ({ user }) => {
               <span className="font-semibold">{formatCurrency(stats?.custos?.total_abastecimento)}</span>
             </div>
             <div className="flex justify-between items-center p-3 bg-slate-50 rounded">
-              <span className="text-slate-600">Manuten\u00e7\u00f5es</span>
+              <span className="text-slate-600">Manutenções</span>
               <span className="font-semibold">{formatCurrency(stats?.custos?.total_manutencoes)}</span>
             </div>
             <div className="flex justify-between items-center p-3 bg-slate-50 rounded">
