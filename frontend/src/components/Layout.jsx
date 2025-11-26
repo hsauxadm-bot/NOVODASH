@@ -43,6 +43,7 @@ const Layout = ({ children, user, setUser }) => {
     { name: 'Clientes', href: '/clientes', icon: Users, roles: ['admin', 'vendas'] },
     { name: 'Frota', href: '/frota', icon: Truck, roles: ['admin', 'supervisor'] },
     { name: 'Jornadas', href: '/jornadas', icon: MapPin, roles: ['tecnico', 'admin', 'supervisor'] },
+    { name: 'Despesas Viagem', href: '/despesas-viagem', icon: DollarSign, roles: ['tecnico', 'admin', 'supervisor'] },
     { name: 'App Técnico', href: '/tecnico', icon: Wrench, roles: ['tecnico'] },
     { name: 'Despesas', href: '/despesas', icon: Receipt, roles: ['admin', 'financeiro', 'tecnico'] },
     { name: 'Leads', href: '/leads', icon: UserPlus, roles: ['admin', 'vendas'] },
