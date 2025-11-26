@@ -1883,31 +1883,42 @@ async def save_checklist(os_id: str, checklist: ChecklistPreenchido, user: User 
 
 # ========== DESPESAS CAMPO ROUTES ==========
 
-@api_router.get("/despesas-campo", response_model=List[DespesaCampo])
+@api_router.get("/despesas-campo")
 async def get_despesas(
     user: User = Depends(require_auth),
-    status: Optional[StatusDespesa] = None
+    status: Optional[str] = None,
+    tipo: Optional[str] = None,
+    limit: int = 100,
+    skip: int = 0
 ):
     query = {}
     
-    # Técnicos só veem suas próprias despesas
-    if user.role == UserRole.tecnico:
-        query["tecnico_id"] = user.id
+    # Técnicos e usuários normais só veem suas próprias despesas
+    if user.role not in [UserRole.admin, UserRole.financeiro]:
+        query["usuario_id"] = user.id
     
-    # Filter by status
+    # Filtros
     if status:
         query["status"] = status
     
-    despesas = await db.despesas_campo.find(query, {"_id": 0}).to_list(1000)
+    if tipo:
+        query["tipo"] = tipo
     
-    # Convert datetime strings
-    for d in despesas:
-        if isinstance(d.get('data'), str):
-            d['data'] = datetime.fromisoformat(d['data'])
-        if isinstance(d.get('created_at'), str):
-            d['created_at'] = datetime.fromisoformat(d['created_at'])
+    # Buscar com paginação e ordenação (mais recentes primeiro)
+    despesas = await db.despesas_campo.find(
+        query, 
+        {"_id": 0}
+    ).sort("created_at", -1).skip(skip).limit(limit).to_list(limit)
     
-    return despesas
+    # Contar total
+    total = await db.despesas_campo.count_documents(query)
+    
+    return JSONResponse({
+        "despesas": despesas,
+        "total": total,
+        "skip": skip,
+        "limit": limit
+    })
 
 @api_router.post("/despesas-campo")
 async def create_despesa(
