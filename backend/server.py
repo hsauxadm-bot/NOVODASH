@@ -1909,18 +1909,54 @@ async def get_despesas(
     
     return despesas
 
-@api_router.post("/despesas-campo", response_model=DespesaCampo)
-async def create_despesa(despesa: DespesaCampo, user: User = Depends(require_auth)):
-    # Set tecnico info from authenticated user
-    despesa.tecnico_id = user.id
-    despesa.tecnico_nome = user.name
+@api_router.post("/despesas-campo")
+async def create_despesa(
+    tipo: str,
+    valor: float,
+    data: str,
+    quantidade_tecnicos: int = 1,
+    descricao: Optional[str] = None,
+    equipe_id: Optional[str] = None,
+    equipe_nome: Optional[str] = None,
+    latitude: Optional[float] = None,
+    longitude: Optional[float] = None,
+    comprovante: UploadFile = File(None),
+    user: User = Depends(require_auth)
+):
+    # Processar comprovante se enviado
+    comprovante_base64 = None
+    if comprovante:
+        contents = await comprovante.read()
+        comprovante_base64 = base64.b64encode(contents).decode('utf-8')
     
-    doc = despesa.model_dump()
-    doc['data'] = doc['data'].isoformat()
-    doc['created_at'] = doc['created_at'].isoformat()
+    # Criar despesa
+    despesa_data = {
+        "id": str(uuid.uuid4()),
+        "tecnico_id": user.id,
+        "tecnico_nome": user.name,
+        "usuario_id": user.id,
+        "usuario_nome": user.name,
+        "tipo": tipo,
+        "valor": valor,
+        "descricao": descricao or f"Despesa de {tipo}",
+        "data": datetime.fromisoformat(data).isoformat(),
+        "quantidade_tecnicos": quantidade_tecnicos,
+        "equipe_id": equipe_id,
+        "equipe_nome": equipe_nome,
+        "latitude": latitude,
+        "longitude": longitude,
+        "comprovante_base64": comprovante_base64,
+        "forma_pagamento": "Dinheiro",
+        "status": "pendente",
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
     
-    await db.despesas_campo.insert_one(doc)
-    return despesa
+    await db.despesas_campo.insert_one(despesa_data)
+    
+    return JSONResponse({
+        "message": "Despesa criada com sucesso",
+        "id": despesa_data["id"]
+    })
 
 class AprovacaoDespesa(BaseModel):
     status: Literal["aprovada", "rejeitada"]
