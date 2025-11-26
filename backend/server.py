@@ -3053,6 +3053,439 @@ async def dashboard_frota(user: User = Depends(require_auth)):
     }
 
 # Include the router in the main app
+
+
+# ========== GESTÃO DE RH - ENDPOINTS ==========
+
+# ===== CARGOS (FO05) =====
+@api_router.get("/cargos")
+async def listar_cargos(ativo: Optional[bool] = None, user: User = Depends(require_auth)):
+    """Listar descrições de cargo"""
+    filtro = {}
+    if ativo is not None:
+        filtro["ativo"] = ativo
+    
+    cargos = await db.cargos.find(filtro, {"_id": 0}).to_list(1000)
+    return cargos
+
+@api_router.post("/cargos")
+async def criar_cargo(cargo: DescricaoCargo, user: User = Depends(require_auth)):
+    """Criar nova descrição de cargo (FO05)"""
+    if user.role not in ['admin', 'rh']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    # Verificar se código já existe
+    existente = await db.cargos.find_one({"codigo": cargo.codigo}, {"_id": 0})
+    if existente:
+        raise HTTPException(status_code=400, detail="Código de cargo já existe")
+    
+    cargo_dict = cargo.model_dump()
+    await db.cargos.insert_one(cargo_dict)
+    
+    cargo_criado = await db.cargos.find_one({"id": cargo.id}, {"_id": 0})
+    return {"success": True, "cargo": cargo_criado}
+
+@api_router.get("/cargos/{cargo_id}")
+async def obter_cargo(cargo_id: str, user: User = Depends(require_auth)):
+    """Obter detalhes de um cargo"""
+    cargo = await db.cargos.find_one({"id": cargo_id}, {"_id": 0})
+    if not cargo:
+        raise HTTPException(status_code=404, detail="Cargo não encontrado")
+    return cargo
+
+@api_router.put("/cargos/{cargo_id}")
+async def atualizar_cargo(cargo_id: str, cargo: dict, user: User = Depends(require_auth)):
+    """Atualizar descrição de cargo"""
+    if user.role not in ['admin', 'rh']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    cargo['updated_at'] = datetime.now(timezone.utc)
+    await db.cargos.update_one({"id": cargo_id}, {"$set": cargo})
+    return {"success": True}
+
+# ===== FUNCIONÁRIOS =====
+@api_router.get("/funcionarios")
+async def listar_funcionarios(situacao: Optional[str] = None, cargo_id: Optional[str] = None, user: User = Depends(require_auth)):
+    """Listar funcionários"""
+    filtro = {}
+    if situacao:
+        filtro["situacao"] = situacao
+    if cargo_id:
+        filtro["dados_contratuais.cargo_id"] = cargo_id
+    
+    funcionarios = await db.funcionarios_rh.find(filtro, {"_id": 0}).to_list(1000)
+    return funcionarios
+
+@api_router.post("/funcionarios")
+async def criar_funcionario(funcionario: FuncionarioRH, user: User = Depends(require_auth)):
+    """Cadastrar novo funcionário"""
+    if user.role not in ['admin', 'rh']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    # Verificar se CPF já existe
+    existente = await db.funcionarios_rh.find_one({"cpf": funcionario.cpf}, {"_id": 0})
+    if existente:
+        raise HTTPException(status_code=400, detail="CPF já cadastrado")
+    
+    funcionario_dict = funcionario.model_dump()
+    await db.funcionarios_rh.insert_one(funcionario_dict)
+    
+    funcionario_criado = await db.funcionarios_rh.find_one({"id": funcionario.id}, {"_id": 0})
+    return {"success": True, "funcionario": funcionario_criado}
+
+@api_router.get("/funcionarios/{funcionario_id}")
+async def obter_funcionario(funcionario_id: str, user: User = Depends(require_auth)):
+    """Obter detalhes completos de um funcionário"""
+    funcionario = await db.funcionarios_rh.find_one({"id": funcionario_id}, {"_id": 0})
+    if not funcionario:
+        raise HTTPException(status_code=404, detail="Funcionário não encontrado")
+    
+    # Buscar ficha individual se existir
+    if funcionario.get('ficha_individual_id'):
+        ficha = await db.fichas_individuais.find_one({"id": funcionario['ficha_individual_id']}, {"_id": 0})
+        funcionario['ficha_individual'] = ficha
+    
+    return funcionario
+
+@api_router.put("/funcionarios/{funcionario_id}")
+async def atualizar_funcionario(funcionario_id: str, funcionario: dict, user: User = Depends(require_auth)):
+    """Atualizar dados do funcionário"""
+    if user.role not in ['admin', 'rh']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    funcionario['updated_at'] = datetime.now(timezone.utc)
+    await db.funcionarios_rh.update_one({"id": funcionario_id}, {"$set": funcionario})
+    return {"success": True}
+
+# ===== FICHA INDIVIDUAL (FO06) =====
+@api_router.post("/fichas-individuais")
+async def criar_ficha_individual(ficha: FichaIndividual, user: User = Depends(require_auth)):
+    """Criar ficha individual do funcionário (FO06)"""
+    if user.role not in ['admin', 'rh']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    ficha_dict = ficha.model_dump()
+    await db.fichas_individuais.insert_one(ficha_dict)
+    
+    # Vincular ficha ao funcionário
+    await db.funcionarios_rh.update_one(
+        {"id": ficha.funcionario_id},
+        {"$set": {"ficha_individual_id": ficha.id}}
+    )
+    
+    ficha_criada = await db.fichas_individuais.find_one({"id": ficha.id}, {"_id": 0})
+    return {"success": True, "ficha": ficha_criada}
+
+@api_router.get("/fichas-individuais/{ficha_id}")
+async def obter_ficha_individual(ficha_id: str, user: User = Depends(require_auth)):
+    """Obter ficha individual completa"""
+    ficha = await db.fichas_individuais.find_one({"id": ficha_id}, {"_id": 0})
+    if not ficha:
+        raise HTTPException(status_code=404, detail="Ficha não encontrada")
+    return ficha
+
+@api_router.get("/fichas-individuais/funcionario/{funcionario_id}")
+async def obter_ficha_por_funcionario(funcionario_id: str, user: User = Depends(require_auth)):
+    """Obter ficha individual pelo ID do funcionário"""
+    ficha = await db.fichas_individuais.find_one({"funcionario_id": funcionario_id}, {"_id": 0})
+    if not ficha:
+        raise HTTPException(status_code=404, detail="Ficha não encontrada")
+    return ficha
+
+@api_router.put("/fichas-individuais/{ficha_id}")
+async def atualizar_ficha_individual(ficha_id: str, ficha: dict, user: User = Depends(require_auth)):
+    """Atualizar ficha individual"""
+    if user.role not in ['admin', 'rh']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    ficha['updated_at'] = datetime.now(timezone.utc)
+    await db.fichas_individuais.update_one({"id": ficha_id}, {"$set": ficha})
+    return {"success": True}
+
+@api_router.post("/fichas-individuais/{ficha_id}/historico")
+async def adicionar_historico(ficha_id: str, registro: RegistroHistorico, user: User = Depends(require_auth)):
+    """Adicionar registro ao histórico da ficha"""
+    if user.role not in ['admin', 'rh', 'diretoria']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    registro_dict = registro.model_dump()
+    await db.fichas_individuais.update_one(
+        {"id": ficha_id},
+        {"$push": {"historico_registros": registro_dict}, "$set": {"updated_at": datetime.now(timezone.utc)}}
+    )
+    return {"success": True, "registro": registro_dict}
+
+# ===== MÓDULOS DE TREINAMENTO =====
+@api_router.get("/modulos-treinamento")
+async def listar_modulos_treinamento(ativo: Optional[bool] = None, user: User = Depends(require_auth)):
+    """Listar módulos de treinamento disponíveis"""
+    filtro = {}
+    if ativo is not None:
+        filtro["ativo"] = ativo
+    
+    modulos = await db.modulos_treinamento.find(filtro, {"_id": 0}).to_list(1000)
+    return modulos
+
+@api_router.post("/modulos-treinamento")
+async def criar_modulo_treinamento(modulo: ModuloTreinamento, user: User = Depends(require_auth)):
+    """Criar novo módulo de treinamento"""
+    if user.role not in ['admin', 'rh']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    modulo_dict = modulo.model_dump()
+    await db.modulos_treinamento.insert_one(modulo_dict)
+    
+    modulo_criado = await db.modulos_treinamento.find_one({"id": modulo.id}, {"_id": 0})
+    return {"success": True, "modulo": modulo_criado}
+
+@api_router.put("/modulos-treinamento/{modulo_id}")
+async def atualizar_modulo_treinamento(modulo_id: str, modulo: dict, user: User = Depends(require_auth)):
+    """Atualizar módulo de treinamento"""
+    if user.role not in ['admin', 'rh']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    await db.modulos_treinamento.update_one({"id": modulo_id}, {"$set": modulo})
+    return {"success": True}
+
+# ===== TREINAMENTOS DE FUNCIONÁRIOS (FO08) =====
+@api_router.get("/treinamentos-funcionarios")
+async def listar_treinamentos_funcionarios(
+    funcionario_id: Optional[str] = None,
+    status: Optional[str] = None,
+    user: User = Depends(require_auth)
+):
+    """Listar treinamentos de funcionários"""
+    filtro = {}
+    if funcionario_id:
+        filtro["funcionario_id"] = funcionario_id
+    if status:
+        filtro["status"] = status
+    
+    treinamentos = await db.treinamentos_funcionarios.find(filtro, {"_id": 0}).sort("data_programada", -1).to_list(1000)
+    return treinamentos
+
+@api_router.post("/treinamentos-funcionarios")
+async def programar_treinamento(treinamento: TreinamentoFuncionario, user: User = Depends(require_auth)):
+    """Programar treinamento para funcionário"""
+    if user.role not in ['admin', 'rh']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    treinamento_dict = treinamento.model_dump()
+    await db.treinamentos_funcionarios.insert_one(treinamento_dict)
+    
+    treinamento_criado = await db.treinamentos_funcionarios.find_one({"id": treinamento.id}, {"_id": 0})
+    return {"success": True, "treinamento": treinamento_criado}
+
+@api_router.put("/treinamentos-funcionarios/{treinamento_id}/realizar")
+async def registrar_realizacao_treinamento(treinamento_id: str, dados: dict, user: User = Depends(require_auth)):
+    """Registrar realização de treinamento"""
+    if user.role not in ['admin', 'rh']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    update_data = {
+        "status": "realizado",
+        "data_realizada": dados.get("data_realizada"),
+        "instrutor": dados.get("instrutor"),
+        "carga_horaria_realizada": dados.get("carga_horaria_realizada"),
+        "local": dados.get("local"),
+        "tipo_realizacao": dados.get("tipo_realizacao"),
+        "certificado_url": dados.get("certificado_url"),
+        "certificado_numero": dados.get("certificado_numero"),
+        "updated_at": datetime.now(timezone.utc)
+    }
+    
+    await db.treinamentos_funcionarios.update_one({"id": treinamento_id}, {"$set": update_data})
+    return {"success": True}
+
+@api_router.put("/treinamentos-funcionarios/{treinamento_id}/reprogramar")
+async def reprogramar_treinamento(treinamento_id: str, dados: dict, user: User = Depends(require_auth)):
+    """Reprogramar treinamento"""
+    if user.role not in ['admin', 'rh']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    update_data = {
+        "status": "reprogramado",
+        "data_reprogramada": dados.get("data_reprogramada"),
+        "motivo_reprogramacao": dados.get("motivo_reprogramacao"),
+        "updated_at": datetime.now(timezone.utc)
+    }
+    
+    await db.treinamentos_funcionarios.update_one({"id": treinamento_id}, {"$set": update_data})
+    return {"success": True}
+
+# ===== AVALIAÇÃO DE EFICÁCIA =====
+@api_router.post("/avaliacoes-eficacia")
+async def avaliar_eficacia_treinamento(avaliacao: AvaliacaoEficaciaTreinamento, user: User = Depends(require_auth)):
+    """Avaliar eficácia de treinamento realizado"""
+    if user.role not in ['admin', 'rh', 'supervisor']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    avaliacao_dict = avaliacao.model_dump()
+    await db.avaliacoes_eficacia.insert_one(avaliacao_dict)
+    
+    # Se não foi eficaz e requer novo treinamento, criar registro
+    if avaliacao.requer_novo_treinamento:
+        treinamento_original = await db.treinamentos_funcionarios.find_one({"id": avaliacao.treinamento_id}, {"_id": 0})
+        if treinamento_original:
+            novo_treinamento = TreinamentoFuncionario(
+                funcionario_id=treinamento_original['funcionario_id'],
+                funcionario_nome=treinamento_original['funcionario_nome'],
+                modulo_treinamento_id=treinamento_original['modulo_treinamento_id'],
+                modulo_treinamento_nome=treinamento_original['modulo_treinamento_nome'],
+                status="programado",
+                data_programada=(datetime.now() + timedelta(days=30)).strftime("%Y-%m-%d")
+            )
+            novo_treinamento_dict = novo_treinamento.model_dump()
+            await db.treinamentos_funcionarios.insert_one(novo_treinamento_dict)
+            
+            # Atualizar avaliação com ID do novo treinamento
+            await db.avaliacoes_eficacia.update_one(
+                {"id": avaliacao.id},
+                {"$set": {"treinamento_reprogramado_id": novo_treinamento.id}}
+            )
+    
+    avaliacao_criada = await db.avaliacoes_eficacia.find_one({"id": avaliacao.id}, {"_id": 0})
+    return {"success": True, "avaliacao": avaliacao_criada}
+
+@api_router.get("/avaliacoes-eficacia/funcionario/{funcionario_id}")
+async def listar_avaliacoes_funcionario(funcionario_id: str, user: User = Depends(require_auth)):
+    """Listar avaliações de eficácia de um funcionário"""
+    avaliacoes = await db.avaliacoes_eficacia.find({"funcionario_id": funcionario_id}, {"_id": 0}).sort("data_avaliacao", -1).to_list(1000)
+    return avaliacoes
+
+# ===== CRONOGRAMA ANUAL (FO07) =====
+@api_router.get("/cronograma-treinamento")
+async def obter_cronograma_anual(ano: int, user: User = Depends(require_auth)):
+    """Obter cronograma anual de treinamentos"""
+    cronograma = await db.cronograma_treinamento.find({"ano": ano}, {"_id": 0}).sort("mes_previsto", 1).to_list(1000)
+    return cronograma
+
+@api_router.post("/cronograma-treinamento")
+async def adicionar_ao_cronograma(item: CronogramaAnualTreinamento, user: User = Depends(require_auth)):
+    """Adicionar item ao cronograma anual"""
+    if user.role not in ['admin', 'rh']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    item_dict = item.model_dump()
+    await db.cronograma_treinamento.insert_one(item_dict)
+    
+    item_criado = await db.cronograma_treinamento.find_one({"id": item.id}, {"_id": 0})
+    return {"success": True, "item": item_criado}
+
+# ===== NÍVEIS DE QUALIFICAÇÃO (FO27) =====
+@api_router.get("/niveis-qualificacao")
+async def listar_niveis_qualificacao(cargo_id: Optional[str] = None, user: User = Depends(require_auth)):
+    """Listar níveis de qualificação"""
+    filtro = {}
+    if cargo_id:
+        filtro["cargo_id"] = cargo_id
+    
+    niveis = await db.niveis_qualificacao.find(filtro, {"_id": 0}).sort("nivel", 1).to_list(1000)
+    return niveis
+
+@api_router.post("/niveis-qualificacao")
+async def criar_nivel_qualificacao(nivel: NivelQualificacao, user: User = Depends(require_auth)):
+    """Criar nível de qualificação"""
+    if user.role not in ['admin', 'rh']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    nivel_dict = nivel.model_dump()
+    await db.niveis_qualificacao.insert_one(nivel_dict)
+    
+    nivel_criado = await db.niveis_qualificacao.find_one({"id": nivel.id}, {"_id": 0})
+    return {"success": True, "nivel": nivel_criado}
+
+@api_router.post("/qualificacoes-funcionarios")
+async def atribuir_qualificacao(qualificacao: QualificacaoFuncionario, user: User = Depends(require_auth)):
+    """Atribuir nível de qualificação a funcionário"""
+    if user.role not in ['admin', 'rh', 'diretoria']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    qualificacao_dict = qualificacao.model_dump()
+    await db.qualificacoes_funcionarios.insert_one(qualificacao_dict)
+    
+    qualificacao_criada = await db.qualificacoes_funcionarios.find_one({"id": qualificacao.id}, {"_id": 0})
+    return {"success": True, "qualificacao": qualificacao_criada}
+
+# ===== AVALIAÇÕES ANUAIS =====
+@api_router.post("/avaliacoes-anuais")
+async def criar_avaliacao_anual(avaliacao: AvaliacaoAnual, user: User = Depends(require_auth)):
+    """Criar avaliação anual do funcionário"""
+    if user.role not in ['admin', 'rh', 'diretoria', 'supervisor']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    avaliacao_dict = avaliacao.model_dump()
+    await db.avaliacoes_anuais.insert_one(avaliacao_dict)
+    
+    # Atualizar ficha individual com data da última avaliação
+    ficha = await db.fichas_individuais.find_one({"funcionario_id": avaliacao.funcionario_id}, {"_id": 0})
+    if ficha:
+        proxima_avaliacao = (datetime.strptime(avaliacao.data_avaliacao, "%Y-%m-%d") + timedelta(days=365)).strftime("%Y-%m-%d")
+        await db.fichas_individuais.update_one(
+            {"id": ficha['id']},
+            {"$set": {
+                "ultima_avaliacao": avaliacao.data_avaliacao,
+                "proxima_avaliacao": proxima_avaliacao,
+                "updated_at": datetime.now(timezone.utc)
+            }}
+        )
+    
+    avaliacao_criada = await db.avaliacoes_anuais.find_one({"id": avaliacao.id}, {"_id": 0})
+    return {"success": True, "avaliacao": avaliacao_criada}
+
+@api_router.get("/avaliacoes-anuais/funcionario/{funcionario_id}")
+async def listar_avaliacoes_anuais(funcionario_id: str, user: User = Depends(require_auth)):
+    """Listar avaliações anuais de um funcionário"""
+    avaliacoes = await db.avaliacoes_anuais.find({"funcionario_id": funcionario_id}, {"_id": 0}).sort("ano", -1).to_list(1000)
+    return avaliacoes
+
+# ===== DASHBOARD RH =====
+@api_router.get("/dashboard-rh")
+async def dashboard_rh(user: User = Depends(require_auth)):
+    """Dashboard com indicadores de RH"""
+    if user.role not in ['admin', 'rh', 'diretoria']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    # Funcionários por situação
+    total_funcionarios = await db.funcionarios_rh.count_documents({})
+    ativos = await db.funcionarios_rh.count_documents({"situacao": "ativo"})
+    experiencia = await db.funcionarios_rh.count_documents({"situacao": "experiencia"})
+    
+    # Treinamentos pendentes
+    treinamentos_programados = await db.treinamentos_funcionarios.count_documents({"status": "programado"})
+    treinamentos_atrasados = await db.treinamentos_funcionarios.count_documents({
+        "status": "programado",
+        "data_programada": {"$lt": datetime.now().strftime("%Y-%m-%d")}
+    })
+    
+    # Avaliações próximas (próximos 30 dias)
+    data_limite = (datetime.now() + timedelta(days=30)).strftime("%Y-%m-%d")
+    avaliacoes_proximas = await db.fichas_individuais.count_documents({
+        "proxima_avaliacao": {"$lte": data_limite, "$gte": datetime.now().strftime("%Y-%m-%d")}
+    })
+    
+    # Funcionários por cargo
+    pipeline = [
+        {"$group": {"_id": "$dados_contratuais.cargo_nome", "count": {"$sum": 1}}},
+        {"$sort": {"count": -1}},
+        {"$limit": 10}
+    ]
+    funcionarios_por_cargo = await db.funcionarios_rh.aggregate(pipeline).to_list(10)
+    
+    return {
+        "resumo": {
+            "total_funcionarios": total_funcionarios,
+            "ativos": ativos,
+            "em_experiencia": experiencia
+        },
+        "treinamentos": {
+            "programados": treinamentos_programados,
+            "atrasados": treinamentos_atrasados
+        },
+        "avaliacoes_proximas": avaliacoes_proximas,
+        "distribuicao_cargos": funcionarios_por_cargo
+    }
+
 app.include_router(api_router)
 
 app.add_middleware(
