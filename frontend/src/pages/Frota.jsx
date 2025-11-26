@@ -98,7 +98,7 @@ const Frota = ({ user }) => {
     try {
       await axios.delete(`${API}/veiculos/${id}`);
       toast.success('Veículo excluído!');
-      carregarVeiculos();
+      carregarDados();
     } catch (error) {
       toast.error('Erro ao excluir veículo');
     }
