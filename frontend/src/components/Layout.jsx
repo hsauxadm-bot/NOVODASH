@@ -163,18 +163,6 @@ const Layout = ({ children, user, setUser }) => {
         ]
       },
       {
-        id: 'custeio',
-        name: 'Custeio, Despesas e Impostos',
-        icon: Wallet,
-        roles: ['admin', 'financeiro', 'supervisor', 'tecnico'],
-        items: [
-          { name: 'Abastecimentos', href: '/abastecimentos', icon: Fuel, roles: ['tecnico', 'admin', 'supervisor'] },
-          { name: 'Despesas de Viagem', href: '/despesas-viagem', icon: ReceiptText, roles: ['tecnico', 'admin', 'supervisor'] },
-          { name: 'Despesas e Impostos', href: '/despesas', icon: Receipt, roles: ['admin', 'financeiro', 'tecnico'] },
-          { name: 'Outras Despesas', href: '/outras-despesas', icon: CreditCard, roles: ['admin', 'financeiro'] },
-        ]
-      },
-      {
         id: 'rh',
         name: 'Recursos Humanos',
         icon: UsersRound,
