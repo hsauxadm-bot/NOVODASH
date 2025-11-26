@@ -89,7 +89,7 @@ const DashboardFrota = ({ user }) => {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">Em Manuten\u00e7\u00e3o</p>
+                <p className="text-sm text-slate-600">Em Manutenção</p>
                 <p className="text-3xl font-bold text-yellow-600">{stats?.manutencao || 0}</p>
               </div>
               <div className="bg-yellow-100 p-3 rounded-lg">
