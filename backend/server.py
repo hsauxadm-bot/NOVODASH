@@ -2036,6 +2036,55 @@ async def get_comprovante(
         "comprovante": despesa["comprovante_base64"]
     })
 
+@api_router.get("/despesas-campo/estatisticas")
+async def get_estatisticas_despesas(
+    user: User = Depends(require_auth)
+):
+    query = {}
+    
+    # Filtrar por usuário se não for admin/financeiro
+    if user.role not in [UserRole.admin, UserRole.financeiro]:
+        query["usuario_id"] = user.id
+    
+    # Buscar todas as despesas
+    despesas = await db.despesas_campo.find(query, {"_id": 0}).to_list(10000)
+    
+    # Calcular estatísticas
+    total_despesas = len(despesas)
+    total_valor = sum(d.get("valor", 0) for d in despesas)
+    
+    # Por status
+    pendentes = [d for d in despesas if d.get("status") == "pendente"]
+    aprovadas = [d for d in despesas if d.get("status") == "aprovada"]
+    rejeitadas = [d for d in despesas if d.get("status") == "rejeitada"]
+    
+    # Por tipo
+    por_tipo = {}
+    for d in despesas:
+        tipo = d.get("tipo", "outros")
+        if tipo not in por_tipo:
+            por_tipo[tipo] = {"count": 0, "total": 0}
+        por_tipo[tipo]["count"] += 1
+        por_tipo[tipo]["total"] += d.get("valor", 0)
+    
+    return JSONResponse({
+        "total_despesas": total_despesas,
+        "total_valor": total_valor,
+        "pendentes": {
+            "count": len(pendentes),
+            "total": sum(d.get("valor", 0) for d in pendentes)
+        },
+        "aprovadas": {
+            "count": len(aprovadas),
+            "total": sum(d.get("valor", 0) for d in aprovadas)
+        },
+        "rejeitadas": {
+            "count": len(rejeitadas),
+            "total": sum(d.get("valor", 0) for d in rejeitadas)
+        },
+        "por_tipo": por_tipo
+    })
+
 @api_router.patch("/despesas-campo/{despesa_id}/aprovar")
 async def aprovar_despesa(
     despesa_id: str,
