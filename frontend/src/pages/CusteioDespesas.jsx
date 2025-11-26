@@ -131,6 +131,7 @@ const CusteioDespesas = ({ user }) => {
     if (tipoSelecionado === 'combustivel') {
       calcularValorTotal();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formData.litros_abastecidos, formData.preco_litro]);
 
   const handleSubmit = async (e) => {
