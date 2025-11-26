@@ -155,7 +155,8 @@ class FleetManagementTester:
         response = self.admin_session.post(f"{BASE_URL}/veiculos", json=vehicle_data)
         
         if response.status_code == 200:
-            veiculo = response.json()
+            result = response.json()
+            veiculo = result.get('veiculo', {})
             self.veiculo_id = veiculo['id']
             print(f"✅ Test vehicle created successfully")
             print(f"   - ID: {self.veiculo_id}")
