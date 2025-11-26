@@ -128,7 +128,21 @@ const FuncionariosRH = ({ user }) => {
                     <p className="text-sm text-slate-600">{funcionario.dados_contratuais?.cargo_nome}</p>
                   </div>
                 </div>
-                {getSituacaoBadge(funcionario.situacao)}
+                <div className="flex flex-col gap-1">
+                  {getSituacaoBadge(funcionario.situacao)}
+                  {(() => {
+                    const equipe = getEquipeDoFuncionario(funcionario.id);
+                    return equipe ? (
+                      <Badge className="bg-orange-500 text-xs">
+                        Ocupado: {equipe.nome}
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline" className="bg-green-50 text-green-700 border-green-300 text-xs">
+                        Disponível
+                      </Badge>
+                    );
+                  })()}
+                </div>
               </div>
               
               <div className="space-y-2 text-sm">
