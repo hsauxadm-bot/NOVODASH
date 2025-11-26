@@ -2014,6 +2014,28 @@ class Receita(BaseModel):
     criado_por_id: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+@api_router.get("/despesas-campo/{despesa_id}/comprovante")
+async def get_comprovante(
+    despesa_id: str,
+    user: User = Depends(require_auth)
+):
+    despesa = await db.despesas_campo.find_one({"id": despesa_id}, {"_id": 0})
+    
+    if not despesa:
+        raise HTTPException(status_code=404, detail="Despesa não encontrada")
+    
+    # Verificar permissão
+    if user.role not in [UserRole.admin, UserRole.financeiro]:
+        if despesa.get("usuario_id") != user.id:
+            raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    if not despesa.get("comprovante_base64"):
+        raise HTTPException(status_code=404, detail="Comprovante não encontrado")
+    
+    return JSONResponse({
+        "comprovante": despesa["comprovante_base64"]
+    })
+
 @api_router.patch("/despesas-campo/{despesa_id}/aprovar")
 async def aprovar_despesa(
     despesa_id: str,
