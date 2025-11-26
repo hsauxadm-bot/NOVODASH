@@ -384,31 +384,67 @@ class TipoDespesaViagem(str, Enum):
     alimentacao = "alimentacao"
     hospedagem = "hospedagem"
     combustivel = "combustivel"
+    pedagio = "pedagio"
+    estacionamento = "estacionamento"
+    outros = "outros"
+
+class TipoCombustivel(str, Enum):
+    gasolina = "gasolina"
+    etanol = "etanol"
+    diesel = "diesel"
+    gnv = "gnv"
+
+class FormaPagamentoDespesa(str, Enum):
+    cartao_frota = "cartao_frota"
+    dinheiro = "dinheiro"
+    reembolso = "reembolso"
+    credito_empresa = "credito_empresa"
+    debito_empresa = "debito_empresa"
 
 class DespesaViagem(BaseModel):
+    """Despesa de viagem expandida"""
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    jornada_id: str
+    jornada_id: Optional[str] = None
+    viagem_id: Optional[str] = None  # Se vinculada a uma Viagem
     veiculo_id: str
+    veiculo_placa: Optional[str] = None
     motorista_id: str
     motorista_nome: str
     tipo: TipoDespesaViagem
     valor: float
     data: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    
     # Campos específicos para combustível
+    tipo_combustivel: Optional[TipoCombustivel] = None
     km_odometro: Optional[float] = None
     valor_por_litro: Optional[float] = None
     litros_abastecidos: Optional[float] = None
+    km_desde_ultimo_abastecimento: Optional[float] = None
+    consumo_calculado_km_l: Optional[float] = None  # Calculado automaticamente
+    posto_nome: Optional[str] = None
+    
     # Geolocalização
+    cidade: Optional[str] = None
+    uf: Optional[str] = None
     latitude: Optional[float] = None
     longitude: Optional[float] = None
     local: Optional[str] = None
-    # Comprovante
+    
+    # Pagamento
+    forma_pagamento: FormaPagamentoDespesa = FormaPagamentoDespesa.cartao_frota
+    
+    # Comprovante e observações
     comprovante_url: Optional[str] = None
+    numero_nota_fiscal: Optional[str] = None
     descricao: Optional[str] = None
+    
+    # Alertas
     alerta_extrapolacao: bool = False
     percentual_extrapolacao: Optional[float] = None
+    
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class SituacaoMulta(str, Enum):
     pendente = "pendente"
