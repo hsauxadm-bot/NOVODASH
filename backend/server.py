@@ -410,7 +410,14 @@ class DespesaViagem(BaseModel):
     percentual_extrapolacao: Optional[float] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+class SituacaoMulta(str, Enum):
+    pendente = "pendente"
+    paga = "paga"
+    em_recurso = "em_recurso"
+    cancelada = "cancelada"
+
 class Multa(BaseModel):
+    """Multa de trânsito expandida"""
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     veiculo_id: str
@@ -418,29 +425,119 @@ class Multa(BaseModel):
     motorista_id: str
     motorista_nome: str
     data_infracao: str
-    local: str
+    hora_infracao: Optional[str] = None
+    cidade: str
+    uf: str
+    local: str  # Endereço/rodovia
+    tipo_infracao: Optional[str] = None  # Velocidade, estacionamento, etc
     descricao_infracao: str
     valor: float
+    valor_com_desconto: Optional[float] = None
     pontos_cnh: Optional[int] = None
-    data_vencimento: Optional[str] = None
-    paga: bool = False
+    data_vencimento_com_desconto: Optional[str] = None
+    data_vencimento_final: Optional[str] = None
+    situacao: SituacaoMulta = SituacaoMulta.pendente
+    data_pagamento: Optional[str] = None
+    valor_pago: Optional[float] = None
+    comprovante_notificacao_url: Optional[str] = None
     comprovante_pagamento_url: Optional[str] = None
+    observacoes: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class TipoManutencao(str, Enum):
+    revisao_periodica = "revisao_periodica"
+    troca_oleo = "troca_oleo"
+    troca_filtros = "troca_filtros"
+    troca_pneus = "troca_pneus"
+    freios = "freios"
+    suspensao = "suspensao"
+    eletrica = "eletrica"
+    ar_condicionado = "ar_condicionado"
+    alinhamento_balanceamento = "alinhamento_balanceamento"
+    outros = "outros"
+
+class Oficina(BaseModel):
+    """Cadastro de oficinas"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    nome: str
+    tipo: str  # "interna" ou "externa"
+    cnpj: Optional[str] = None
+    telefone: Optional[str] = None
+    email: Optional[str] = None
+    endereco: Optional[str] = None
+    cidade: Optional[str] = None
+    uf: Optional[str] = None
+    especialidades: List[str] = []  # Ex: ["mecanica", "eletrica", "funilaria"]
+    ativa: bool = True
+    observacoes: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ItemManutencao(BaseModel):
+    """Item trocado/reparado em uma manutenção"""
+    model_config = ConfigDict(extra="ignore")
+    descricao: str
+    quantidade: int = 1
+    valor_unitario: Optional[float] = None
+    valor_total: Optional[float] = None
 
 class ManutencaoVeiculo(BaseModel):
+    """Manutenção de veículo expandida"""
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     veiculo_id: str
     veiculo_placa: str
-    tipo: str  # "troca_oleo", "filtros", "pneus", "revisao", "outros"
+    tipo: TipoManutencao
     descricao: str
-    km_realizada: float
-    data: str
-    valor: Optional[float] = None
-    oficina: Optional[str] = None
+    data_manutencao: str
+    km_veiculo: float
+    oficina_id: Optional[str] = None
+    oficina_nome: Optional[str] = None
+    valor_mao_obra: Optional[float] = None
+    valor_pecas: Optional[float] = None
+    valor_total: Optional[float] = None
+    itens_trocados: List[ItemManutencao] = []
     proxima_manutencao_km: Optional[float] = None
+    proxima_manutencao_data: Optional[str] = None
+    garantia_meses: Optional[int] = None
+    numero_nota_fiscal: Optional[str] = None
+    anexo_nota_fiscal_url: Optional[str] = None
     observacoes: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class Viagem(BaseModel):
+    """Viagem detalhada entre cidades vinculada a OS"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    veiculo_id: str
+    veiculo_placa: str
+    equipe_id: Optional[str] = None
+    equipe_nome: Optional[str] = None
+    motorista_id: str
+    motorista_nome: str
+    cidade_origem: str
+    cidade_destino: str
+    data_hora_saida: datetime
+    data_hora_retorno: Optional[datetime] = None
+    km_saida: float
+    km_chegada: Optional[float] = None
+    km_percorridos: Optional[float] = None
+    # Vinculação com ordens de serviço
+    ordens_servico_ids: List[str] = []
+    # Custos da viagem
+    valor_pedagios: Optional[float] = None
+    valor_combustivel: Optional[float] = None
+    valor_alimentacao: Optional[float] = None
+    valor_hospedagem: Optional[float] = None
+    valor_outros: Optional[float] = None
+    valor_total: Optional[float] = None
+    observacoes: Optional[str] = None
+    finalizada: bool = False
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class ConfiguracaoFrota(BaseModel):
     model_config = ConfigDict(extra="ignore")
