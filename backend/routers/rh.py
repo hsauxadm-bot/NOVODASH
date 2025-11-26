@@ -2,6 +2,7 @@
 Router de Recursos Humanos
 """
 from fastapi import APIRouter, HTTPException, Depends
+from fastapi.responses import StreamingResponse
 from typing import Optional
 from datetime import datetime, timezone
 
@@ -10,6 +11,7 @@ from models.rh import FuncionarioRH, CargoRH
 from models.auth import User
 from models.base import UserRole
 from dependencies import require_auth, require_role
+from utils.pdf_generator import gerar_ficha_funcionario
 
 router = APIRouter(prefix="/rh", tags=["rh"])
 
