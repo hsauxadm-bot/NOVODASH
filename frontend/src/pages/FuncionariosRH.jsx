@@ -11,24 +11,35 @@ const API_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:8001';
 
 const FuncionariosRH = ({ user }) => {
   const [funcionarios, setFuncionarios] = useState([]);
+  const [equipes, setEquipes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filtroSituacao, setFiltroSituacao] = useState('');
 
   useEffect(() => {
-    carregarFuncionarios();
+    carregarDados();
   }, []);
 
-  const carregarFuncionarios = async () => {
+  const carregarDados = async () => {
     try {
-      const response = await axios.get(`${API_URL}/api/rh/funcionarios`);
-      setFuncionarios(response.data);
+      const [funcResponse, equipesResponse] = await Promise.all([
+        axios.get(`${API_URL}/api/rh/funcionarios`),
+        axios.get(`${API_URL}/api/equipes`)
+      ]);
+      setFuncionarios(funcResponse.data);
+      setEquipes(equipesResponse.data);
     } catch (error) {
-      console.error('Erro ao carregar funcionários:', error);
-      toast.error('Erro ao carregar funcionários');
+      console.error('Erro ao carregar dados:', error);
+      toast.error('Erro ao carregar dados');
     } finally {
       setLoading(false);
     }
+  };
+
+  const getEquipeDoFuncionario = (funcionarioId) => {
+    return equipes.find(eq => 
+      eq.membros?.some(m => m.funcionario_id === funcionarioId)
+    );
   };
 
   const getSituacaoBadge = (situacao) => {
