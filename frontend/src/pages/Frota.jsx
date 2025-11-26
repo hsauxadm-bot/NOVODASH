@@ -258,7 +258,21 @@ const Frota = ({ user }) => {
                           <p className="text-sm text-slate-600">{veiculo.marca} {veiculo.modelo}</p>
                         </div>
                       </div>
-                      {getStatusBadge(veiculo.status)}
+                      <div className="flex flex-col gap-1 items-end">
+                        {getStatusBadge(veiculo.status)}
+                        {(() => {
+                          const equipe = getEquipeDoVeiculo(veiculo.id);
+                          return equipe ? (
+                            <Badge className="bg-orange-500 text-xs">
+                              Ocupado: {equipe.nome}
+                            </Badge>
+                          ) : (
+                            <Badge variant="outline" className="bg-green-50 text-green-700 border-green-300 text-xs">
+                              Disponível
+                            </Badge>
+                          );
+                        })()}
+                      </div>
                     </div>
                     <div className="space-y-2 text-sm text-slate-600">
                       <div className="flex justify-between">
