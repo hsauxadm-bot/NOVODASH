@@ -207,39 +207,26 @@ const CusteioDespesas = ({ user }) => {
       <div className="max-w-2xl mx-auto space-y-4 pb-6">
         
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl p-6 shadow-xl">
-          <div className="flex items-center justify-center">
-            <Receipt className="w-8 h-8 text-white mr-3" />
-            <h1 className="text-2xl md:text-3xl font-bold text-white text-center">
-              ESCOLHA O TIPO DE DESPESA
+        <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl p-4 shadow-xl">
+          <div className="flex items-center justify-center gap-3">
+            <Receipt className="w-6 h-6 md:w-8 md:h-8 text-white" />
+            <h1 className="text-xl md:text-2xl font-bold text-white text-center">
+              LANÇAR DESPESA
             </h1>
           </div>
         </div>
 
-        {/* Campo Equipe */}
-        <Card className="bg-slate-800 border-slate-700 shadow-xl">
-          <CardContent className="pt-6">
-            <div className="space-y-3">
-              <Label className="flex items-center text-slate-300 text-lg">
-                <Users className="w-5 h-5 mr-2 text-blue-400" />
+        {/* Campo Equipe - Somente leitura */}
+        <Card className="bg-slate-800 border-slate-700 shadow-lg">
+          <CardContent className="pt-4 pb-4">
+            <div className="space-y-2">
+              <Label className="flex items-center text-slate-300 text-sm">
+                <Users className="w-4 h-4 mr-2 text-blue-400" />
                 Equipe
               </Label>
-              <div className="relative">
-                <Select 
-                  value={formData.equipe_id} 
-                  onValueChange={(value) => setFormData({...formData, equipe_id: value})}
-                >
-                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white h-14 text-lg">
-                    <SelectValue placeholder="Selecione a equipe" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {equipes.map(equipe => (
-                      <SelectItem key={equipe.id} value={equipe.id}>
-                        {equipe.nome}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div className="bg-slate-700 border-2 border-slate-600 rounded-lg px-4 py-3 flex items-center justify-between">
+                <span className="text-white font-medium">{equipeUsuario.nome}</span>
+                <CheckCircle2 className="w-5 h-5 text-green-400" />
               </div>
             </div>
           </CardContent>
