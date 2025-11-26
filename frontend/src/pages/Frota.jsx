@@ -327,81 +327,250 @@ const Frota = ({ user }) => {
         </CardContent>
       </Card>
 
-      {/* Dialog de Cadastro */}
+      {/* Dialog de Cadastro Expandido */}
       <Dialog open={dialogAberto} onOpenChange={setDialogAberto}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Cadastrar Novo Veículo</DialogTitle>
           </DialogHeader>
           
-          <form onSubmit={handleCriarVeiculo} className="space-y-4">
-            <div>
-              <Label htmlFor="placa">Placa *</Label>
-              <Input
-                id="placa"
-                value={formData.placa}
-                onChange={(e) => setFormData({...formData, placa: e.target.value.toUpperCase()})}
-                placeholder="ABC-1234"
-                maxLength={8}
-                required
-              />
-            </div>
-            
-            <div>
-              <Label htmlFor="modelo">Modelo *</Label>
-              <Input
-                id="modelo"
-                value={formData.modelo}
-                onChange={(e) => setFormData({...formData, modelo: e.target.value})}
-                placeholder="Fiat Strada"
-                required
-              />
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="ano">Ano *</Label>
-                <Input
-                  id="ano"
-                  type="number"
-                  value={formData.ano}
-                  onChange={(e) => setFormData({...formData, ano: parseInt(e.target.value)})}
-                  min={1990}
-                  max={new Date().getFullYear() + 1}
-                  required
-                />
+          <form onSubmit={handleCriarVeiculo} className="space-y-6">
+            {/* Dados Gerais */}
+            <div className="space-y-4">
+              <h3 className="font-semibold text-lg border-b pb-2">Dados Gerais</h3>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="codigo_interno">Código Interno</Label>
+                  <Input
+                    id="codigo_interno"
+                    value={formData.codigo_interno}
+                    onChange={(e) => setFormData({...formData, codigo_interno: e.target.value})}
+                    placeholder="VEI-001"
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="tipo">Tipo de Veículo *</Label>
+                  <select
+                    id="tipo"
+                    value={formData.tipo}
+                    onChange={(e) => setFormData({...formData, tipo: e.target.value})}
+                    className="w-full p-2 border rounded-md"
+                    required
+                  >
+                    <option value="carro">Carro</option>
+                    <option value="moto">Moto</option>
+                    <option value="caminhonete">Caminhonete</option>
+                    <option value="furgao">Furgão</option>
+                    <option value="van">Van</option>
+                    <option value="caminhao">Caminhão</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <Label htmlFor="placa">Placa *</Label>
+                  <Input
+                    id="placa"
+                    value={formData.placa}
+                    onChange={(e) => setFormData({...formData, placa: e.target.value.toUpperCase()})}
+                    placeholder="ABC-1D23"
+                    maxLength={8}
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="renavam">RENAVAM</Label>
+                  <Input
+                    id="renavam"
+                    value={formData.renavam}
+                    onChange={(e) => setFormData({...formData, renavam: e.target.value})}
+                    placeholder="00000000000"
+                    maxLength={11}
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="chassi">Chassi</Label>
+                  <Input
+                    id="chassi"
+                    value={formData.chassi}
+                    onChange={(e) => setFormData({...formData, chassi: e.target.value.toUpperCase()})}
+                    placeholder="9BWZZZ377VT..."
+                    maxLength={17}
+                  />
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="marca">Marca *</Label>
+                  <Input
+                    id="marca"
+                    value={formData.marca}
+                    onChange={(e) => setFormData({...formData, marca: e.target.value})}
+                    placeholder="Fiat"
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="modelo">Modelo *</Label>
+                  <Input
+                    id="modelo"
+                    value={formData.modelo}
+                    onChange={(e) => setFormData({...formData, modelo: e.target.value})}
+                    placeholder="Strada Working"
+                    required
+                  />
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <Label htmlFor="ano_fabricacao">Ano Fabricação *</Label>
+                  <Input
+                    id="ano_fabricacao"
+                    type="number"
+                    value={formData.ano_fabricacao}
+                    onChange={(e) => setFormData({...formData, ano_fabricacao: parseInt(e.target.value)})}
+                    min={1990}
+                    max={new Date().getFullYear() + 1}
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="ano_modelo">Ano Modelo *</Label>
+                  <Input
+                    id="ano_modelo"
+                    type="number"
+                    value={formData.ano_modelo}
+                    onChange={(e) => setFormData({...formData, ano_modelo: parseInt(e.target.value)})}
+                    min={1990}
+                    max={new Date().getFullYear() + 2}
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="cor">Cor *</Label>
+                  <Input
+                    id="cor"
+                    value={formData.cor}
+                    onChange={(e) => setFormData({...formData, cor: e.target.value})}
+                    placeholder="Branco"
+                    required
+                  />
+                </div>
               </div>
               
               <div>
-                <Label htmlFor="cor">Cor *</Label>
-                <Input
-                  id="cor"
-                  value={formData.cor}
-                  onChange={(e) => setFormData({...formData, cor: e.target.value})}
-                  placeholder="Branco"
+                <Label htmlFor="categoria_uso">Categoria de Uso *</Label>
+                <select
+                  id="categoria_uso"
+                  value={formData.categoria_uso}
+                  onChange={(e) => setFormData({...formData, categoria_uso: e.target.value})}
+                  className="w-full p-2 border rounded-md"
                   required
-                />
+                >
+                  <option value="equipes_tecnicas">Equipes Técnicas</option>
+                  <option value="logistica">Logística</option>
+                  <option value="administrativo">Administrativo</option>
+                  <option value="diretoria">Diretoria</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Parâmetros de Controle */}
+            <div className="space-y-4">
+              <h3 className="font-semibold text-lg border-b pb-2">Parâmetros de Controle</h3>
+              
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <Label htmlFor="km_inicial">KM Inicial *</Label>
+                  <Input
+                    id="km_inicial"
+                    type="number"
+                    value={formData.km_inicial}
+                    onChange={(e) => setFormData({...formData, km_inicial: parseFloat(e.target.value)})}
+                    min={0}
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="intervalo_revisao_km">Revisão (km)</Label>
+                  <Input
+                    id="intervalo_revisao_km"
+                    type="number"
+                    value={formData.intervalo_revisao_km}
+                    onChange={(e) => setFormData({...formData, intervalo_revisao_km: parseInt(e.target.value)})}
+                    placeholder="10000"
+                  />
+                  <p className="text-xs text-slate-500 mt-1">A cada quantos km revisar</p>
+                </div>
+                
+                <div>
+                  <Label htmlFor="intervalo_revisao_meses">Revisão (meses)</Label>
+                  <Input
+                    id="intervalo_revisao_meses"
+                    type="number"
+                    value={formData.intervalo_revisao_meses}
+                    onChange={(e) => setFormData({...formData, intervalo_revisao_meses: parseInt(e.target.value)})}
+                    placeholder="6"
+                  />
+                  <p className="text-xs text-slate-500 mt-1">A cada quantos meses revisar</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Documentação */}
+            <div className="space-y-4">
+              <h3 className="font-semibold text-lg border-b pb-2">Documentação</h3>
+              
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <Label htmlFor="data_vencimento_ipva">Vencimento IPVA</Label>
+                  <Input
+                    id="data_vencimento_ipva"
+                    type="date"
+                    value={formData.data_vencimento_ipva}
+                    onChange={(e) => setFormData({...formData, data_vencimento_ipva: e.target.value})}
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="data_vencimento_licenciamento">Vencimento Licenciamento</Label>
+                  <Input
+                    id="data_vencimento_licenciamento"
+                    type="date"
+                    value={formData.data_vencimento_licenciamento}
+                    onChange={(e) => setFormData({...formData, data_vencimento_licenciamento: e.target.value})}
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="data_vencimento_seguro_obrigatorio">Vencimento Seguro Obrigatório</Label>
+                  <Input
+                    id="data_vencimento_seguro_obrigatorio"
+                    type="date"
+                    value={formData.data_vencimento_seguro_obrigatorio}
+                    onChange={(e) => setFormData({...formData, data_vencimento_seguro_obrigatorio: e.target.value})}
+                  />
+                </div>
               </div>
             </div>
             
-            <div>
-              <Label htmlFor="km_inicial">KM Inicial *</Label>
-              <Input
-                id="km_inicial"
-                type="number"
-                value={formData.km_inicial}
-                onChange={(e) => setFormData({...formData, km_inicial: parseFloat(e.target.value)})}
-                min={0}
-                required
-              />
-            </div>
-            
-            <div className="flex gap-2 pt-4">
+            <div className="flex gap-2 pt-4 border-t">
               <Button type="button" variant="outline" onClick={() => setDialogAberto(false)} className="flex-1">
                 Cancelar
               </Button>
               <Button type="submit" className="flex-1">
-                Cadastrar
+                Cadastrar Veículo
               </Button>
             </div>
           </form>
