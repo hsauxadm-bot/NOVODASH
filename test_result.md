@@ -491,6 +491,37 @@ frontend:
           - Recalcula percentual automaticamente
           - Aguardando teste via frontend
 
+  - task: "Sistema de Gestão de Equipes"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Equipes.jsx, /app/backend/routers/financeiro.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: |
+          🎯 INICIANDO TESTE COMPLETO DO SISTEMA DE GESTÃO DE EQUIPES
+          
+          ESCOPO DO TESTE SOLICITADO:
+          1. Login e navegação para "Gestão Administrativa" → "Equipes"
+          2. Verificar 3 equipes existentes com informações completas
+          3. Criar nova equipe "Equipe Teste 4" com dados específicos
+          4. Validar badges de disponibilidade de técnicos
+          5. Verificar contador de seleção e limitações
+          6. Confirmar persistência de dados após criação
+          
+          ENDPOINTS IDENTIFICADOS:
+          ✅ GET /api/equipes - Listar equipes
+          ✅ POST /api/equipes - Criar equipe
+          ✅ PUT /api/equipes/{id} - Atualizar equipe
+          ✅ DELETE /api/equipes/{id} - Deletar equipe
+          ✅ GET /api/rh/funcionarios - Listar funcionários
+          ✅ GET /api/veiculos - Listar veículos
+          
+          INICIANDO TESTES...
+
   - task: "Ordenação de Clientes"
     implemented: true
     working: true
