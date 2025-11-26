@@ -160,7 +160,7 @@ const DashboardFrota = ({ user }) => {
               <span className="font-semibold">{formatCurrency(stats?.consumo?.total_gasto)}</span>
             </div>
             <div className="flex justify-between items-center p-4 bg-green-50 rounded border-2 border-green-200">
-              <span className="font-semibold text-green-900">M\u00e9dia km/L</span>
+              <span className="font-semibold text-green-900">Média km/L</span>
               <div className="flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-green-600" />
                 <span className="font-bold text-xl text-green-900">{stats?.consumo?.media_km_l || 0} km/L</span>
