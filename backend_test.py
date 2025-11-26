@@ -80,26 +80,30 @@ class FleetManagementTester:
             print(f"⚠️  User creation failed (might already exist) - Status: {response.status_code}")
             return self.login_tecnico()  # Try to login instead
     
-    def update_client_add_os(self):
-        """Update client adding OS and data_prevista_inicio"""
-        print("\n📝 Updating client to add OS...")
+    def login_tecnico(self):
+        """Login as technical user"""
+        print("\n🔐 Testing technical user login...")
         
-        update_data = {
-            "os": "999999",
-            "data_prevista_inicio": "2025-12-31"
+        login_data = {
+            "email": TECNICO_EMAIL,
+            "password": TECNICO_PASSWORD
         }
         
-        response = self.session.put(f"{BASE_URL}/clientes/{self.test_client_id}", json=update_data)
+        response = self.tecnico_session.post(f"{BASE_URL}/auth/login", json=login_data)
         
         if response.status_code == 200:
-            client = response.json()
-            print(f"✅ Client updated successfully")
-            print(f"   - OS: {client.get('os', 'None')}")
-            print(f"   - Data Prevista Início: {client.get('data_prevista_inicio', 'None')}")
-            print(f"   - OS Activated: {client.get('os_ativada', False)}")
+            data = response.json()
+            self.tecnico_user_id = data['user']['id']
+            print(f"✅ Technical user login successful - User: {data['user']['name']} ({data['user']['role']})")
+            
+            # Extract session token from cookies
+            if 'session_token' in response.cookies:
+                self.tecnico_token = response.cookies['session_token']
+                print(f"✅ Technical user session token obtained")
+            
             return True
         else:
-            print(f"❌ Failed to update client - Status: {response.status_code}")
+            print(f"❌ Technical user login failed - Status: {response.status_code}")
             print(f"Response: {response.text}")
             return False
     
