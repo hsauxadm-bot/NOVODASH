@@ -1,0 +1,107 @@
+"""
+Router de Recursos Humanos
+"""
+from fastapi import APIRouter, HTTPException, Depends
+from typing import Optional
+from datetime import datetime, timezone
+
+from config import db
+from models.rh import FuncionarioRH, CargoRH
+from models.auth import User
+from models.base import UserRole
+from dependencies import require_auth, require_role
+
+router = APIRouter(prefix="/rh", tags=["rh"])
+
+
+@router.get("/cargos")
+async def listar_cargos(user: User = Depends(require_role([UserRole.admin, UserRole.rh]))):
+    """Listar todos os cargos"""
+    cargos = await db.cargos_rh.find({}, {"_id": 0}).to_list(1000)
+    return cargos
+
+
+@router.post("/cargos")
+async def criar_cargo(cargo: CargoRH, user: User = Depends(require_role([UserRole.admin, UserRole.rh]))):
+    """Criar novo cargo"""
+    cargo_dict = cargo.model_dump()
+    cargo_dict['created_at'] = cargo_dict['created_at'].isoformat()
+    await db.cargos_rh.insert_one(cargo_dict)
+    return {"success": True, "id": cargo_dict['id']}
+
+
+@router.put("/cargos/{cargo_id}")
+async def atualizar_cargo(cargo_id: str, cargo: dict, user: User = Depends(require_role([UserRole.admin, UserRole.rh]))):
+    """Atualizar cargo"""
+    await db.cargos_rh.update_one({"id": cargo_id}, {"$set": cargo})
+    return {"success": True}
+
+
+@router.delete("/cargos/{cargo_id}")
+async def deletar_cargo(cargo_id: str, user: User = Depends(require_role([UserRole.admin, UserRole.rh]))):
+    """Deletar cargo"""
+    await db.cargos_rh.delete_one({"id": cargo_id})
+    return {"success": True}
+
+
+@router.get("/funcionarios")
+async def listar_funcionarios(status: Optional[str] = None, user: User = Depends(require_role([UserRole.admin, UserRole.rh]))):
+    """Listar funcionarios"""
+    query = {}
+    if status:
+        query["status"] = status
+    funcionarios = await db.funcionarios_rh.find(query, {"_id": 0}).to_list(1000)
+    return funcionarios
+
+
+@router.post("/funcionarios")
+async def criar_funcionario(funcionario: FuncionarioRH, user: User = Depends(require_role([UserRole.admin, UserRole.rh]))):
+    """Cadastrar funcionario"""
+    existente = await db.funcionarios_rh.find_one({"cpf": funcionario.cpf}, {"_id": 0})
+    if existente:
+        raise HTTPException(status_code=400, detail="CPF ja cadastrado")
+    
+    funcionario_dict = funcionario.model_dump()
+    funcionario_dict['created_at'] = funcionario_dict['created_at'].isoformat()
+    funcionario_dict['updated_at'] = funcionario_dict['updated_at'].isoformat()
+    await db.funcionarios_rh.insert_one(funcionario_dict)
+    return {"success": True, "id": funcionario_dict['id']}
+
+
+@router.get("/funcionarios/{funcionario_id}")
+async def get_funcionario(funcionario_id: str, user: User = Depends(require_role([UserRole.admin, UserRole.rh]))):
+    """Obter detalhes do funcionario"""
+    funcionario = await db.funcionarios_rh.find_one({"id": funcionario_id}, {"_id": 0})
+    if not funcionario:
+        raise HTTPException(status_code=404, detail="Funcionario nao encontrado")
+    return funcionario
+
+
+@router.put("/funcionarios/{funcionario_id}")
+async def atualizar_funcionario(funcionario_id: str, funcionario: dict, user: User = Depends(require_role([UserRole.admin, UserRole.rh]))):
+    """Atualizar funcionario"""
+    funcionario['updated_at'] = datetime.now(timezone.utc).isoformat()
+    await db.funcionarios_rh.update_one({"id": funcionario_id}, {"$set": funcionario})
+    return {"success": True}
+
+
+@router.delete("/funcionarios/{funcionario_id}")
+async def deletar_funcionario(funcionario_id: str, user: User = Depends(require_role([UserRole.admin, UserRole.rh]))):
+    """Deletar funcionario"""
+    await db.funcionarios_rh.delete_one({"id": funcionario_id})
+    return {"success": True}
+
+
+@router.get("/dashboard")
+async def dashboard_rh(user: User = Depends(require_role([UserRole.admin, UserRole.rh]))):
+    """Dashboard de RH com estatisticas"""
+    total_funcionarios = await db.funcionarios_rh.count_documents({"status": "ativo"})
+    total_cargos = await db.cargos_rh.count_documents({"ativo": True})
+    funcionarios = await db.funcionarios_rh.find({"status": "ativo"}, {"_id": 0}).to_list(10000)
+    folha_salarial = sum(f.get('salario', 0) for f in funcionarios)
+    
+    return {
+        "total_funcionarios": total_funcionarios,
+        "total_cargos": total_cargos,
+        "folha_salarial": folha_salarial
+    }
