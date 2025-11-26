@@ -53,57 +53,32 @@ class FleetManagementTester:
             print(f"Response: {response.text}")
             return False
     
-    def create_test_client_without_os(self):
-        """Create a test client without OS or stages (simulating pre-registered client)"""
-        print("\n📝 Creating test client without OS...")
+    def create_tecnico_user(self):
+        """FLUXO 1: Create technical user"""
+        print("\n👤 FLUXO 1: Creating technical user...")
         
-        client_data = {
-            "nome": "Cliente Teste Pre-Cadastrado",
-            "telefone": "(11) 99999-9999",
-            "tipo": "comercial",
-            "email": "teste@cliente.com"
+        user_data = {
+            "email": TECNICO_EMAIL,
+            "password": TECNICO_PASSWORD,
+            "name": "João Técnico",
+            "role": "tecnico"
         }
         
-        response = self.session.post(f"{BASE_URL}/clientes", json=client_data)
+        response = self.admin_session.post(f"{BASE_URL}/users/register", json=user_data)
         
         if response.status_code == 200:
-            client = response.json()
-            self.test_client_id = client['id']
-            print(f"✅ Client created successfully - ID: {self.test_client_id}")
-            print(f"   - Name: {client['nome']}")
-            print(f"   - Client Number: {client.get('numero_cliente', 'N/A')}")
-            print(f"   - OS: {client.get('os', 'None')}")
-            print(f"   - OS Activated: {client.get('os_ativada', False)}")
-            print(f"   - Stages: {len(client.get('etapas', []))} stages")
-            
-            # Now remove etapas to simulate a pre-registered client
-            print("📝 Removing stages to simulate pre-registered client...")
-            update_data = {
-                "etapas": None
-            }
-            
-            response = self.session.put(f"{BASE_URL}/clientes/{self.test_client_id}", json=update_data)
-            if response.status_code == 200:
-                print("✅ Stages removed - client is now pre-registered")
-                
-                # Verify the client now has no etapas
-                clients_response = self.session.get(f"{BASE_URL}/clientes")
-                if clients_response.status_code == 200:
-                    clients = clients_response.json()
-                    for c in clients:
-                        if c.get('id') == self.test_client_id:
-                            etapas = c.get('etapas', [])
-                            print(f"   - Verified: Client now has {len(etapas) if etapas else 0} stages")
-                            break
-                
-                return True
-            else:
-                print(f"❌ Failed to remove stages - Status: {response.status_code}")
-                return False
+            user = response.json()
+            self.tecnico_user_id = user['user']['id']
+            print(f"✅ Technical user created successfully")
+            print(f"   - Name: {user['user']['name']}")
+            print(f"   - Email: {user['user']['email']}")
+            print(f"   - Role: {user['user']['role']}")
+            print(f"   - ID: {self.tecnico_user_id}")
+            return True
         else:
-            print(f"❌ Failed to create client - Status: {response.status_code}")
-            print(f"Response: {response.text}")
-            return False
+            # User might already exist, try to login
+            print(f"⚠️  User creation failed (might already exist) - Status: {response.status_code}")
+            return self.login_tecnico()  # Try to login instead
     
     def update_client_add_os(self):
         """Update client adding OS and data_prevista_inicio"""
