@@ -15,7 +15,8 @@ import {
   Settings,
   Building2,
   Truck,
-  MapPin
+  MapPin,
+  DollarSign
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
