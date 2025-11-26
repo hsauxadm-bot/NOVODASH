@@ -252,6 +252,161 @@ class Lead(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
+# ========== GESTÃO DE FROTA - MODELS ==========
+
+class StatusVeiculo(str, Enum):
+    disponivel = "disponivel"
+    em_uso = "em_uso"
+    manutencao = "manutencao"
+    inativo = "inativo"
+
+class Veiculo(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    placa: str
+    modelo: str
+    ano: int
+    cor: str
+    km_inicial: float
+    km_atual: float = 0.0
+    km_troca_oleo: float = 10000.0  # A cada 10.000 km
+    km_ultima_troca_oleo: float = 0.0
+    km_proxima_troca_oleo: float = 10000.0
+    km_pneus_dianteiros: float = 0.0
+    km_pneus_traseiros: float = 0.0
+    motorista_atual_id: Optional[str] = None
+    motorista_atual_nome: Optional[str] = None
+    status: StatusVeiculo = StatusVeiculo.disponivel
+    jornada_ativa_id: Optional[str] = None
+    tem_alerta: bool = False
+    alerta_tipo: Optional[str] = None  # "manutencao", "multa", "licenciamento", "ocorrencia"
+    alerta_descricao: Optional[str] = None
+    data_vencimento_licenciamento: Optional[str] = None
+    licenciamento_pago: bool = False
+    comprovante_licenciamento_url: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ChecklistJornada(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    calibracao_pneus: bool
+    nivel_agua_radiador: bool
+    nivel_oleo: bool
+    farois_lanternas: bool
+    km_inicial: float
+    observacoes: Optional[str] = None
+
+class Jornada(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    veiculo_id: str
+    veiculo_placa: str
+    motorista_id: str
+    motorista_nome: str
+    data_inicio: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    data_fim: Optional[datetime] = None
+    km_inicial: float
+    km_final: Optional[float] = None
+    km_rodados: Optional[float] = None
+    checklist_inicio: ChecklistJornada
+    ocorrencias: Optional[str] = None
+    tem_ocorrencia_anormal: bool = False
+    ativa: bool = True
+    localizacoes: List[dict] = []  # [{lat, lng, timestamp}]
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class TipoDespesaViagem(str, Enum):
+    alimentacao = "alimentacao"
+    hospedagem = "hospedagem"
+    combustivel = "combustivel"
+
+class DespesaViagem(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    jornada_id: str
+    veiculo_id: str
+    motorista_id: str
+    motorista_nome: str
+    tipo: TipoDespesaViagem
+    valor: float
+    data: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    # Campos específicos para combustível
+    km_odometro: Optional[float] = None
+    valor_por_litro: Optional[float] = None
+    litros_abastecidos: Optional[float] = None
+    # Geolocalização
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    local: Optional[str] = None
+    # Comprovante
+    comprovante_url: Optional[str] = None
+    descricao: Optional[str] = None
+    alerta_extrapolacao: bool = False
+    percentual_extrapolacao: Optional[float] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class Multa(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    veiculo_id: str
+    veiculo_placa: str
+    motorista_id: str
+    motorista_nome: str
+    data_infracao: str
+    local: str
+    descricao_infracao: str
+    valor: float
+    pontos_cnh: Optional[int] = None
+    data_vencimento: Optional[str] = None
+    paga: bool = False
+    comprovante_pagamento_url: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ManutencaoVeiculo(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    veiculo_id: str
+    veiculo_placa: str
+    tipo: str  # "troca_oleo", "filtros", "pneus", "revisao", "outros"
+    descricao: str
+    km_realizada: float
+    data: str
+    valor: Optional[float] = None
+    oficina: Optional[str] = None
+    proxima_manutencao_km: Optional[float] = None
+    observacoes: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ConfiguracaoFrota(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default="config_frota")
+    limite_alimentacao: float = 50.0  # R$ por refeição
+    limite_hospedagem: float = 200.0  # R$ por diária
+    km_por_litro_esperado: float = 10.0  # km/l médio esperado
+    alerta_extrapolacao_percentual: float = 10.0  # %
+    km_troca_oleo: float = 10000.0
+    km_alerta_troca_oleo: float = 1000.0  # Avisar 1000km antes
+    dias_alerta_licenciamento: int = 30
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class CNH(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    numero: str
+    categoria: str  # "A", "B", "AB", "C", "D", "E", etc
+    validade: str
+    foto_url: Optional[str] = None
+
+class Funcionario(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str  # Vincula ao usuário do sistema
+    nome: str
+    email: str
+    funcao: str  # "Supervisor", "Gestor", "Tecnico Mecanico", "Auxiliar Mecanico"
+    habilitado_motorista: bool = False
+    cnh: Optional[CNH] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
 # ========== AUTH HELPERS ==========
 
 async def get_current_user(session_token: Optional[str] = Cookie(None), authorization: Optional[str] = Header(None)) -> Optional[User]:
