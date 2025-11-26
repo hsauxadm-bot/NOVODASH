@@ -11,19 +11,29 @@ from models.base import UserRole
 
 
 async def require_auth(session_token: Optional[str] = Cookie(None)) -> User:
-    """Requer autenticação via cookie JWT"""
+    """Requer autenticação via session token (UUID)"""
     if not session_token:
         raise HTTPException(status_code=401, detail="Not authenticated")
     
     try:
-        # Decode JWT
-        payload = jwt.decode(session_token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
-        user_id = payload.get("user_id")
+        # Find session in database
+        session_doc = await db.user_sessions.find_one({"session_token": session_token}, {"_id": 0})
         
-        if not user_id:
-            raise HTTPException(status_code=401, detail="Invalid token")
+        if not session_doc:
+            raise HTTPException(status_code=401, detail="Invalid session")
+        
+        # Check if session expired
+        expires_at = session_doc.get('expires_at')
+        if isinstance(expires_at, str):
+            expires_at = datetime.fromisoformat(expires_at)
+        
+        if expires_at < datetime.now(timezone.utc):
+            # Delete expired session
+            await db.user_sessions.delete_one({"session_token": session_token})
+            raise HTTPException(status_code=401, detail="Session expired")
         
         # Get user from database
+        user_id = session_doc.get('user_id')
         user_doc = await db.users.find_one({"id": user_id}, {"_id": 0})
         
         if not user_doc:
@@ -35,10 +45,10 @@ async def require_auth(session_token: Optional[str] = Cookie(None)) -> User:
         
         return User(**user_doc)
         
-    except jwt.ExpiredSignatureError:
-        raise HTTPException(status_code=401, detail="Token expired")
-    except jwt.InvalidTokenError:
-        raise HTTPException(status_code=401, detail="Invalid token")
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=401, detail=f"Authentication failed: {str(e)}")
 
 
 def require_role(allowed_roles: List[UserRole]):
