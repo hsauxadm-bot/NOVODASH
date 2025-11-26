@@ -407,6 +407,311 @@ class Funcionario(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
+
+# ========== GESTÃO DE RH - MODELS ==========
+
+# FO05 - Descrição de Cargo
+class RequisitosBIP(BaseModel):
+    """Requisitos específicos do Programa BIP (RE01 - Tabela E.1 e E.2)"""
+    model_config = ConfigDict(extra="ignore")
+    codigo: str  # Ex: "E.1.1", "E.2.3"
+    descricao: str
+    obrigatorio: bool = True
+
+class CompetenciaCargo(BaseModel):
+    """Competências técnicas ou comportamentais do cargo"""
+    model_config = ConfigDict(extra="ignore")
+    tipo: str  # "tecnica" ou "comportamental"
+    descricao: str
+    nivel_requerido: str  # "basico", "intermediario", "avancado"
+
+class DescricaoCargo(BaseModel):
+    """FO05 - Descrição de Cargo"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    codigo: str  # Ex: "DC-001"
+    nome: str
+    area_setor: str
+    versao: str = "1.0"
+    data_versao: str
+    # Requisitos mínimos
+    escolaridade_minima: str
+    experiencia_minima: str  # Em anos ou descrição
+    cursos_obrigatorios: List[str] = []
+    # Competências
+    competencias_tecnicas: List[CompetenciaCargo] = []
+    competencias_comportamentais: List[CompetenciaCargo] = []
+    # Requisitos BIP
+    requisitos_bip: List[RequisitosBIP] = []
+    # Descrição das atividades
+    atribuicoes: str
+    responsabilidades: str
+    condicoes_trabalho: Optional[str] = None
+    ativo: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# Documentos e Certificados
+class DocumentoFuncionario(BaseModel):
+    """Documentos comprobatórios do funcionário"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    tipo: str  # "certificado", "historico", "experiencia", "cnh", "ctps", "rg", "cpf"
+    descricao: str
+    url_arquivo: str
+    original_com_funcionario: bool = True
+    copia_arquivada: bool = True
+    data_emissao: Optional[str] = None
+    data_validade: Optional[str] = None
+    observacoes: Optional[str] = None
+    uploaded_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# FO06 - Ficha Individual
+class ResultadoEntrevista(BaseModel):
+    """Resultado da entrevista de admissão"""
+    model_config = ConfigDict(extra="ignore")
+    data_entrevista: str
+    entrevistador: str  # Nome do responsável
+    resultado: str  # "apto", "inapto", "apto_com_capacitacao"
+    resumo_entrevista: str
+    competencias_avaliadas: List[dict] = []  # [{competencia, nivel_apresentado, atende}]
+    lacunas_identificadas: List[str] = []  # Competências que precisam desenvolvimento
+    parecer_diretoria: str
+    aprovado_diretoria: bool = False
+    data_aprovacao: Optional[str] = None
+
+class ChecklistIntegracao(BaseModel):
+    """Checklist de integração do novo funcionário"""
+    model_config = ConfigDict(extra="ignore")
+    data_integracao: str
+    responsavel_integracao: str
+    apresentacao_empresa: bool = False
+    atribuicoes_operacionais: bool = False
+    sistema_gestao_qualidade: bool = False
+    politicas_internas: bool = False
+    seguranca_trabalho: bool = False
+    observacoes: Optional[str] = None
+
+class RegistroHistorico(BaseModel):
+    """Registro de eventos no histórico do funcionário"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    data: str
+    tipo: str  # "promocao", "transferencia", "avaliacao", "advertencia", "elogio", "alteracao_salario"
+    descricao: str
+    responsavel: str
+    observacoes: Optional[str] = None
+
+class FichaIndividual(BaseModel):
+    """FO06 - Ficha Individual do Funcionário"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    funcionario_id: str
+    cargo_id: str
+    cargo_nome: str
+    cargo_versao: str
+    # Resultado da seleção
+    resultado_entrevista: ResultadoEntrevista
+    # Integração
+    checklist_integracao: ChecklistIntegracao
+    # Documentos verificados
+    documentos_verificados: List[DocumentoFuncionario] = []
+    # Histórico
+    historico_registros: List[RegistroHistorico] = []
+    # Avaliações anuais
+    ultima_avaliacao: Optional[str] = None
+    proxima_avaliacao: Optional[str] = None
+    # Controle IT02
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# FO08 - Programa de Capacitação
+class ModuloTreinamento(BaseModel):
+    """Módulo individual de treinamento"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    nome: str
+    tipo: str  # "interno", "externo"
+    carga_horaria: int  # Em horas
+    instrutor: Optional[str] = None
+    objetivo: str
+    conteudo_programatico: str
+    publico_alvo: str  # Cargos ou áreas
+    periodicidade: Optional[str] = None  # "anual", "semestral", "unico"
+    ativo: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class TreinamentoFuncionario(BaseModel):
+    """Vínculo entre funcionário e treinamento"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    funcionario_id: str
+    funcionario_nome: str
+    modulo_treinamento_id: str
+    modulo_treinamento_nome: str
+    # Status e datas
+    status: str  # "programado", "realizado", "reprogramado", "cancelado"
+    data_programada: str
+    data_realizada: Optional[str] = None
+    data_reprogramada: Optional[str] = None
+    motivo_reprogramacao: Optional[str] = None
+    # Realização
+    instrutor: Optional[str] = None
+    carga_horaria_realizada: Optional[int] = None
+    local: Optional[str] = None
+    tipo_realizacao: Optional[str] = None  # "presencial", "online", "hibrido"
+    # Certificado
+    certificado_url: Optional[str] = None
+    certificado_numero: Optional[str] = None
+    # Controle IT02
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class AvaliacaoEficaciaTreinamento(BaseModel):
+    """Avaliação da eficácia do treinamento"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    treinamento_id: str
+    funcionario_id: str
+    avaliador: str
+    data_avaliacao: str
+    # Avaliação
+    resultado: str  # "eficaz", "parcialmente_eficaz", "nao_eficaz"
+    criterios_avaliacao: List[dict] = []  # [{criterio, nota, observacao}]
+    pontos_fortes: Optional[str] = None
+    pontos_melhoria: Optional[str] = None
+    aplicacao_pratica: bool = False
+    # Ações
+    requer_novo_treinamento: bool = False
+    treinamento_reprogramado_id: Optional[str] = None
+    observacoes: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# FO07 - Cronograma Anual de Treinamento
+class CronogramaAnualTreinamento(BaseModel):
+    """Cronograma orientativo anual de treinamentos"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    ano: int
+    modulo_treinamento_id: str
+    modulo_treinamento_nome: str
+    # Planejamento
+    mes_previsto: int  # 1 a 12
+    semana_prevista: Optional[int] = None
+    publico_alvo: str
+    numero_vagas: Optional[int] = None
+    # Status
+    status: str  # "planejado", "confirmado", "realizado", "cancelado"
+    observacoes: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# FO27 - Níveis de Qualificação
+class NivelQualificacao(BaseModel):
+    """FO27 - Níveis de qualificação por função/área técnica"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    cargo_id: str
+    cargo_nome: str
+    area_tecnica: str
+    # Níveis (exemplo: 1-Trainee, 2-Junior, 3-Pleno, 4-Senior, 5-Especialista)
+    nivel: int
+    nivel_nome: str
+    descricao: str
+    requisitos: List[str] = []
+    competencias_requeridas: List[str] = []
+    tempo_minimo_funcao: Optional[int] = None  # Em meses
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class QualificacaoFuncionario(BaseModel):
+    """Vínculo entre funcionário e nível de qualificação"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    funcionario_id: str
+    nivel_qualificacao_id: str
+    data_obtencao: str
+    avaliador: str
+    observacoes: Optional[str] = None
+    ativo: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# Entidade Principal - Funcionário (expandida)
+class DadosContratuais(BaseModel):
+    """Dados contratuais do funcionário"""
+    model_config = ConfigDict(extra="ignore")
+    data_admissao: str
+    tipo_contrato: str  # "CLT", "PJ", "Temporario", "Estagio"
+    jornada_trabalho: str  # Ex: "44h semanais"
+    turno: str  # "manha", "tarde", "noite", "integral"
+    salario: float
+    cargo_id: str
+    cargo_nome: str
+    area_setor: str
+    data_termino_experiencia: Optional[str] = None
+    data_efetivacao: Optional[str] = None
+
+class FuncionarioRH(BaseModel):
+    """Funcionário - Entidade principal do RH"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    # Dados pessoais
+    nome_completo: str
+    cpf: str
+    rg: str
+    data_nascimento: str
+    estado_civil: str
+    genero: Optional[str] = None
+    # Contatos
+    telefone: str
+    email: str
+    endereco_completo: str
+    cidade: str
+    estado: str
+    cep: str
+    # Dados contratuais
+    dados_contratuais: DadosContratuais
+    # Situação
+    situacao: str  # "ativo", "desligado", "ferias", "afastado", "experiencia"
+    data_desligamento: Optional[str] = None
+    motivo_desligamento: Optional[str] = None
+    # Relacionamentos
+    ficha_individual_id: Optional[str] = None
+    user_id: Optional[str] = None  # Vincula com usuário do sistema se aplicável
+    # CNH (para motoristas)
+    habilitado_motorista: bool = False
+    cnh_numero: Optional[str] = None
+    cnh_categoria: Optional[str] = None
+    cnh_validade: Optional[str] = None
+    cnh_foto_url: Optional[str] = None
+    # Controle IT02
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# Avaliação Anual
+class AvaliacaoAnual(BaseModel):
+    """Avaliação anual do funcionário"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    funcionario_id: str
+    ano: int
+    data_avaliacao: str
+    avaliador: str
+    # Critérios de avaliação
+    criterios: List[dict] = []  # [{criterio, nota, peso, observacao}]
+    nota_final: float
+    # Feedback
+    pontos_fortes: str
+    pontos_desenvolvimento: str
+    metas_proxima_avaliacao: List[str] = []
+    # Plano de desenvolvimento
+    treinamentos_recomendados: List[str] = []
+    # Decisões
+    aprovado_promocao: bool = False
+    reajuste_salarial: bool = False
+    percentual_reajuste: Optional[float] = None
+    observacoes: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
 # ========== AUTH HELPERS ==========
 
 async def get_current_user(session_token: Optional[str] = Cookie(None), authorization: Optional[str] = Header(None)) -> Optional[User]:
