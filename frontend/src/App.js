@@ -32,6 +32,7 @@ import NovoFuncionarioRH from '@/pages/NovoFuncionarioRH';
 import Oficinas from '@/pages/Oficinas';
 import Abastecimentos from '@/pages/Abastecimentos';
 import Viagens from '@/pages/Viagens';
+import Manutencoes from '@/pages/Manutencoes';
 import OutrasDespesas from '@/pages/OutrasDespesas';
 import Treinamentos from '@/pages/Treinamentos';
 import Inventario from '@/pages/Inventario';
