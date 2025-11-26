@@ -147,7 +147,7 @@ const DashboardFrota = ({ user }) => {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Fuel className="w-5 h-5" />
-              Consumo de Combust\u00edvel
+              Consumo de Combustível
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
