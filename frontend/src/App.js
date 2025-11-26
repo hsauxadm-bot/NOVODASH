@@ -21,6 +21,7 @@ import Leads from '@/pages/Leads';
 import Orcamentos from '@/pages/Orcamentos';
 import DashboardObras from '@/pages/DashboardObras';
 import Frota from '@/pages/Frota';
+import DashboardFrota from '@/pages/DashboardFrota';
 import Jornadas from '@/pages/Jornadas';
 import DespesasViagem from '@/pages/DespesasViagem';
 import VeiculoDetalhes from '@/pages/VeiculoDetalhes';
