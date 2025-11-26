@@ -2302,7 +2302,7 @@ async def criar_veiculo(veiculo: Veiculo, user: User = Depends(require_auth)):
         raise HTTPException(status_code=403, detail="Sem permissão")
     
     # Verificar se placa já existe
-    existente = await db.veiculos.find_one({"placa": veiculo.placa})
+    existente = await db.veiculos.find_one({"placa": veiculo.placa}, {"_id": 0})
     if existente:
         raise HTTPException(status_code=400, detail="Placa já cadastrada")
     
@@ -2321,8 +2321,13 @@ async def criar_veiculo(veiculo: Veiculo, user: User = Depends(require_auth)):
         ano_atual = datetime.now().year
         veiculo_dict['data_vencimento_licenciamento'] = f"{ano_atual}-{mes_licenciamento:02d}-28"
     
-    await db.veiculos.insert_one(veiculo_dict)
-    return {"success": True, "veiculo": veiculo_dict}
+    # Inserir no banco (isso adiciona _id automaticamente)
+    result = await db.veiculos.insert_one(veiculo_dict.copy())
+    
+    # Buscar o documento inserido sem o _id
+    veiculo_criado = await db.veiculos.find_one({"id": veiculo_dict['id']}, {"_id": 0})
+    
+    return {"success": True, "veiculo": veiculo_criado}
 
 @api_router.put("/veiculos/{veiculo_id}")
 async def atualizar_veiculo(veiculo_id: str, veiculo: dict, user: User = Depends(require_auth)):
