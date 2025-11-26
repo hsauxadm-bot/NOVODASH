@@ -156,7 +156,9 @@ const Layout = ({ children, user, setUser }) => {
         items: [
           { name: 'Dashboard Frota', href: '/frota/dashboard', icon: LayoutDashboard, roles: ['admin', 'supervisor'] },
           { name: 'Veículos', href: '/frota', icon: Truck, roles: ['admin', 'supervisor'] },
-          { name: 'Oficinas', href: '/oficinas', icon: Wrench, roles: ['admin', 'supervisor'] },
+          { name: 'Oficinas', href: '/oficinas', icon: Building2, roles: ['admin', 'supervisor'] },
+          { name: 'Manutenções', href: '/manutencoes', icon: Wrench, roles: ['admin', 'supervisor'] },
+          { name: 'Abastecimentos', href: '/abastecimentos', icon: Fuel, roles: ['admin', 'supervisor', 'tecnico'] },
           { name: 'Multas', href: '/multas', icon: AlertCircle, roles: ['admin', 'supervisor'] },
           { name: 'Jornadas', href: '/jornadas', icon: MapPin, roles: ['tecnico', 'admin', 'supervisor'] },
           { name: 'Viagens', href: '/viagens', icon: Route, roles: ['admin', 'supervisor', 'tecnico'] },
