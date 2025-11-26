@@ -84,6 +84,7 @@ function App() {
                     <Route path="/orcamentos" element={<Orcamentos />} />
                     <Route path="/dashboard-obras" element={<DashboardObras user={user} />} />
                     <Route path="/frota" element={<Frota user={user} />} />
+                    <Route path="/veiculo/:id" element={<VeiculoDetalhes user={user} />} />
                     <Route path="/jornadas" element={<Jornadas user={user} />} />
                     <Route path="/despesas-viagem" element={<DespesasViagem user={user} />} />
                   </Routes>
