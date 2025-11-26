@@ -79,43 +79,50 @@ const CusteioDespesas = ({ user }) => {
       id: 'alimentacao',
       nome: 'Alimentação',
       icon: Utensils,
-      cor: 'from-orange-400 to-orange-600',
-      corTexto: 'text-orange-600'
+      cor: 'from-orange-500 to-orange-600',
     },
     {
       id: 'hospedagem',
       nome: 'Hospedagem',
       icon: Hotel,
-      cor: 'from-purple-400 to-purple-600',
-      corTexto: 'text-purple-600'
+      cor: 'from-purple-500 to-purple-600',
     },
     {
       id: 'combustivel',
       nome: 'Combustível',
       icon: Fuel,
-      cor: 'from-red-400 to-red-600',
-      corTexto: 'text-red-600'
+      cor: 'from-red-500 to-red-600',
     },
     {
       id: 'outras',
       nome: 'Outras',
       icon: MoreHorizontal,
-      cor: 'from-gray-400 to-gray-600',
-      corTexto: 'text-gray-600'
+      cor: 'from-gray-500 to-gray-600',
     }
   ];
 
   const handleTipoClick = (tipo) => {
     setTipoSelecionado(tipo.id);
     setFormData({
-      ...formData,
       tipo: tipo.id,
       valor: '',
       descricao: '',
-      km_atual: '',
-      preco_litro: '',
-      litros_abastecidos: '',
+      data: new Date().toISOString().split('T')[0],
+      quantidade_tecnicos: '1',
     });
+    setComprovante(null);
+  };
+
+  const handleCameraClick = () => {
+    if (cameraInputRef.current) {
+      cameraInputRef.current.click();
+    }
+  };
+
+  const handleFileClick = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
   };
 
   const handleFileChange = (e) => {
@@ -125,15 +132,6 @@ const CusteioDespesas = ({ user }) => {
       toast.success('Comprovante anexado!');
     }
   };
-
-  useEffect(() => {
-    if (tipoSelecionado === 'combustivel') {
-      const litros = parseFloat(formData.litros_abastecidos) || 0;
-      const preco = parseFloat(formData.preco_litro) || 0;
-      const total = (litros * preco).toFixed(2);
-      setFormData(prev => ({...prev, valor: total}));
-    }
-  }, [formData.litros_abastecidos, formData.preco_litro, tipoSelecionado]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
