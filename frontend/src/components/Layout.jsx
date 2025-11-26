@@ -245,7 +245,7 @@ const Layout = ({ children, user, setUser }) => {
           <nav className="flex-1 px-3 space-y-1">
             {/* Top Items (Dashboard Geral) */}
             {filterItemsByRole(menuStructure.topItems).map((item) => (
-              <MenuItem key={item.name} item={item} />
+              <MenuItem key={item.name} item={item} location={location} />
             ))}
             
             {/* Separador */}
@@ -256,7 +256,14 @@ const Layout = ({ children, user, setUser }) => {
             {/* Categorias Expansíveis */}
             {menuStructure.categories.map((category) => 
               hasAccessToCategory(category) && (
-                <CategoryMenu key={category.id} category={category} />
+                <CategoryMenu 
+                  key={category.id} 
+                  category={category} 
+                  openCategories={openCategories}
+                  toggleCategory={toggleCategory}
+                  filterItemsByRole={filterItemsByRole}
+                  location={location}
+                />
               )
             )}
 
@@ -267,7 +274,7 @@ const Layout = ({ children, user, setUser }) => {
 
             {/* Bottom Items (App Técnico) */}
             {filterItemsByRole(menuStructure.bottomItems).map((item) => (
-              <MenuItem key={item.name} item={item} />
+              <MenuItem key={item.name} item={item} location={location} />
             ))}
           </nav>
         </div>
