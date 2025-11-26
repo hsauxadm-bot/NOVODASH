@@ -3313,6 +3313,523 @@ async def dashboard_frota(user: User = Depends(require_auth)):
         }
     }
 
+# ========== OFICINAS ==========
+
+@api_router.get("/oficinas")
+async def listar_oficinas(ativa: Optional[bool] = None, user: User = Depends(require_auth)):
+    """Listar oficinas cadastradas"""
+    filtro = {}
+    if ativa is not None:
+        filtro["ativa"] = ativa
+    
+    oficinas = await db.oficinas.find(filtro, {"_id": 0}).to_list(1000)
+    return oficinas
+
+@api_router.post("/oficinas")
+async def criar_oficina(oficina: Oficina, user: User = Depends(require_auth)):
+    """Cadastrar nova oficina"""
+    if user.role not in ['admin', 'supervisor']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    oficina_dict = oficina.model_dump()
+    await db.oficinas.insert_one(oficina_dict)
+    
+    oficina_criada = await db.oficinas.find_one({"id": oficina.id}, {"_id": 0})
+    return {"success": True, "oficina": oficina_criada}
+
+@api_router.put("/oficinas/{oficina_id}")
+async def atualizar_oficina(oficina_id: str, oficina_data: dict, user: User = Depends(require_auth)):
+    """Atualizar dados da oficina"""
+    if user.role not in ['admin', 'supervisor']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    oficina_data['updated_at'] = datetime.now(timezone.utc)
+    await db.oficinas.update_one({"id": oficina_id}, {"$set": oficina_data})
+    return {"success": True}
+
+@api_router.delete("/oficinas/{oficina_id}")
+async def deletar_oficina(oficina_id: str, user: User = Depends(require_auth)):
+    """Deletar oficina"""
+    if user.role not in ['admin']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    await db.oficinas.delete_one({"id": oficina_id})
+    return {"success": True}
+
+# ========== ABASTECIMENTOS ==========
+
+@api_router.get("/abastecimentos")
+async def listar_abastecimentos(
+    veiculo_id: Optional[str] = None,
+    data_inicio: Optional[str] = None,
+    data_fim: Optional[str] = None,
+    user: User = Depends(require_auth)
+):
+    """Listar abastecimentos com filtros"""
+    filtro = {}
+    if veiculo_id:
+        filtro["veiculo_id"] = veiculo_id
+    if data_inicio and data_fim:
+        filtro["data_hora"] = {
+            "$gte": datetime.fromisoformat(data_inicio),
+            "$lte": datetime.fromisoformat(data_fim)
+        }
+    
+    abastecimentos = await db.abastecimentos.find(filtro, {"_id": 0}).sort("data_hora", -1).to_list(1000)
+    return abastecimentos
+
+@api_router.post("/abastecimentos")
+async def registrar_abastecimento(abastecimento: Abastecimento, user: User = Depends(require_auth)):
+    """Registrar novo abastecimento e calcular consumo"""
+    # Buscar último abastecimento do veículo
+    ultimo_abast = await db.abastecimentos.find_one(
+        {"veiculo_id": abastecimento.veiculo_id},
+        {"_id": 0},
+        sort=[("km_odometro", -1)]
+    )
+    
+    # Calcular consumo se houver abastecimento anterior
+    if ultimo_abast and abastecimento.tanque_completo:
+        km_rodados = abastecimento.km_odometro - ultimo_abast.get('km_odometro', 0)
+        if km_rodados > 0:
+            abastecimento.km_desde_ultimo = km_rodados
+            abastecimento.consumo_km_l = km_rodados / abastecimento.quantidade_litros
+            abastecimento.custo_por_km = abastecimento.valor_total / km_rodados
+    
+    abast_dict = abastecimento.model_dump()
+    abast_dict['data_hora'] = abast_dict['data_hora'].isoformat()
+    await db.abastecimentos.insert_one(abast_dict)
+    
+    # Atualizar km_atual do veículo
+    await db.veiculos.update_one(
+        {"id": abastecimento.veiculo_id},
+        {"$set": {"km_atual": abastecimento.km_odometro, "updated_at": datetime.now(timezone.utc)}}
+    )
+    
+    # Recalcular consumo médio do veículo (últimos 10 abastecimentos)
+    ultimos_abast = await db.abastecimentos.find(
+        {"veiculo_id": abastecimento.veiculo_id, "consumo_km_l": {"$ne": None}},
+        {"_id": 0}
+    ).sort("data_hora", -1).limit(10).to_list(10)
+    
+    if ultimos_abast:
+        consumo_medio = sum(a.get('consumo_km_l', 0) for a in ultimos_abast) / len(ultimos_abast)
+        custo_medio = sum(a.get('custo_por_km', 0) for a in ultimos_abast) / len(ultimos_abast)
+        await db.veiculos.update_one(
+            {"id": abastecimento.veiculo_id},
+            {"$set": {
+                "consumo_medio_km_l": round(consumo_medio, 2),
+                "custo_medio_por_km": round(custo_medio, 2)
+            }}
+        )
+    
+    abast_criado = await db.abastecimentos.find_one({"id": abastecimento.id}, {"_id": 0})
+    return {"success": True, "abastecimento": abast_criado}
+
+@api_router.get("/abastecimentos/veiculo/{veiculo_id}/consumo")
+async def relatorio_consumo_veiculo(
+    veiculo_id: str,
+    data_inicio: Optional[str] = None,
+    data_fim: Optional[str] = None,
+    user: User = Depends(require_auth)
+):
+    """Relatório de consumo de um veículo específico"""
+    filtro = {"veiculo_id": veiculo_id, "consumo_km_l": {"$ne": None}}
+    
+    if data_inicio and data_fim:
+        filtro["data_hora"] = {
+            "$gte": datetime.fromisoformat(data_inicio),
+            "$lte": datetime.fromisoformat(data_fim)
+        }
+    
+    abastecimentos = await db.abastecimentos.find(filtro, {"_id": 0}).sort("data_hora", 1).to_list(1000)
+    
+    if not abastecimentos:
+        return {
+            "veiculo_id": veiculo_id,
+            "total_abastecimentos": 0,
+            "consumo_medio": 0,
+            "total_litros": 0,
+            "total_gasto": 0,
+            "km_percorridos": 0,
+            "custo_medio_por_km": 0,
+            "abastecimentos": []
+        }
+    
+    total_litros = sum(a.get('quantidade_litros', 0) for a in abastecimentos)
+    total_gasto = sum(a.get('valor_total', 0) for a in abastecimentos)
+    km_percorridos = sum(a.get('km_desde_ultimo', 0) for a in abastecimentos if a.get('km_desde_ultimo'))
+    consumos = [a.get('consumo_km_l') for a in abastecimentos if a.get('consumo_km_l')]
+    consumo_medio = sum(consumos) / len(consumos) if consumos else 0
+    custo_medio = total_gasto / km_percorridos if km_percorridos > 0 else 0
+    
+    return {
+        "veiculo_id": veiculo_id,
+        "total_abastecimentos": len(abastecimentos),
+        "consumo_medio": round(consumo_medio, 2),
+        "total_litros": round(total_litros, 2),
+        "total_gasto": round(total_gasto, 2),
+        "km_percorridos": round(km_percorridos, 2),
+        "custo_medio_por_km": round(custo_medio, 2),
+        "abastecimentos": abastecimentos
+    }
+
+# ========== VIAGENS ==========
+
+@api_router.get("/viagens")
+async def listar_viagens(
+    veiculo_id: Optional[str] = None,
+    equipe_id: Optional[str] = None,
+    finalizada: Optional[bool] = None,
+    data_inicio: Optional[str] = None,
+    data_fim: Optional[str] = None,
+    user: User = Depends(require_auth)
+):
+    """Listar viagens com filtros"""
+    filtro = {}
+    if veiculo_id:
+        filtro["veiculo_id"] = veiculo_id
+    if equipe_id:
+        filtro["equipe_id"] = equipe_id
+    if finalizada is not None:
+        filtro["finalizada"] = finalizada
+    if data_inicio and data_fim:
+        filtro["data_hora_saida"] = {
+            "$gte": datetime.fromisoformat(data_inicio),
+            "$lte": datetime.fromisoformat(data_fim)
+        }
+    
+    viagens = await db.viagens.find(filtro, {"_id": 0}).sort("data_hora_saida", -1).to_list(1000)
+    return viagens
+
+@api_router.post("/viagens")
+async def criar_viagem(viagem: Viagem, user: User = Depends(require_auth)):
+    """Registrar nova viagem"""
+    viagem_dict = viagem.model_dump()
+    viagem_dict['data_hora_saida'] = viagem_dict['data_hora_saida'].isoformat()
+    if viagem_dict.get('data_hora_retorno'):
+        viagem_dict['data_hora_retorno'] = viagem_dict['data_hora_retorno'].isoformat()
+    
+    await db.viagens.insert_one(viagem_dict)
+    
+    viagem_criada = await db.viagens.find_one({"id": viagem.id}, {"_id": 0})
+    return {"success": True, "viagem": viagem_criada}
+
+@api_router.put("/viagens/{viagem_id}/finalizar")
+async def finalizar_viagem(
+    viagem_id: str,
+    dados_finalizacao: dict,
+    user: User = Depends(require_auth)
+):
+    """Finalizar viagem com km de chegada e custos"""
+    viagem = await db.viagens.find_one({"id": viagem_id}, {"_id": 0})
+    if not viagem:
+        raise HTTPException(status_code=404, detail="Viagem não encontrada")
+    
+    if viagem.get('finalizada'):
+        raise HTTPException(status_code=400, detail="Viagem já finalizada")
+    
+    km_chegada = dados_finalizacao.get('km_chegada')
+    if not km_chegada:
+        raise HTTPException(status_code=400, detail="km_chegada é obrigatório")
+    
+    km_percorridos = km_chegada - viagem.get('km_saida', 0)
+    
+    update_data = {
+        "data_hora_retorno": datetime.now(timezone.utc).isoformat(),
+        "km_chegada": km_chegada,
+        "km_percorridos": km_percorridos,
+        "finalizada": True,
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        **{k: v for k, v in dados_finalizacao.items() if k not in ['km_chegada']}
+    }
+    
+    # Calcular valor total se houver custos
+    valor_total = sum([
+        update_data.get('valor_pedagios', 0) or 0,
+        update_data.get('valor_combustivel', 0) or 0,
+        update_data.get('valor_alimentacao', 0) or 0,
+        update_data.get('valor_hospedagem', 0) or 0,
+        update_data.get('valor_outros', 0) or 0
+    ])
+    update_data['valor_total'] = valor_total
+    
+    await db.viagens.update_one({"id": viagem_id}, {"$set": update_data})
+    
+    # Atualizar km do veículo
+    await db.veiculos.update_one(
+        {"id": viagem.get('veiculo_id')},
+        {"$set": {"km_atual": km_chegada, "updated_at": datetime.now(timezone.utc)}}
+    )
+    
+    viagem_atualizada = await db.viagens.find_one({"id": viagem_id}, {"_id": 0})
+    return {"success": True, "viagem": viagem_atualizada}
+
+@api_router.get("/viagens/{viagem_id}")
+async def obter_viagem(viagem_id: str, user: User = Depends(require_auth)):
+    """Obter detalhes completos de uma viagem"""
+    viagem = await db.viagens.find_one({"id": viagem_id}, {"_id": 0})
+    if not viagem:
+        raise HTTPException(status_code=404, detail="Viagem não encontrada")
+    
+    # Buscar despesas vinculadas
+    despesas = await db.despesas_viagem.find(
+        {"viagem_id": viagem_id},
+        {"_id": 0}
+    ).to_list(1000)
+    
+    viagem['despesas'] = despesas
+    return viagem
+
+# ========== MANUTENÇÕES EXPANDIDAS ==========
+
+@api_router.get("/manutencoes")
+async def listar_manutencoes(
+    veiculo_id: Optional[str] = None,
+    tipo: Optional[str] = None,
+    data_inicio: Optional[str] = None,
+    data_fim: Optional[str] = None,
+    user: User = Depends(require_auth)
+):
+    """Listar manutenções com filtros"""
+    filtro = {}
+    if veiculo_id:
+        filtro["veiculo_id"] = veiculo_id
+    if tipo:
+        filtro["tipo"] = tipo
+    if data_inicio and data_fim:
+        filtro["data_manutencao"] = {"$gte": data_inicio, "$lte": data_fim}
+    
+    manutencoes = await db.manutencoes.find(filtro, {"_id": 0}).sort("data_manutencao", -1).to_list(1000)
+    return manutencoes
+
+@api_router.post("/manutencoes")
+async def registrar_manutencao(manutencao: ManutencaoVeiculo, user: User = Depends(require_auth)):
+    """Registrar nova manutenção"""
+    if user.role not in ['admin', 'supervisor']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    manut_dict = manutencao.model_dump()
+    await db.manutencoes.insert_one(manut_dict)
+    
+    # Atualizar km do veículo se necessário
+    await db.veiculos.update_one(
+        {"id": manutencao.veiculo_id},
+        {"$set": {"km_atual": manutencao.km_veiculo, "updated_at": datetime.now(timezone.utc)}}
+    )
+    
+    # Se for troca de óleo, atualizar controles
+    if manutencao.tipo == "troca_oleo":
+        config = await db.configuracao_frota.find_one({"id": "config_frota"}, {"_id": 0})
+        km_troca = config.get('km_troca_oleo', 10000) if config else 10000
+        
+        await db.veiculos.update_one(
+            {"id": manutencao.veiculo_id},
+            {"$set": {
+                "km_ultima_troca_oleo": manutencao.km_veiculo,
+                "km_proxima_troca_oleo": manutencao.km_veiculo + km_troca
+            }}
+        )
+    
+    manut_criada = await db.manutencoes.find_one({"id": manutencao.id}, {"_id": 0})
+    return {"success": True, "manutencao": manut_criada}
+
+@api_router.get("/manutencoes/agenda")
+async def agenda_manutencoes(user: User = Depends(require_auth)):
+    """Agenda de próximas manutenções e revisões"""
+    config = await db.configuracao_frota.find_one({"id": "config_frota"}, {"_id": 0})
+    km_alerta = config.get('km_alerta_troca_oleo', 1000) if config else 1000
+    
+    veiculos = await db.veiculos.find({"ativo": True}, {"_id": 0}).to_list(1000)
+    
+    agenda = []
+    data_hoje = datetime.now().date()
+    
+    for veiculo in veiculos:
+        # Troca de óleo
+        km_faltante_oleo = veiculo.get('km_proxima_troca_oleo', 0) - veiculo.get('km_atual', 0)
+        if km_faltante_oleo <= km_alerta:
+            agenda.append({
+                "veiculo_id": veiculo.get('id'),
+                "veiculo_placa": veiculo.get('placa'),
+                "tipo": "troca_oleo",
+                "urgencia": "urgente" if km_faltante_oleo <= 0 else "proximo",
+                "km_faltante": km_faltante_oleo,
+                "descricao": f"Troca de óleo em {km_faltante_oleo} km"
+            })
+        
+        # Próxima revisão por km
+        if veiculo.get('km_proxima_revisao'):
+            km_faltante_revisao = veiculo['km_proxima_revisao'] - veiculo.get('km_atual', 0)
+            if km_faltante_revisao <= 2000:  # Alertar com 2000km de antecedência
+                agenda.append({
+                    "veiculo_id": veiculo.get('id'),
+                    "veiculo_placa": veiculo.get('placa'),
+                    "tipo": "revisao_periodica",
+                    "urgencia": "urgente" if km_faltante_revisao <= 0 else "proximo",
+                    "km_faltante": km_faltante_revisao,
+                    "descricao": f"Revisão periódica em {km_faltante_revisao} km"
+                })
+    
+    # Ordenar por urgência e km
+    agenda.sort(key=lambda x: (x['urgencia'] != 'urgente', x.get('km_faltante', 99999)))
+    
+    return {"agenda": agenda, "total": len(agenda)}
+
+# ========== MULTAS EXPANDIDAS ==========
+
+@api_router.get("/multas")
+async def listar_multas(
+    veiculo_id: Optional[str] = None,
+    motorista_id: Optional[str] = None,
+    situacao: Optional[str] = None,
+    user: User = Depends(require_auth)
+):
+    """Listar multas com filtros"""
+    filtro = {}
+    if veiculo_id:
+        filtro["veiculo_id"] = veiculo_id
+    if motorista_id:
+        filtro["motorista_id"] = motorista_id
+    if situacao:
+        filtro["situacao"] = situacao
+    
+    multas = await db.multas.find(filtro, {"_id": 0}).sort("data_infracao", -1).to_list(1000)
+    return multas
+
+@api_router.put("/multas/{multa_id}/pagar")
+async def pagar_multa(
+    multa_id: str,
+    dados_pagamento: dict,
+    user: User = Depends(require_auth)
+):
+    """Registrar pagamento de multa"""
+    if user.role not in ['admin', 'financeiro']:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    
+    update_data = {
+        "situacao": "paga",
+        "data_pagamento": dados_pagamento.get('data_pagamento', datetime.now().strftime('%Y-%m-%d')),
+        "valor_pago": dados_pagamento.get('valor_pago'),
+        "comprovante_pagamento_url": dados_pagamento.get('comprovante_url'),
+        "updated_at": datetime.now(timezone.utc)
+    }
+    
+    await db.multas.update_one({"id": multa_id}, {"$set": update_data})
+    
+    multa_atualizada = await db.multas.find_one({"id": multa_id}, {"_id": 0})
+    return {"success": True, "multa": multa_atualizada}
+
+# ========== RELATÓRIOS DA FROTA ==========
+
+@api_router.get("/relatorios/frota/custos")
+async def relatorio_custos_frota(
+    mes: Optional[str] = None,
+    ano: Optional[int] = None,
+    user: User = Depends(require_auth)
+):
+    """Relatório de custos totais da frota"""
+    if not ano:
+        ano = datetime.now().year
+    if not mes:
+        mes = f"{datetime.now().month:02d}"
+    
+    periodo_inicio = f"{ano}-{mes}-01"
+    periodo_fim = f"{ano}-{mes}-31"
+    
+    # Combustível
+    abastecimentos = await db.abastecimentos.find({
+        "data_hora": {
+            "$gte": datetime.fromisoformat(periodo_inicio),
+            "$lte": datetime.fromisoformat(periodo_fim)
+        }
+    }, {"_id": 0}).to_list(10000)
+    custo_combustivel = sum(a.get('valor_total', 0) for a in abastecimentos)
+    
+    # Manutenções
+    manutencoes = await db.manutencoes.find({
+        "data_manutencao": {"$gte": periodo_inicio, "$lte": periodo_fim}
+    }, {"_id": 0}).to_list(10000)
+    custo_manutencao = sum(m.get('valor_total', 0) or 0 for m in manutencoes)
+    
+    # Multas pagas no período
+    multas = await db.multas.find({
+        "data_pagamento": {"$gte": periodo_inicio, "$lte": periodo_fim}
+    }, {"_id": 0}).to_list(10000)
+    custo_multas = sum(m.get('valor_pago', 0) or 0 for m in multas)
+    
+    # Outras despesas
+    despesas = await db.despesas_viagem.find({
+        "data": {
+            "$gte": datetime.fromisoformat(periodo_inicio),
+            "$lte": datetime.fromisoformat(periodo_fim)
+        }
+    }, {"_id": 0}).to_list(10000)
+    custo_outras_despesas = sum(d.get('valor', 0) for d in despesas)
+    
+    # Total de km rodados no período
+    viagens = await db.viagens.find({
+        "data_hora_saida": {
+            "$gte": datetime.fromisoformat(periodo_inicio),
+            "$lte": datetime.fromisoformat(periodo_fim)
+        },
+        "finalizada": True
+    }, {"_id": 0}).to_list(10000)
+    km_total_periodo = sum(v.get('km_percorridos', 0) or 0 for v in viagens)
+    
+    custo_total = custo_combustivel + custo_manutencao + custo_multas + custo_outras_despesas
+    custo_por_km = custo_total / km_total_periodo if km_total_periodo > 0 else 0
+    
+    return {
+        "periodo": f"{mes}/{ano}",
+        "custos": {
+            "combustivel": round(custo_combustivel, 2),
+            "manutencao": round(custo_manutencao, 2),
+            "multas": round(custo_multas, 2),
+            "outras_despesas": round(custo_outras_despesas, 2),
+            "total": round(custo_total, 2)
+        },
+        "km_total_periodo": round(km_total_periodo, 2),
+        "custo_por_km": round(custo_por_km, 2),
+        "total_abastecimentos": len(abastecimentos),
+        "total_manutencoes": len(manutencoes),
+        "total_multas": len(multas)
+    }
+
+@api_router.get("/relatorios/frota/consumo-comparativo")
+async def relatorio_consumo_comparativo(user: User = Depends(require_auth)):
+    """Relatório comparativo de consumo entre veículos"""
+    veiculos = await db.veiculos.find({"ativo": True}, {"_id": 0}).to_list(1000)
+    
+    relatorio = []
+    for veiculo in veiculos:
+        # Buscar últimos abastecimentos
+        abastecimentos = await db.abastecimentos.find(
+            {"veiculo_id": veiculo.get('id'), "consumo_km_l": {"$ne": None}},
+            {"_id": 0}
+        ).sort("data_hora", -1).limit(10).to_list(10)
+        
+        if abastecimentos:
+            consumo_medio = sum(a.get('consumo_km_l', 0) for a in abastecimentos) / len(abastecimentos)
+            custo_medio_km = sum(a.get('custo_por_km', 0) for a in abastecimentos) / len(abastecimentos)
+            
+            relatorio.append({
+                "veiculo_id": veiculo.get('id'),
+                "placa": veiculo.get('placa'),
+                "modelo": veiculo.get('modelo'),
+                "tipo": veiculo.get('tipo'),
+                "consumo_medio_km_l": round(consumo_medio, 2),
+                "custo_medio_por_km": round(custo_medio_km, 2),
+                "equipe": veiculo.get('equipe_nome'),
+                "km_atual": veiculo.get('km_atual', 0)
+            })
+    
+    # Ordenar por pior consumo (menor km/l)
+    relatorio.sort(key=lambda x: x.get('consumo_medio_km_l', 0))
+    
+    return {"veiculos": relatorio, "total": len(relatorio)}
+
+
 # Include the router in the main app
 
 
