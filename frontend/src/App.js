@@ -21,6 +21,7 @@ import Leads from '@/pages/Leads';
 import Orcamentos from '@/pages/Orcamentos';
 import DashboardObras from '@/pages/DashboardObras';
 import Frota from '@/pages/Frota';
+import Jornadas from '@/pages/Jornadas';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
