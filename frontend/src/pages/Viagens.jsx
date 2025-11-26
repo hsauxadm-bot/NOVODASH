@@ -283,12 +283,22 @@ const Viagens = ({ user }) => {
                         </div>
                         {viagem.data_chegada && <div className="text-sm text-slate-600 ml-6">Chegada: {formatDate(viagem.data_chegada)}</div>}
                       </div>
-                      <div className="text-right">
+                      <div className="text-right space-y-2">
                         {viagem.km_rodados && (
                           <div>
                             <p className="text-sm text-slate-600">KM Rodados</p>
                             <p className="text-xl font-bold">{viagem.km_rodados.toFixed(0)} km</p>
                           </div>
+                        )}
+                        {!viagem.finalizada && (
+                          <Button 
+                            size="sm" 
+                            className="bg-green-600 hover:bg-green-700"
+                            onClick={() => handleFinalizarViagem(viagem.id)}
+                          >
+                            <CheckCircle className="w-4 h-4 mr-1" />
+                            Finalizar
+                          </Button>
                         )}
                       </div>
                     </div>
