@@ -308,7 +308,7 @@ const Layout = ({ children, user, setUser }) => {
               <nav className="px-3 space-y-1">
                 {/* Top Items (Dashboard Geral) */}
                 {filterItemsByRole(menuStructure.topItems).map((item) => (
-                  <MenuItem key={item.name} item={item} onClick={() => setSidebarOpen(false)} />
+                  <MenuItem key={item.name} item={item} onClick={() => setSidebarOpen(false)} location={location} />
                 ))}
                 
                 {/* Separador */}
@@ -319,7 +319,15 @@ const Layout = ({ children, user, setUser }) => {
                 {/* Categorias Expansíveis */}
                 {menuStructure.categories.map((category) => 
                   hasAccessToCategory(category) && (
-                    <CategoryMenu key={category.id} category={category} onClick={() => setSidebarOpen(false)} />
+                    <CategoryMenu 
+                      key={category.id} 
+                      category={category} 
+                      onClick={() => setSidebarOpen(false)}
+                      openCategories={openCategories}
+                      toggleCategory={toggleCategory}
+                      filterItemsByRole={filterItemsByRole}
+                      location={location}
+                    />
                   )
                 )}
 
@@ -330,7 +338,7 @@ const Layout = ({ children, user, setUser }) => {
 
                 {/* Bottom Items (App Técnico) */}
                 {filterItemsByRole(menuStructure.bottomItems).map((item) => (
-                  <MenuItem key={item.name} item={item} onClick={() => setSidebarOpen(false)} />
+                  <MenuItem key={item.name} item={item} onClick={() => setSidebarOpen(false)} location={location} />
                 ))}
               </nav>
             </div>
