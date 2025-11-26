@@ -21,7 +21,7 @@ const FuncionariosRH = ({ user }) => {
 
   const carregarFuncionarios = async () => {
     try {
-      const response = await axios.get(`${API_URL}/api/funcionarios`);
+      const response = await axios.get(`${API_URL}/api/rh/funcionarios`);
       setFuncionarios(response.data);
     } catch (error) {
       console.error('Erro ao carregar funcionários:', error);
