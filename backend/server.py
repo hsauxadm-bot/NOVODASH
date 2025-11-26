@@ -1922,15 +1922,15 @@ async def get_despesas(
 
 @api_router.post("/despesas-campo")
 async def create_despesa(
-    tipo: str,
-    valor: float,
-    data: str,
-    quantidade_tecnicos: int = 1,
-    descricao: Optional[str] = None,
-    equipe_id: Optional[str] = None,
-    equipe_nome: Optional[str] = None,
-    latitude: Optional[float] = None,
-    longitude: Optional[float] = None,
+    tipo: str = Form(...),
+    valor: float = Form(...),
+    data: str = Form(...),
+    quantidade_tecnicos: int = Form(1),
+    descricao: Optional[str] = Form(None),
+    equipe_id: Optional[str] = Form(None),
+    equipe_nome: Optional[str] = Form(None),
+    latitude: Optional[float] = Form(None),
+    longitude: Optional[float] = Form(None),
     comprovante: UploadFile = File(None),
     user: User = Depends(require_auth)
 ):
