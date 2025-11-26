@@ -30,6 +30,12 @@ import CargosRH from '@/pages/CargosRH';
 import NovoFuncionarioRH from '@/pages/NovoFuncionarioRH';
 import Oficinas from '@/pages/Oficinas';
 import Abastecimentos from '@/pages/Abastecimentos';
+import Viagens from '@/pages/Viagens';
+import OutrasDespesas from '@/pages/OutrasDespesas';
+import Treinamentos from '@/pages/Treinamentos';
+import Inventario from '@/pages/Inventario';
+import Financeiro from '@/pages/Financeiro';
+import OrdensServico from '@/pages/OrdensServico';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
