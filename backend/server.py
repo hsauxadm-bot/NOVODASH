@@ -4,8 +4,10 @@ Estrutura modular com routers separados
 """
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.middleware.cors import CORSMiddleware
 import logging
+from pathlib import Path
 
 # Importar routers
 from routers import auth, frota, rh, clientes, financeiro
