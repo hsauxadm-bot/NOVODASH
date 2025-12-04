@@ -89,10 +89,50 @@ async def get_funcionario(funcionario_id: str, user: User = Depends(require_role
 
 @router.put("/funcionarios/{funcionario_id}")
 async def atualizar_funcionario(funcionario_id: str, funcionario: dict, user: User = Depends(require_role([UserRole.admin, UserRole.rh]))):
-    """Atualizar funcionario"""
+    """Atualizar dados do funcionario"""
     funcionario['updated_at'] = datetime.now(timezone.utc).isoformat()
-    await db.funcionarios_rh.update_one({"id": funcionario_id}, {"$set": funcionario})
-    return {"success": True}
+    
+    result = await db.funcionarios_rh.update_one(
+        {"id": funcionario_id},
+        {"$set": funcionario}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Funcionário não encontrado")
+    
+    return {"success": True, "message": "Funcionário atualizado com sucesso"}
+
+
+@router.post("/funcionarios/{funcionario_id}/foto")
+async def upload_foto(funcionario_id: str, foto: UploadFile = File(...), user: User = Depends(require_role([UserRole.admin, UserRole.rh]))):
+    """Upload de foto 3x4 do funcionário"""
+    
+    # Validar tipo de arquivo
+    if not foto.content_type.startswith('image/'):
+        raise HTTPException(status_code=400, detail="Arquivo deve ser uma imagem")
+    
+    # Gerar nome único para o arquivo
+    extensao = foto.filename.split('.')[-1]
+    nome_arquivo = f"{funcionario_id}_{uuid.uuid4().hex[:8]}.{extensao}"
+    caminho_arquivo = UPLOAD_DIR / nome_arquivo
+    
+    # Salvar arquivo
+    try:
+        conteudo = await foto.read()
+        with open(caminho_arquivo, 'wb') as f:
+            f.write(conteudo)
+        
+        # Atualizar URL da foto no banco
+        foto_url = f"/uploads/fotos/{nome_arquivo}"
+        await db.funcionarios_rh.update_one(
+            {"id": funcionario_id},
+            {"$set": {"foto_url": foto_url, "updated_at": datetime.now(timezone.utc).isoformat()}}
+        )
+        
+        return {"success": True, "foto_url": foto_url}
+    
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erro ao salvar foto: {str(e)}")
 
 
 @router.delete("/funcionarios/{funcionario_id}")
