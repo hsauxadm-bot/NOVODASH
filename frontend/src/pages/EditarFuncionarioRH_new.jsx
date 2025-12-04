@@ -15,8 +15,11 @@ const API_URL = process.env.REACT_APP_BACKEND_URL;
 
 const EditarFuncionarioRH = () => {
   const navigate = useNavigate();
+  const { id } = useParams();
   const [cargos, setCargos] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   
   const [formData, setFormData] = useState({
     // Dados Básicos
