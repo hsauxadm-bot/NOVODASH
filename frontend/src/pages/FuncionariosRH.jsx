@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Plus, Search, User, FileText } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
+import FichaFuncionarioModal from '../components/FichaFuncionarioModal';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:8001';
 
