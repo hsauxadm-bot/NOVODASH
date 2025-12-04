@@ -206,7 +206,7 @@ const FuncionariosRH = ({ user }) => {
 
       {/* Modal da Ficha do Funcionário */}
       <FichaFuncionarioModal
-        isOpen={fichaModalOpen}
+        open={fichaModalOpen}
         onClose={() => setFichaModalOpen(false)}
         funcionario={funcionarioSelecionado}
       />
