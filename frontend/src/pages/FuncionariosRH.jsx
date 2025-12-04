@@ -172,7 +172,8 @@ const FuncionariosRH = ({ user }) => {
                   className="flex-1"
                   onClick={(e) => {
                     e.stopPropagation();
-                    window.location.href = `/rh/funcionarios/${funcionario.id}`;
+                    setFuncionarioSelecionado(funcionario);
+                    setFichaModalOpen(true);
                   }}
                 >
                   <FileText className="h-4 w-4 mr-2" />
