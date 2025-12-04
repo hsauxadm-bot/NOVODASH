@@ -12,6 +12,7 @@ from models.auth import User
 from models.base import UserRole
 from dependencies import require_auth, require_role
 from utils.pdf_generator import gerar_ficha_funcionario
+from utils.registro_funcionario_pdf import gerar_registro_funcionario
 
 router = APIRouter(prefix="/rh", tags=["rh"])
 
