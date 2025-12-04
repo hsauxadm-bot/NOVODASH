@@ -134,3 +134,29 @@ async def gerar_formulario_fo06(funcionario_id: str, user: User = Depends(requir
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Erro ao gerar PDF: {str(e)}")
+
+
+@router.get("/funcionarios/{funcionario_id}/registro")
+async def gerar_registro_funcionario_pdf(funcionario_id: str, user: User = Depends(require_role([UserRole.admin, UserRole.rh]))):
+    """Gerar PDF do Registro de Funcionário Completo (2 páginas)"""
+    # Buscar dados do funcionário
+    funcionario = await db.funcionarios_rh.find_one({"id": funcionario_id}, {"_id": 0})
+    if not funcionario:
+        raise HTTPException(status_code=404, detail="Funcionário não encontrado")
+    
+    # Gerar PDF
+    try:
+        pdf_buffer = gerar_registro_funcionario(funcionario)
+        
+        # Retornar como download
+        nome_arquivo = f"Registro_{funcionario.get('nome_completo', 'Funcionario').replace(' ', '_')}.pdf"
+        
+        return StreamingResponse(
+            pdf_buffer,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f"attachment; filename={nome_arquivo}"
+            }
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erro ao gerar PDF: {str(e)}")
