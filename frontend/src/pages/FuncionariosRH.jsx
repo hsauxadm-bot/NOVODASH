@@ -169,7 +169,6 @@ const FuncionariosRH = ({ user }) => {
                 <Button 
                   variant="outline" 
                   size="sm" 
-                  className="flex-1"
                   onClick={(e) => {
                     e.stopPropagation();
                     setFuncionarioSelecionado(funcionario);
@@ -180,8 +179,21 @@ const FuncionariosRH = ({ user }) => {
                   Ver Ficha
                 </Button>
                 <Button 
+                  variant="outline"
                   size="sm" 
-                  className="flex-1 bg-blue-600 hover:bg-blue-700"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    window.location.href = `/rh/funcionarios/${funcionario.id}/editar`;
+                  }}
+                >
+                  <FileText className="h-4 w-4 mr-2" />
+                  Editar
+                </Button>
+              </div>
+              <div className="mt-2">
+                <Button 
+                  size="sm" 
+                  className="w-full bg-blue-600 hover:bg-blue-700"
                   onClick={(e) => {
                     e.stopPropagation();
                     const url = `${API_URL}/api/rh/funcionarios/${funcionario.id}/formularios/fo06`;
