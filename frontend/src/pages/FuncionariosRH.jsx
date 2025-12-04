@@ -16,6 +16,8 @@ const FuncionariosRH = ({ user }) => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filtroSituacao, setFiltroSituacao] = useState('');
+  const [fichaModalOpen, setFichaModalOpen] = useState(false);
+  const [funcionarioSelecionado, setFuncionarioSelecionado] = useState(null);
 
   useEffect(() => {
     carregarDados();
