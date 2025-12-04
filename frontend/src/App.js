@@ -29,6 +29,7 @@ import DashboardRH from '@/pages/DashboardRH';
 import FuncionariosRH from '@/pages/FuncionariosRH';
 import CargosRH from '@/pages/CargosRH';
 import NovoFuncionarioRH from '@/pages/NovoFuncionarioRH';
+import EditarFuncionarioRH from '@/pages/EditarFuncionarioRH';
 import Oficinas from '@/pages/Oficinas';
 import Abastecimentos from '@/pages/Abastecimentos';
 import Viagens from '@/pages/Viagens';
