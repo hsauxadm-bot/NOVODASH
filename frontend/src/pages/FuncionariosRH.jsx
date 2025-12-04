@@ -203,6 +203,13 @@ const FuncionariosRH = ({ user }) => {
           <p className="text-slate-500">Nenhum funcionário encontrado</p>
         </div>
       )}
+
+      {/* Modal da Ficha do Funcionário */}
+      <FichaFuncionarioModal
+        isOpen={fichaModalOpen}
+        onClose={() => setFichaModalOpen(false)}
+        funcionario={funcionarioSelecionado}
+      />
     </div>
   );
 };
