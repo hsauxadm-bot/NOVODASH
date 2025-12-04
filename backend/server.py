@@ -44,6 +44,11 @@ app.include_router(rh.router, prefix="/api")
 app.include_router(clientes.router, prefix="/api")
 app.include_router(financeiro.router, prefix="/api")
 
+# Servir arquivos estáticos (fotos dos funcionários)
+UPLOAD_DIR = Path("/app/backend/uploads")
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
+
 # Health check endpoint
 @app.get("/")
 async def root():
