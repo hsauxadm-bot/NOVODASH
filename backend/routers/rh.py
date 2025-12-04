@@ -1,10 +1,13 @@
 """
 Router de Recursos Humanos
 """
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, UploadFile, File
 from fastapi.responses import StreamingResponse
 from typing import Optional
 from datetime import datetime, timezone
+import os
+import uuid
+from pathlib import Path
 
 from config import db
 from models.rh import FuncionarioRH, CargoRH
@@ -15,6 +18,10 @@ from utils.pdf_generator import gerar_ficha_funcionario
 from utils.registro_funcionario_pdf import gerar_registro_funcionario
 
 router = APIRouter(prefix="/rh", tags=["rh"])
+
+# Diretório para upload de fotos
+UPLOAD_DIR = Path("/app/backend/uploads/fotos")
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 
 @router.get("/cargos")
