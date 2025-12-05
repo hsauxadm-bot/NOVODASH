@@ -59,6 +59,7 @@ class TemplateFormularioUpdate(BaseModel):
     logo_url: Optional[str] = None
     status: Optional[str] = None
     header_config: Optional[HeaderConfig] = None
+    conteudo_secoes: Optional[List[SecaoFormulario]] = None
     descricao: Optional[str] = None
 
 class NovaRevisao(BaseModel):
