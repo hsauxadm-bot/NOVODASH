@@ -572,26 +572,179 @@ class FleetManagementTester:
             # Always cleanup
             self.cleanup()
 
+class FO25PDFTester:
+    def __init__(self):
+        self.session = requests.Session()
+        self.admin_token = None
+        
+    def login_admin(self):
+        """Login as admin user"""
+        print("🔐 Testing admin login...")
+        
+        login_data = {
+            "email": ADMIN_EMAIL,
+            "password": ADMIN_PASSWORD
+        }
+        
+        response = self.session.post(f"{BASE_URL}/auth/login", json=login_data)
+        
+        if response.status_code == 200:
+            data = response.json()
+            print(f"✅ Admin login successful - User: {data['user']['name']} ({data['user']['role']})")
+            
+            # Extract session token from cookies
+            if 'session_token' in response.cookies:
+                self.admin_token = response.cookies['session_token']
+                print(f"✅ Admin session token obtained")
+            
+            return True
+        else:
+            print(f"❌ Admin login failed - Status: {response.status_code}")
+            print(f"Response: {response.text}")
+            return False
+    
+    def use_existing_session(self):
+        """Use existing session token from cookies file"""
+        print("🔐 Using existing session token...")
+        
+        try:
+            # Read session token from cookies file
+            with open('/tmp/cookies_test.txt', 'r') as f:
+                content = f.read()
+                # Extract session token from cookie file
+                for line in content.split('\n'):
+                    if 'session_token' in line and not line.startswith('#'):
+                        parts = line.split('\t')
+                        if len(parts) >= 7:
+                            token = parts[6]
+                            self.session.cookies.set('session_token', token)
+                            print(f"✅ Session token loaded from file")
+                            return True
+            
+            print("❌ No valid session token found in cookies file")
+            return False
+            
+        except Exception as e:
+            print(f"❌ Error reading cookies file: {str(e)}")
+            return False
+    
+    def test_fo25_pdf_generation(self):
+        """Test FO25 PDF form generation"""
+        print(f"\n📄 Testing FO25 PDF generation for employee {FUNCIONARIO_NOME}...")
+        
+        # Request data
+        request_data = {
+            "template_codigo": "FO25"
+        }
+        
+        # Make API call
+        response = self.session.post(
+            f"{BASE_URL}/rh/funcionarios/{FUNCIONARIO_ID}/gerar-formulario",
+            json=request_data
+        )
+        
+        print(f"📊 API Response Status: {response.status_code}")
+        print(f"📊 Content-Type: {response.headers.get('Content-Type', 'N/A')}")
+        print(f"📊 Content-Length: {len(response.content)} bytes")
+        
+        if response.status_code == 200:
+            # Verify Content-Type
+            content_type = response.headers.get('Content-Type', '')
+            if content_type == 'application/pdf':
+                print("✅ Content-Type is correct: application/pdf")
+            else:
+                print(f"❌ Wrong Content-Type: {content_type}")
+                return False
+            
+            # Verify file size
+            file_size = len(response.content)
+            if file_size > 3000:
+                print(f"✅ PDF size is adequate: {file_size} bytes (> 3000 bytes)")
+            else:
+                print(f"❌ PDF size too small: {file_size} bytes (should be > 3000 bytes)")
+                return False
+            
+            # Save PDF to file
+            try:
+                with open('/tmp/fo25_ajustado.pdf', 'wb') as f:
+                    f.write(response.content)
+                print("✅ PDF saved to /tmp/fo25_ajustado.pdf")
+            except Exception as e:
+                print(f"❌ Error saving PDF: {str(e)}")
+                return False
+            
+            # Verify PDF is not corrupted (basic check)
+            if response.content.startswith(b'%PDF-'):
+                print("✅ PDF file appears to be valid (starts with %PDF-)")
+            else:
+                print("❌ PDF file appears to be corrupted (doesn't start with %PDF-)")
+                return False
+            
+            # Additional validation - check if PDF ends properly
+            if response.content.endswith(b'%%EOF') or b'%%EOF' in response.content[-50:]:
+                print("✅ PDF file appears to be complete (contains %%EOF)")
+            else:
+                print("⚠️  PDF file might be incomplete (no %%EOF found)")
+            
+            print(f"\n🎉 FO25 PDF GENERATION TEST SUCCESSFUL!")
+            print(f"   ✅ Employee: {FUNCIONARIO_NOME}")
+            print(f"   ✅ Position: {FUNCIONARIO_CARGO}")
+            print(f"   ✅ Template: FO25")
+            print(f"   ✅ File size: {file_size} bytes")
+            print(f"   ✅ Saved to: /tmp/fo25_ajustado.pdf")
+            
+            return True
+            
+        else:
+            print(f"❌ FO25 PDF generation failed - Status: {response.status_code}")
+            print(f"Response: {response.text}")
+            return False
+    
+    def run_fo25_test(self):
+        """Run the complete FO25 PDF test"""
+        print("📄 Starting FO25 PDF Form Generation Test")
+        print("=" * 60)
+        
+        try:
+            # Try to use existing session first
+            if not self.use_existing_session():
+                # If no existing session, login
+                if not self.login_admin():
+                    return False
+            
+            # Test FO25 PDF generation
+            if not self.test_fo25_pdf_generation():
+                return False
+            
+            return True
+            
+        except Exception as e:
+            print(f"❌ Test failed with exception: {str(e)}")
+            import traceback
+            traceback.print_exc()
+            return False
+
 def main():
     """Main test execution"""
-    tester = FleetManagementTester()
-    success = tester.run_complete_fleet_test()
+    # Run FO25 PDF test
+    fo25_tester = FO25PDFTester()
+    fo25_success = fo25_tester.run_fo25_test()
     
     print("\n" + "=" * 80)
-    if success:
-        print("🎉 FLEET MANAGEMENT TEST SUITE COMPLETED SUCCESSFULLY!")
-        print("✅ All fleet management flows are working correctly:")
-        print("   ✅ User creation and authentication")
-        print("   ✅ Vehicle management and status tracking")
-        print("   ✅ Journey start/end (check-in/check-out)")
-        print("   ✅ Expense registration (food and fuel)")
-        print("   ✅ Location tracking")
-        print("   ✅ Data validation and integrity")
+    if fo25_success:
+        print("🎉 FO25 PDF GENERATION TEST COMPLETED SUCCESSFULLY!")
+        print("✅ FO25 form generation is working correctly:")
+        print("   ✅ Authentication working")
+        print("   ✅ PDF generated successfully")
+        print("   ✅ Correct Content-Type (application/pdf)")
+        print("   ✅ Adequate file size (> 3000 bytes)")
+        print("   ✅ PDF file is valid and not corrupted")
+        print("   ✅ File saved to /tmp/fo25_ajustado.pdf")
     else:
-        print("❌ FLEET MANAGEMENT TEST SUITE FAILED!")
-        print("🔧 Fleet management system needs attention.")
+        print("❌ FO25 PDF GENERATION TEST FAILED!")
+        print("🔧 FO25 form generation system needs attention.")
     
-    return success
+    return fo25_success
 
 if __name__ == "__main__":
     main()
