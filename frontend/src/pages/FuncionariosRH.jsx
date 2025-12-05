@@ -224,6 +224,13 @@ const FuncionariosRH = ({ user }) => {
         onClose={() => setFichaModalOpen(false)}
         funcionario={funcionarioSelecionado}
       />
+
+      {/* Modal de Seleção de Formulários */}
+      <SelecionarFormularioModal
+        isOpen={formularioModalOpen}
+        onClose={() => setFormularioModalOpen(false)}
+        funcionario={funcionarioSelecionado}
+      />
     </div>
   );
 };
