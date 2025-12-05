@@ -194,6 +194,114 @@ def gerar_registro_funcionario(buffer, funcionario, template):
     c.save()
 
 
+def gerar_formulario_customizado(buffer, funcionario, template):
+    """Gera um formulário customizado baseado nas seções definidas pelo usuário"""
+    c = canvas.Canvas(buffer, pagesize=A4)
+    width, height = A4
+    
+    # Criar gerador de cabeçalho
+    header_gen = PDFHeaderGenerator(template)
+    
+    # Página 1
+    content_start_y = header_gen.draw_header(c, 1, 1)
+    header_gen.draw_footer(c)
+    
+    # Posição inicial do conteúdo
+    y = content_start_y - 0.5 * cm
+    margin_left = 2 * cm
+    
+    # Processar cada seção
+    secoes = sorted(template.get('conteudo_secoes', []), key=lambda x: x.get('ordem', 0))
+    
+    for secao in secoes:
+        # Título da seção
+        c.setFont("Helvetica-Bold", 11)
+        c.drawString(margin_left, y, secao.get('titulo', 'Seção'))
+        y -= 0.7 * cm
+        
+        # Preparar dados dos campos
+        campos_data = []
+        for campo in secao.get('campos', []):
+            label = campo.get('label', '')
+            
+            # Tentar buscar valor do funcionário
+            # Mapear labels comuns para campos do funcionário
+            label_lower = label.lower()
+            valor = ''
+            
+            if 'nome' in label_lower and 'completo' in label_lower:
+                valor = funcionario.get('nome_completo', '')
+            elif 'cpf' in label_lower:
+                valor = funcionario.get('cpf', '')
+            elif 'rg' in label_lower:
+                valor = funcionario.get('rg', '')
+            elif 'matricula' in label_lower or 'matrícula' in label_lower:
+                valor = funcionario.get('matricula', '')
+            elif 'telefone' in label_lower:
+                valor = funcionario.get('telefone', '')
+            elif 'email' in label_lower or 'e-mail' in label_lower:
+                valor = funcionario.get('email', '')
+            elif 'endereço' in label_lower or 'endereco' in label_lower:
+                valor = funcionario.get('endereco_completo', '')
+            elif 'cidade' in label_lower:
+                valor = funcionario.get('cidade', '')
+            elif 'estado' in label_lower:
+                valor = funcionario.get('estado', '')
+            elif 'cargo' in label_lower:
+                valor = funcionario.get('cargo_nome', '')
+            elif 'admissão' in label_lower or 'admissao' in label_lower:
+                valor = funcionario.get('data_admissao', '')
+            elif 'nascimento' in label_lower:
+                valor = funcionario.get('data_nascimento', '')
+            elif 'salário' in label_lower or 'salario' in label_lower:
+                valor = f"R$ {funcionario.get('salario_atual', 0):.2f}"
+            elif 'setor' in label_lower:
+                valor = funcionario.get('setor', '')
+            elif 'situação' in label_lower or 'situacao' in label_lower:
+                valor = funcionario.get('situacao', '')
+            else:
+                valor = campo.get('valor_padrao', '')
+            
+            campos_data.append([label + ":", str(valor)])
+        
+        # Criar tabela com os campos (2 colunas)
+        if campos_data:
+            # Dividir em pares para layout de 2 colunas
+            rows = []
+            for i in range(0, len(campos_data), 2):
+                if i + 1 < len(campos_data):
+                    rows.append(campos_data[i] + campos_data[i + 1])
+                else:
+                    rows.append(campos_data[i] + ['', ''])
+            
+            col_widths = [3.5*cm, 6*cm, 3*cm, 4.5*cm]
+            table = Table(rows, colWidths=col_widths)
+            table.setStyle(TableStyle([
+                ('FONT', (0, 0), (-1, -1), 'Helvetica', 8),
+                ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+                ('FONTNAME', (2, 0), (2, -1), 'Helvetica-Bold'),
+                ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                ('LEFTPADDING', (0, 0), (-1, -1), 5),
+                ('RIGHTPADDING', (0, 0), (-1, -1), 5),
+                ('TOPPADDING', (0, 0), (-1, -1), 4),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+            ]))
+            table.wrapOn(c, width, height)
+            table.drawOn(c, margin_left, y - len(rows) * 0.8 * cm)
+            y -= (len(rows) * 0.8 * cm + 1 * cm)
+        
+        # Nova página se necessário
+        if y < 4 * cm:
+            c.showPage()
+            content_start_y = header_gen.draw_header(c, 1, 1)
+            header_gen.draw_footer(c)
+            y = content_start_y - 0.5 * cm
+    
+    c.showPage()
+    c.save()
+
+
 def gerar_formulario_generico(buffer, funcionario, template):
     """Gera um formulário genérico para templates não mapeados"""
     c = canvas.Canvas(buffer, pagesize=A4)
