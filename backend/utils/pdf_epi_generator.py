@@ -167,30 +167,46 @@ def gerar_formulario_epi(funcionario, template, epis_entregues=None):
     y -= (table_height + 0.5 * cm)
     
     # ==========================================
-    # TERMO DE RESPONSABILIDADE
+    # TERMO DE RESPONSABILIDADE - Texto exato do FO25
     # ==========================================
-    c.setFont("Helvetica-Bold", 10)
-    c.drawString(margin_left, y, "TERMO DE RESPONSABILIDADE")
     
-    y -= 0.5 * cm
-    c.setFont("Helvetica", 8)
-    
-    # Texto do termo (justificado)
-    termo_texto = (
-        "Declaro ter recebido os EPIs listados acima, em perfeito estado de conservação e funcionamento. "
-        "Comprometo-me a utilizá-los corretamente durante toda a jornada de trabalho, bem como solicitar "
-        "substituição em caso de perda, dano ou necessidade de manutenção. Reconheço que o não uso dos EPIs "
-        "constitui falta grave e pode acarretar medidas disciplinares conforme normas de segurança da empresa."
+    # Criar estilo para parágrafo justificado
+    styles = getSampleStyleSheet()
+    style_termo = ParagraphStyle(
+        'TermoStyle',
+        parent=styles['Normal'],
+        fontSize=8,
+        leading=10,
+        alignment=TA_JUSTIFY,
+        spaceAfter=6,
+        leftIndent=5,
+        rightIndent=5
     )
     
-    # Quebrar texto em linhas
-    from textwrap import wrap
-    linhas_termo = wrap(termo_texto, width=110)
-    for linha in linhas_termo:
-        c.drawString(margin_left + 0.3 * cm, y, linha)
-        y -= 0.4 * cm
+    # Texto exato do FO25
+    termo_texto = """
+Recebi os equipamentos de proteção individual e/ou coletiva necessários à execução de minhas funções e 
+atividades, em horários normais e extraordinários, assim como, as orientações sobre prevenção de acidentes, 
+bem como as obrigações que constam nas normas legais e internas desta empresa no tocante à segurança do 
+trabalho. Estou ciente portanto que:<br/>
+<br/>
+- Devo com relação a estes equipamentos: utilizá-lo apenas para a finalidade a que se destinam; 
+responsabilizar-me por sua guarda e conservação; comunicar ao empregador qualquer alteração que os 
+tomem impróprios para uso;<br/>
+<br/>
+- Fico obrigado a usar os equipamentos, sob pena de dispensa por justa causa.<br/>
+<br/>
+Declaro ter pleno conhecimento do teor deste documento e estar perfeitamente de acordo com o mesmo.
+    """
     
-    y -= 0.8 * cm
+    # Criar parágrafo com o texto
+    para = Paragraph(termo_texto, style_termo)
+    para_width = margin_right - margin_left
+    para_height = para.wrap(para_width, 10*cm)[1]
+    
+    # Desenhar parágrafo
+    para.drawOn(c, margin_left, y - para_height)
+    y -= (para_height + 1 * cm)
     
     # Campos de assinatura
     assin_width = 7 * cm
