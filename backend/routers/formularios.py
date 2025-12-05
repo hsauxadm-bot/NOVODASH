@@ -195,3 +195,76 @@ async def listar_tipos():
             "Outro"
         ]
     }
+
+@router.post("/importar")
+async def importar_template(
+    arquivo: UploadFile = File(...),
+    user = Depends(require_auth)
+):
+    """
+    Importa um template de formulário a partir de um arquivo PDF
+    Analisa a estrutura e cria um template editável
+    """
+    try:
+        # Validar tipo de arquivo
+        if not arquivo.filename.endswith('.pdf'):
+            raise HTTPException(status_code=400, detail="Apenas arquivos PDF são suportados")
+        
+        # Salvar arquivo temporariamente
+        import tempfile
+        with tempfile.NamedTemporaryFile(delete=False, suffix='.pdf') as temp_file:
+            content = await arquivo.read()
+            temp_file.write(content)
+            temp_path = temp_file.name
+        
+        # Analisar o PDF e extrair estrutura
+        from utils.pdf_analyzer import analisar_pdf_formulario
+        
+        analise = analisar_pdf_formulario(temp_path)
+        
+        # Limpar arquivo temporário
+        os.unlink(temp_path)
+        
+        # Gerar código único se não encontrado
+        codigo = analise.get('codigo', f"FORM_{str(uuid4())[:8].upper()}")
+        
+        # Verificar se código já existe
+        existe = await db.templates_formularios.find_one({"codigo": codigo})
+        if existe:
+            codigo = f"{codigo}_{str(uuid4())[:4].upper()}"
+        
+        # Criar novo template
+        now = datetime.now(timezone.utc).isoformat()
+        novo_template = {
+            "id": str(uuid4()),
+            "codigo": codigo,
+            "nome": analise.get('nome', arquivo.filename.replace('.pdf', '')),
+            "tipo": analise.get('tipo', 'Formulário'),
+            "revisao_atual": analise.get('revisao', '00'),
+            "logo_url": None,
+            "status": "ativo",
+            "header_config": analise.get('header_config', {}),
+            "conteudo_secoes": analise.get('secoes', []),
+            "historico_revisoes": [],
+            "created_at": now,
+            "updated_at": now,
+            "created_by": user.id,
+            "descricao": f"Importado de {arquivo.filename}",
+            "arquivo_original_url": None
+        }
+        
+        await db.templates_formularios.insert_one(novo_template)
+        
+        return {
+            "success": True,
+            "id": novo_template["id"],
+            "codigo": codigo,
+            "message": "Template importado com sucesso. Agora você pode editá-lo."
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Erro ao importar template: {str(e)}")
