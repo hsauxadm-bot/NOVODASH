@@ -28,7 +28,7 @@ async def listar_formularios():
     return formularios
 
 @router.get("/{formulario_id}", response_model=TemplateFormulario)
-async def buscar_formulario(formulario_id: str, db = Depends(get_db)):
+async def buscar_formulario(formulario_id: str):
     """Busca um template de formulário por ID"""
     formulario = await db.templates_formularios.find_one({"id": formulario_id}, {"_id": 0})
     if not formulario:
