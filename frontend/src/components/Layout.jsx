@@ -28,6 +28,7 @@ import {
   ClipboardList,
   Fuel,
   Route,
+  FileCog,
   Building,
   CreditCard,
   ReceiptText,
