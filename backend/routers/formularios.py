@@ -13,7 +13,8 @@ from models.formularios import (
     NovaRevisao,
     RevisaoHistorico
 )
-from dependencies import get_current_user, get_db
+from dependencies import require_auth
+from config import db
 
 router = APIRouter(prefix="/api/formularios", tags=["Formulários"])
 
