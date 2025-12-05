@@ -125,13 +125,39 @@ const ControleFormularios = () => {
             className="pl-10"
           />
         </div>
-        <Button
-          onClick={() => navigate('/admin/formularios/novo')}
-          className="bg-blue-600 hover:bg-blue-700"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Novo Formulário
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={() => document.getElementById('import-file').click()}
+            disabled={importing}
+          >
+            {importing ? (
+              <>
+                <div className="w-4 h-4 mr-2 border-2 border-slate-400 border-t-transparent rounded-full animate-spin"></div>
+                Importando...
+              </>
+            ) : (
+              <>
+                <Upload className="w-4 h-4 mr-2" />
+                Importar Template
+              </>
+            )}
+          </Button>
+          <input
+            id="import-file"
+            type="file"
+            accept=".pdf"
+            onChange={handleImportar}
+            className="hidden"
+          />
+          <Button
+            onClick={() => navigate('/admin/formularios/novo')}
+            className="bg-blue-600 hover:bg-blue-700"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Novo Formulário
+          </Button>
+        </div>
       </div>
 
       {/* Lista de Formulários */}
