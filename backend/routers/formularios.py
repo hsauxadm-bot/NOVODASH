@@ -154,8 +154,7 @@ async def upload_logo(
 async def adicionar_revisao(
     formulario_id: str,
     revisao: NovaRevisao,
-    user = Depends(get_current_user),
-    db = Depends(get_db)
+    user = Depends(require_auth)
 ):
     """Adiciona uma nova revisão ao histórico do formulário"""
     
