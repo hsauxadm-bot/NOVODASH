@@ -57,7 +57,6 @@ def gerar_ficha_individual(buffer, funcionario, template):
     # Posição inicial do conteúdo
     y = content_start_y - 0.5 * cm
     margin_left = 2 * cm
-    margin_right = width - 2 * cm
     
     # Estilo de fonte
     c.setFont("Helvetica-Bold", 11)
