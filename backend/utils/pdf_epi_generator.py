@@ -64,12 +64,12 @@ def gerar_formulario_epi(funcionario, template, epis_entregues=None):
             pass
     
     # Título centralizado - exatamente como no FO25
-    c.setFont("Helvetica-Bold", 14)
+    c.setFont("Helvetica-Bold", 13)
     titulo = "CONTROLE DE ENTREGA DE EPI e EPC"
-    c.drawCentredString(width / 2, y - 1 * cm, titulo)
+    c.drawCentredString(width / 2, y - 1.2 * cm, titulo)
     
     # Box de dados do cabeçalho
-    y -= 2.5 * cm
+    y -= 3 * cm
     
     # Criar tabela para dados do funcionário (layout FO25)
     dados_cabecalho = [
@@ -79,22 +79,22 @@ def gerar_formulario_epi(funcionario, template, epis_entregues=None):
     ]
     
     col_widths_header = [3*cm, 8*cm, 3.5*cm, 3.5*cm]
-    table_header = Table(dados_cabecalho, colWidths=col_widths_header)
+    table_header = Table(dados_cabecalho, colWidths=col_widths_header, rowHeights=0.8*cm)
     table_header.setStyle(TableStyle([
-        ('FONT', (0, 0), (0, -1), 'Helvetica-Bold', 10),
-        ('FONT', (1, 0), (-1, -1), 'Helvetica', 10),
-        ('FONT', (2, 2), (2, 2), 'Helvetica-Bold', 10),
+        ('FONT', (0, 0), (0, -1), 'Helvetica-Bold', 9),
+        ('FONT', (1, 0), (-1, -1), 'Helvetica', 9),
+        ('FONT', (2, 2), (2, 2), 'Helvetica-Bold', 9),
         ('GRID', (0, 0), (-1, -1), 1, colors.black),
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('LEFTPADDING', (0, 0), (-1, -1), 5),
-        ('RIGHTPADDING', (0, 0), (-1, -1), 5),
-        ('TOPPADDING', (0, 0), (-1, -1), 4),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+        ('LEFTPADDING', (0, 0), (-1, -1), 4),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 4),
+        ('TOPPADDING', (0, 0), (-1, -1), 5),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
     ]))
     
     table_header.wrapOn(c, width, height)
-    table_header.drawOn(c, margin_left, y - 2 * cm)
-    y -= 3 * cm
+    table_header.drawOn(c, margin_left, y - 2.4 * cm)
+    y -= 3.5 * cm
     
     # Removido - dados do funcionário já estão no cabeçalho conforme FO25
     
