@@ -75,8 +75,7 @@ async def criar_formulario(
 async def atualizar_formulario(
     formulario_id: str,
     formulario_update: TemplateFormularioUpdate,
-    user = Depends(get_current_user),
-    db = Depends(get_db)
+    user = Depends(require_auth)
 ):
     """Atualiza um template de formulário"""
     
