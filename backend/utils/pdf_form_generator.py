@@ -205,7 +205,6 @@ def gerar_formulario_generico(buffer, funcionario, template):
     # Posição inicial do conteúdo
     y = content_start_y - 1 * cm
     margin_left = 2 * cm
-    margin_right = width - 2 * cm
     
     # Título
     c.setFont("Helvetica-Bold", 14)
