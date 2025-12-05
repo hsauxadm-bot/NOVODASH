@@ -198,8 +198,8 @@ const FuncionariosRH = ({ user }) => {
                   className="w-full bg-blue-600 hover:bg-blue-700"
                   onClick={(e) => {
                     e.stopPropagation();
-                    const url = `${API_URL}/api/rh/funcionarios/${funcionario.id}/formularios/fo06`;
-                    window.open(url, '_blank');
+                    setFuncionarioSelecionado(funcionario);
+                    setFormularioModalOpen(true);
                   }}
                 >
                   <FileText className="h-4 w-4 mr-2" />
