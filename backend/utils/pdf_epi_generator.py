@@ -1,15 +1,18 @@
 """
-Gerador de Formulário de Controle e Entrega de EPI
+Gerador de Formulário de Controle e Entrega de EPI e EPC
+Baseado no layout FO25_Controle de entrega de EPI e EPC_r0_100924
 Conforme NR-06 - Equipamentos de Proteção Individual
 """
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import cm, mm
 from reportlab.lib import colors
 from reportlab.pdfgen import canvas
-from reportlab.platypus import Table, TableStyle
+from reportlab.platypus import Table, TableStyle, Paragraph
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_JUSTIFY, TA_CENTER
 from datetime import datetime
 import io
-from utils.pdf_header_generator import PDFHeaderGenerator
+import os
 
 
 def gerar_formulario_epi(funcionario, template, epis_entregues=None):
