@@ -97,8 +97,7 @@ async def atualizar_formulario(
 @router.delete("/{formulario_id}")
 async def deletar_formulario(
     formulario_id: str,
-    user = Depends(get_current_user),
-    db = Depends(get_db)
+    user = Depends(require_auth)
 ):
     """Deleta um template de formulário"""
     
