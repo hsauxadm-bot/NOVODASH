@@ -48,6 +48,38 @@ const ControleFormularios = () => {
     }
   };
 
+  const handleImportar = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (!file.name.endsWith('.pdf')) {
+      toast.error('Apenas arquivos PDF são suportados');
+      return;
+    }
+
+    try {
+      setImporting(true);
+      const formData = new FormData();
+      formData.append('arquivo', file);
+
+      const response = await axios.post(`${API_URL}/api/formularios/importar`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+
+      toast.success(response.data.message);
+      carregarFormularios();
+      
+      // Redirecionar para edição
+      navigate(`/admin/formularios/editar/${response.data.id}`);
+    } catch (error) {
+      console.error('Erro ao importar:', error);
+      toast.error(error.response?.data?.detail || 'Erro ao importar formulário');
+    } finally {
+      setImporting(false);
+      event.target.value = '';
+    }
+  };
+
   const getStatusBadge = (status) => {
     const badges = {
       ativo: <Badge className="bg-green-500">Ativo</Badge>,
