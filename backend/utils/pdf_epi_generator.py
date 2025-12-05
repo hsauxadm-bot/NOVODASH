@@ -136,18 +136,18 @@ def gerar_formulario_epi(funcionario, template, epis_entregues=None):
     # Adicionar cabeçalho
     dados_tabela = [headers] + dados_epis
     
-    # Larguras das colunas conforme FO25
-    col_widths_epi = [1.3*cm, 4.2*cm, 1.5*cm, 2.2*cm, 2.2*cm, 2.5*cm, 2.2*cm, 2*cm]
+    # Larguras das colunas conforme FO25 - ajustadas para não sobrepor
+    col_widths_epi = [1.2*cm, 4*cm, 1.5*cm, 2.1*cm, 2.1*cm, 2.3*cm, 2.1*cm, 1.9*cm]
     
-    table_epi = Table(dados_tabela, colWidths=col_widths_epi, rowHeights=0.65*cm)
+    table_epi = Table(dados_tabela, colWidths=col_widths_epi, rowHeights=0.7*cm)
     table_epi.setStyle(TableStyle([
         # Cabeçalho - texto em negrito, centralizado
-        ('FONT', (0, 0), (-1, 0), 'Helvetica-Bold', 7),
+        ('FONT', (0, 0), (-1, 0), 'Helvetica-Bold', 6.5),
         ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
         ('VALIGN', (0, 0), (-1, 0), 'MIDDLE'),
         
         # Corpo da tabela
-        ('FONT', (0, 1), (-1, -1), 'Helvetica', 8),
+        ('FONT', (0, 1), (-1, -1), 'Helvetica', 7.5),
         ('GRID', (0, 0), (-1, -1), 1, colors.black),
         ('ALIGN', (0, 1), (0, -1), 'CENTER'),  # QUANT
         ('ALIGN', (2, 1), (2, -1), 'CENTER'),  # No. CA
@@ -155,16 +155,17 @@ def gerar_formulario_epi(funcionario, template, epis_entregues=None):
         ('ALIGN', (4, 1), (4, -1), 'CENTER'),  # DATA ENTREGA
         ('ALIGN', (6, 1), (6, -1), 'CENTER'),  # DATA DEVOLUÇÃO
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('LEFTPADDING', (0, 0), (-1, -1), 3),
-        ('RIGHTPADDING', (0, 0), (-1, -1), 3),
-        ('TOPPADDING', (0, 0), (-1, -1), 3),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
+        ('LEFTPADDING', (0, 0), (-1, -1), 2),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 2),
+        ('TOPPADDING', (0, 0), (-1, -1), 4),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+        ('WORDWRAP', (1, 1), (1, -1), True),  # Word wrap para coluna de nome do EPI
     ]))
     
     table_epi.wrapOn(c, width, height)
-    table_height = len(dados_tabela) * 0.65 * cm
+    table_height = len(dados_tabela) * 0.7 * cm
     table_epi.drawOn(c, margin_left, y - table_height)
-    y -= (table_height + 0.5 * cm)
+    y -= (table_height + 0.8 * cm)
     
     # ==========================================
     # TERMO DE RESPONSABILIDADE - Texto exato do FO25
