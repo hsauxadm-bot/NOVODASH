@@ -46,8 +46,7 @@ async def buscar_formulario_por_codigo(codigo: str):
 @router.post("/", response_model=TemplateFormulario)
 async def criar_formulario(
     formulario: TemplateFormularioCreate,
-    user = Depends(get_current_user),
-    db = Depends(get_db)
+    user = Depends(require_auth)
 ):
     """Cria um novo template de formulário"""
     
