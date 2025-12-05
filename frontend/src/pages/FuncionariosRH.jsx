@@ -18,6 +18,7 @@ const FuncionariosRH = ({ user }) => {
   const [search, setSearch] = useState('');
   const [filtroSituacao, setFiltroSituacao] = useState('');
   const [fichaModalOpen, setFichaModalOpen] = useState(false);
+  const [formularioModalOpen, setFormularioModalOpen] = useState(false);
   const [funcionarioSelecionado, setFuncionarioSelecionado] = useState(null);
 
   useEffect(() => {
