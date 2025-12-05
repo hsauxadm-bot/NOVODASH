@@ -171,17 +171,27 @@ def gerar_formulario_epi(funcionario, template, epis_entregues=None):
     # TERMO DE RESPONSABILIDADE - Texto exato do FO25
     # ==========================================
     
+    # Verificar se precisa de nova página
+    if y < 8 * cm:
+        c.showPage()
+        y = margin_top
+        
+        # Repetir cabeçalho simplificado
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(margin_left, y, "CONTROLE DE ENTREGA DE EPI e EPC (continuação)")
+        y -= 1 * cm
+    
     # Criar estilo para parágrafo justificado
     styles = getSampleStyleSheet()
     style_termo = ParagraphStyle(
         'TermoStyle',
         parent=styles['Normal'],
-        fontSize=8,
-        leading=10,
+        fontSize=7.5,
+        leading=9.5,
         alignment=TA_JUSTIFY,
-        spaceAfter=6,
-        leftIndent=5,
-        rightIndent=5
+        spaceAfter=3,
+        leftIndent=3,
+        rightIndent=3
     )
     
     # Texto exato do FO25
@@ -207,7 +217,7 @@ Declaro ter pleno conhecimento do teor deste documento e estar perfeitamente de 
     
     # Desenhar parágrafo
     para.drawOn(c, margin_left, y - para_height)
-    y -= (para_height + 1 * cm)
+    y -= (para_height + 0.8 * cm)
     
     # Campos de assinatura conforme FO25
     c.setFont("Helvetica", 9)
