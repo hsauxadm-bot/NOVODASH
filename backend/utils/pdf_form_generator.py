@@ -24,8 +24,9 @@ def gerar_pdf_com_template(funcionario, template):
         BytesIO: Buffer com o PDF gerado
     """
     
-    # Verificar se é template de EPI
-    if template.get('codigo') == 'EPI01' or 'EPI' in template.get('codigo', '').upper():
+    # Verificar se é template de EPI/EPC
+    codigo = template.get('codigo', '').upper()
+    if codigo in ['EPI01', 'FO25'] or 'EPI' in codigo or 'EPC' in codigo:
         from utils.pdf_epi_generator import gerar_formulario_epi
         return gerar_formulario_epi(funcionario, template)
     
