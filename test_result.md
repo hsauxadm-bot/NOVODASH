@@ -669,6 +669,8 @@ test_plan:
     - "Módulo RH - Interface Completa"
   test_all: false
   test_priority: "high_first"
+  completed_tasks:
+    - "Sistema de Geração de Formulários RH"
 
 agent_communication:
   - agent: "testing"
