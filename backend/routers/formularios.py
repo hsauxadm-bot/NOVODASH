@@ -119,8 +119,7 @@ async def deletar_formulario(
 async def upload_logo(
     formulario_id: str,
     logo: UploadFile = File(...),
-    user = Depends(get_current_user),
-    db = Depends(get_db)
+    user = Depends(require_auth)
 ):
     """Faz upload do logo para um formulário"""
     
