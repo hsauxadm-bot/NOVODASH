@@ -185,9 +185,10 @@ const EditarFormulario = () => {
 
       <form onSubmit={handleSubmit}>
         <Tabs defaultValue="basico" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="basico">Dados Básicos</TabsTrigger>
             <TabsTrigger value="config">Configurações</TabsTrigger>
+            <TabsTrigger value="conteudo">Editor de Conteúdo</TabsTrigger>
             <TabsTrigger value="revisoes">Revisões</TabsTrigger>
           </TabsList>
 
