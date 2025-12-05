@@ -25,18 +25,22 @@ def gerar_pdf_com_template(funcionario, template):
     """
     buffer = io.BytesIO()
     
-    # Mapear templates para funções específicas
-    geradores = {
-        'IT02': gerar_ficha_individual,
-        'FO06': gerar_registro_funcionario,
-        'default': gerar_formulario_generico
-    }
-    
-    # Escolher gerador baseado no código do template
-    gerador = geradores.get(template.get('codigo'), geradores['default'])
-    
-    # Gerar o PDF
-    gerador(buffer, funcionario, template)
+    # Se o template tem conteúdo customizado, usar o gerador customizado
+    if template.get('conteudo_secoes') and len(template['conteudo_secoes']) > 0:
+        gerar_formulario_customizado(buffer, funcionario, template)
+    else:
+        # Mapear templates para funções específicas
+        geradores = {
+            'IT02': gerar_ficha_individual,
+            'FO06': gerar_registro_funcionario,
+            'default': gerar_formulario_generico
+        }
+        
+        # Escolher gerador baseado no código do template
+        gerador = geradores.get(template.get('codigo'), geradores['default'])
+        
+        # Gerar o PDF
+        gerador(buffer, funcionario, template)
     
     buffer.seek(0)
     return buffer
