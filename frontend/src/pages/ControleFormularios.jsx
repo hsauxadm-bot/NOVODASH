@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
-import { Plus, Search, FileText, Edit, Trash2, History, Image } from 'lucide-react';
+import { Plus, Search, FileText, Edit, Trash2, History, Image, Upload } from 'lucide-react';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
