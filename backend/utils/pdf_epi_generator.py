@@ -99,75 +99,72 @@ def gerar_formulario_epi(funcionario, template, epis_entregues=None):
     # Removido - dados do funcionário já estão no cabeçalho conforme FO25
     
     # ==========================================
-    # TABELA DE EPIs ENTREGUES
+    # TABELA DE EPIs - Layout FO25
     # ==========================================
-    c.setFont("Helvetica-Bold", 11)
-    c.drawString(margin_left, y, "EQUIPAMENTOS DE PROTEÇÃO INDIVIDUAL ENTREGUES")
     
-    y -= 0.6 * cm
-    
-    # Cabeçalho da tabela
+    # Cabeçalho da tabela conforme FO25
     headers = [
-        "Cód/Ref",
-        "Nome do EPI",
-        "Qtd",
-        "CA",
-        "Data Entrega",
-        "Assin. Resp.",
-        "Assin. Func."
+        "QUANT.",
+        "TIPO DE EPI / EPC",
+        "No. CA",
+        "DATA VALIDADE CA",
+        "DATA ENTREGA",
+        "VISTO FUNCIONÁRIO",
+        "DATA DEVOLUÇÃO",
+        "VISTO EMPRESA"
     ]
     
     # Preparar dados - se houver EPIs entregues, usar, senão criar linhas vazias
     if epis_entregues and len(epis_entregues) > 0:
-        dados_epis = [[epi.get('codigo', ''), 
-                       epi.get('nome', ''), 
-                       str(epi.get('quantidade', '')),
-                       epi.get('ca', ''),
-                       epi.get('data_entrega', ''),
-                       '',
-                       ''] for epi in epis_entregues]
-        # Completar até 15 linhas
-        while len(dados_epis) < 15:
-            dados_epis.append(['', '', '', '', '', '', ''])
+        dados_epis = [[
+            str(epi.get('quantidade', '01')),
+            epi.get('nome', '').upper(), 
+            epi.get('ca', ''),
+            epi.get('data_validade_ca', ''),
+            epi.get('data_entrega', ''),
+            '',  # Visto funcionário
+            '',  # Data devolução
+            ''   # Visto empresa
+        ] for epi in epis_entregues]
+        # Completar até 20 linhas (mais espaço conforme FO25)
+        while len(dados_epis) < 20:
+            dados_epis.append(['', '', '', '', '', '', '', ''])
     else:
-        # 15 linhas vazias para preenchimento manual
-        dados_epis = [['', '', '', '', '', '', ''] for _ in range(15)]
+        # 20 linhas vazias para preenchimento manual
+        dados_epis = [['', '', '', '', '', '', '', ''] for _ in range(20)]
     
     # Adicionar cabeçalho
     dados_tabela = [headers] + dados_epis
     
-    # Larguras das colunas
-    col_widths_epi = [1.5*cm, 5*cm, 1*cm, 2*cm, 2.5*cm, 2.5*cm, 2.5*cm]
+    # Larguras das colunas conforme FO25
+    col_widths_epi = [1.3*cm, 4.2*cm, 1.5*cm, 2.2*cm, 2.2*cm, 2.5*cm, 2.2*cm, 2*cm]
     
-    table_epi = Table(dados_tabela, colWidths=col_widths_epi, rowHeights=0.7*cm)
+    table_epi = Table(dados_tabela, colWidths=col_widths_epi, rowHeights=0.65*cm)
     table_epi.setStyle(TableStyle([
-        # Cabeçalho
-        ('FONT', (0, 0), (-1, 0), 'Helvetica-Bold', 8),
-        ('BACKGROUND', (0, 0), (-1, 0), colors.Color(0.2, 0.3, 0.5)),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        # Cabeçalho - texto em negrito, centralizado
+        ('FONT', (0, 0), (-1, 0), 'Helvetica-Bold', 7),
         ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
         ('VALIGN', (0, 0), (-1, 0), 'MIDDLE'),
         
         # Corpo da tabela
         ('FONT', (0, 1), (-1, -1), 'Helvetica', 8),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ('ALIGN', (2, 1), (2, -1), 'CENTER'),  # Quantidade
-        ('ALIGN', (4, 1), (4, -1), 'CENTER'),  # Data
+        ('GRID', (0, 0), (-1, -1), 1, colors.black),
+        ('ALIGN', (0, 1), (0, -1), 'CENTER'),  # QUANT
+        ('ALIGN', (2, 1), (2, -1), 'CENTER'),  # No. CA
+        ('ALIGN', (3, 1), (3, -1), 'CENTER'),  # DATA VALIDADE CA
+        ('ALIGN', (4, 1), (4, -1), 'CENTER'),  # DATA ENTREGA
+        ('ALIGN', (6, 1), (6, -1), 'CENTER'),  # DATA DEVOLUÇÃO
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
         ('LEFTPADDING', (0, 0), (-1, -1), 3),
         ('RIGHTPADDING', (0, 0), (-1, -1), 3),
-        ('TOPPADDING', (0, 0), (-1, -1), 2),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
-        
-        # Zebra striping
-        *[('BACKGROUND', (0, i), (-1, i), colors.Color(0.97, 0.97, 0.97)) 
-          for i in range(2, len(dados_tabela), 2)]
+        ('TOPPADDING', (0, 0), (-1, -1), 3),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
     ]))
     
     table_epi.wrapOn(c, width, height)
-    table_height = len(dados_tabela) * 0.7 * cm
+    table_height = len(dados_tabela) * 0.65 * cm
     table_epi.drawOn(c, margin_left, y - table_height)
-    y -= (table_height + 0.8 * cm)
+    y -= (table_height + 0.5 * cm)
     
     # ==========================================
     # TERMO DE RESPONSABILIDADE
