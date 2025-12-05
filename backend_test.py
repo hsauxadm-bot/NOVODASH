@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
 Backend Test Suite for ERP GasTech
-Testing Fleet Management flow (Jornadas + Despesas)
+Testing FO25 PDF Form Generation
 """
 
 import requests
 import json
 import uuid
 from datetime import datetime
+import os
 
 # Configuration
 BASE_URL = "https://teamflux.preview.emergentagent.com/api"
@@ -15,6 +16,11 @@ ADMIN_EMAIL = "admin@gastech.com"
 ADMIN_PASSWORD = "admin123"
 TECNICO_EMAIL = "tecnico@gastech.com"
 TECNICO_PASSWORD = "tecnico123"
+
+# Test data for FO25 PDF generation
+FUNCIONARIO_ID = "8e1388b2-3e53-4d6f-afe9-bec90e42caf1"
+FUNCIONARIO_NOME = "João Silva"
+FUNCIONARIO_CARGO = "Técnico de Segurança do Trabalho"
 
 class FleetManagementTester:
     def __init__(self):
