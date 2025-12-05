@@ -43,6 +43,7 @@ app.include_router(frota.router, prefix="/api")
 app.include_router(rh.router, prefix="/api")
 app.include_router(clientes.router, prefix="/api")
 app.include_router(financeiro.router, prefix="/api")
+app.include_router(formularios.router)
 
 # Servir arquivos estáticos (fotos dos funcionários)
 UPLOAD_DIR = Path("/app/backend/uploads")
