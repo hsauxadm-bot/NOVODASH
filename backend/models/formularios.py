@@ -20,6 +20,11 @@ class HeaderConfig(BaseModel):
     fonte_titulo: str = "Helvetica-Bold"
     tamanho_fonte_titulo: int = 14
 
+class SecaoFormulario(BaseModel):
+    titulo: str
+    campos: List[dict] = Field(default_factory=list)
+    ordem: int = 0
+
 class TemplateFormulario(BaseModel):
     id: str
     codigo: str
@@ -29,11 +34,13 @@ class TemplateFormulario(BaseModel):
     logo_url: Optional[str] = None
     status: str = "ativo"
     header_config: HeaderConfig = Field(default_factory=HeaderConfig)
+    conteudo_secoes: List[SecaoFormulario] = Field(default_factory=list)
     historico_revisoes: List[RevisaoHistorico] = Field(default_factory=list)
     created_at: str
     updated_at: str
     created_by: Optional[str] = None
     descricao: Optional[str] = None
+    arquivo_original_url: Optional[str] = None
 
 class TemplateFormularioCreate(BaseModel):
     codigo: str
