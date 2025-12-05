@@ -22,7 +22,7 @@ UPLOAD_DIR_LOGOS = "/app/backend/uploads/logos"
 os.makedirs(UPLOAD_DIR_LOGOS, exist_ok=True)
 
 @router.get("/", response_model=List[TemplateFormulario])
-async def listar_formularios(db = Depends(get_db)):
+async def listar_formularios():
     """Lista todos os templates de formulários"""
     formularios = await db.templates_formularios.find({}, {"_id": 0}).to_list(1000)
     return formularios
