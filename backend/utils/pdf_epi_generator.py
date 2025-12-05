@@ -39,15 +39,15 @@ def gerar_formulario_epi(funcionario, template, epis_entregues=None):
     margin_bottom = 20 * mm
     
     # ==========================================
-    # CABEÇALHO
+    # CABEÇALHO - Layout FO25
     # ==========================================
     y = margin_top
     
-    # Logo (espaço reservado 4x4 cm)
-    logo_size = 4 * cm
+    # Logo (lado esquerdo se disponível)
+    logo_size = 3 * cm
+    logo_space = 0
     if template.get('logo_url'):
         try:
-            import os
             logo_path = f"/app/backend{template['logo_url']}"
             if os.path.exists(logo_path):
                 c.drawImage(
@@ -59,31 +59,42 @@ def gerar_formulario_epi(funcionario, template, epis_entregues=None):
                     preserveAspectRatio=True,
                     mask='auto'
                 )
+                logo_space = logo_size + 1 * cm
         except:
             pass
     
-    # Título centralizado
-    c.setFont("Helvetica-Bold", 16)
-    titulo = "FORMULÁRIO DE CONTROLE E ENTREGA DE EPI"
-    c.drawCentredString(width / 2, y - 1.5 * cm, titulo)
+    # Título centralizado - exatamente como no FO25
+    c.setFont("Helvetica-Bold", 14)
+    titulo = "CONTROLE DE ENTREGA DE EPI e EPC"
+    c.drawCentredString(width / 2, y - 1 * cm, titulo)
     
-    # Subtítulo
-    c.setFont("Helvetica", 9)
-    c.drawCentredString(width / 2, y - 2 * cm, "Equipamentos de Proteção Individual")
+    # Box de dados do cabeçalho
+    y -= 2.5 * cm
     
-    # Box de dados da empresa (lado direito)
-    empresa_x = width / 2 + 2 * cm
-    empresa_y = y - 0.5 * cm
-    c.setFont("Helvetica", 8)
-    c.drawString(empresa_x, empresa_y, "Razão Social: __________________________________________")
-    c.drawString(empresa_x, empresa_y - 0.4 * cm, "CNPJ: ___________________")
-    c.drawString(empresa_x, empresa_y - 0.8 * cm, "Data de Emissão: ____/____/________")
+    # Criar tabela para dados do funcionário (layout FO25)
+    dados_cabecalho = [
+        ["Cargo:", funcionario.get('cargo_nome', '_' * 40)],
+        ["Nome:", funcionario.get('nome_completo', '_' * 40)],
+        ["Data Admissão:", funcionario.get('data_admissao', '_' * 15), "Data de Demissão:", '_' * 15]
+    ]
     
-    # Linha divisória
-    y -= 5 * cm
-    c.setStrokeColor(colors.black)
-    c.setLineWidth(1)
-    c.line(margin_left, y, margin_right, y)
+    col_widths_header = [3*cm, 8*cm, 3.5*cm, 3.5*cm]
+    table_header = Table(dados_cabecalho, colWidths=col_widths_header)
+    table_header.setStyle(TableStyle([
+        ('FONT', (0, 0), (0, -1), 'Helvetica-Bold', 10),
+        ('FONT', (1, 0), (-1, -1), 'Helvetica', 10),
+        ('FONT', (2, 2), (2, 2), 'Helvetica-Bold', 10),
+        ('GRID', (0, 0), (-1, -1), 1, colors.black),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('LEFTPADDING', (0, 0), (-1, -1), 5),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 5),
+        ('TOPPADDING', (0, 0), (-1, -1), 4),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+    ]))
+    
+    table_header.wrapOn(c, width, height)
+    table_header.drawOn(c, margin_left, y - 2 * cm)
+    y -= 3 * cm
     
     # ==========================================
     # DADOS DO FUNCIONÁRIO
