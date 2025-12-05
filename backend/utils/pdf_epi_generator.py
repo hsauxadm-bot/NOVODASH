@@ -96,42 +96,7 @@ def gerar_formulario_epi(funcionario, template, epis_entregues=None):
     table_header.drawOn(c, margin_left, y - 2 * cm)
     y -= 3 * cm
     
-    # ==========================================
-    # DADOS DO FUNCIONÁRIO
-    # ==========================================
-    y -= 0.8 * cm
-    c.setFont("Helvetica-Bold", 11)
-    c.drawString(margin_left, y, "DADOS DO FUNCIONÁRIO")
-    
-    y -= 0.6 * cm
-    c.setFont("Helvetica", 9)
-    
-    # Criar tabela com dados do funcionário
-    dados_func = [
-        ["Nome do Funcionário:", funcionario.get('nome_completo', ''), "Matrícula:", funcionario.get('matricula', '')],
-        ["Função / Cargo:", funcionario.get('cargo_nome', ''), "CPF:", funcionario.get('cpf', '')],
-        ["Setor / Equipe:", funcionario.get('setor', ''), "Data Admissão:", funcionario.get('data_admissao', '')],
-    ]
-    
-    col_widths = [4*cm, 7*cm, 3*cm, 4*cm]
-    table = Table(dados_func, colWidths=col_widths)
-    table.setStyle(TableStyle([
-        ('FONT', (0, 0), (-1, -1), 'Helvetica', 9),
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('FONTNAME', (2, 0), (2, -1), 'Helvetica-Bold'),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ('BACKGROUND', (0, 0), (0, -1), colors.Color(0.95, 0.95, 0.95)),
-        ('BACKGROUND', (2, 0), (2, -1), colors.Color(0.95, 0.95, 0.95)),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('LEFTPADDING', (0, 0), (-1, -1), 5),
-        ('RIGHTPADDING', (0, 0), (-1, -1), 5),
-        ('TOPPADDING', (0, 0), (-1, -1), 4),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-    ]))
-    
-    table.wrapOn(c, width, height)
-    table.drawOn(c, margin_left, y - len(dados_func) * 0.8 * cm)
-    y -= (len(dados_func) * 0.8 * cm + 1 * cm)
+    # Removido - dados do funcionário já estão no cabeçalho conforme FO25
     
     # ==========================================
     # TABELA DE EPIs ENTREGUES
