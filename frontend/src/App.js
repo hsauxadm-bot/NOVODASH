@@ -40,6 +40,9 @@ import Inventario from '@/pages/Inventario';
 import Financeiro from '@/pages/Financeiro';
 import OrdensServico from '@/pages/OrdensServico';
 import CusteioDespesas from '@/pages/CusteioDespesas';
+import ControleFormularios from '@/pages/ControleFormularios';
+import NovoFormulario from '@/pages/NovoFormulario';
+import EditarFormulario from '@/pages/EditarFormulario';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
