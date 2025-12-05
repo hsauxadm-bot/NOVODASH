@@ -208,26 +208,22 @@ Declaro ter pleno conhecimento do teor deste documento e estar perfeitamente de 
     para.drawOn(c, margin_left, y - para_height)
     y -= (para_height + 1 * cm)
     
-    # Campos de assinatura
-    assin_width = 7 * cm
-    assin_spacing = 1 * cm
+    # Campos de assinatura conforme FO25
+    c.setFont("Helvetica", 9)
     
-    # Linha para assinatura do funcionário
+    # Local
+    c.drawString(margin_left, y, "Local: ________________________________________")
+    
+    # Data
+    c.drawString(margin_left + 10 * cm, y, "Data: _____/_____/_____")
+    
+    y -= 1.5 * cm
+    
+    # Assinatura
     c.setLineWidth(0.5)
-    c.line(margin_left, y, margin_left + assin_width, y)
-    c.setFont("Helvetica", 8)
-    c.drawString(margin_left, y - 0.4 * cm, "Assinatura do Funcionário")
-    
-    # Linha para assinatura do responsável
-    assin2_x = margin_left + assin_width + assin_spacing
-    c.line(assin2_x, y, assin2_x + assin_width, y)
-    c.drawString(assin2_x, y - 0.4 * cm, "Assinatura do Responsável")
-    
-    y -= 1 * cm
-    
-    # Campo de data
-    c.drawString(margin_left, y, "Data: ______ / ______ / __________")
-    c.drawString(margin_left + 8 * cm, y, "Local: _________________________________")
+    assin_line_width = 8 * cm
+    c.line(margin_left, y, margin_left + assin_line_width, y)
+    c.drawString(margin_left, y - 0.4 * cm, "Assinatura:")
     
     # ==========================================
     # RODAPÉ
