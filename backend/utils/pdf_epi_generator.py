@@ -226,26 +226,15 @@ Declaro ter pleno conhecimento do teor deste documento e estar perfeitamente de 
     c.drawString(margin_left, y - 0.4 * cm, "Assinatura:")
     
     # ==========================================
-    # RODAPÉ
+    # RODAPÉ - Código do documento
     # ==========================================
-    y_rodape = margin_bottom + 1 * cm
+    y_rodape = margin_bottom + 0.5 * cm
     
-    # Linha divisória
-    c.setLineWidth(0.5)
-    c.line(margin_left, y_rodape + 0.3 * cm, margin_right, y_rodape + 0.3 * cm)
-    
-    # Texto do rodapé
+    # Código/Nome do arquivo conforme FO25
     c.setFont("Helvetica", 7)
-    c.setFillColor(colors.grey)
-    c.drawString(margin_left, y_rodape, "Documento obrigatório conforme NR-06 – Equipamentos de Proteção Individual.")
-    
-    # Código/Protocolo
-    codigo = f"{template.get('codigo', 'EPI')}_r{template.get('revisao_atual', '00')}_{datetime.now().strftime('%d%m%y')}"
-    c.drawRightString(margin_right, y_rodape, f"Protocolo: {codigo}")
-    
-    # Número da página
-    c.setFont("Helvetica", 7)
-    c.drawCentredString(width / 2, margin_bottom, "Página 1 de 1")
+    c.setFillColor(colors.black)
+    codigo = f"FO25_Controle de entrega de EPI e EPC_r{template.get('revisao_atual', '00')}_{datetime.now().strftime('%d%m%y')}"
+    c.drawRightString(margin_right, y_rodape, codigo)
     
     c.showPage()
     c.save()
