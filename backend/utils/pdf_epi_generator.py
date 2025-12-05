@@ -219,22 +219,28 @@ Declaro ter pleno conhecimento do teor deste documento e estar perfeitamente de 
     para.drawOn(c, margin_left, y - para_height)
     y -= (para_height + 0.8 * cm)
     
+    # Verificar espaço para assinatura
+    if y < 3 * cm:
+        c.showPage()
+        y = margin_top - 2 * cm
+    
     # Campos de assinatura conforme FO25
-    c.setFont("Helvetica", 9)
+    c.setFont("Helvetica", 8.5)
+    c.setFillColor(colors.black)
     
-    # Local
-    c.drawString(margin_left, y, "Local: ________________________________________")
+    # Local e Data na mesma linha
+    c.drawString(margin_left, y, "Local: __________________________________")
+    c.drawString(margin_left + 10.5 * cm, y, "Data: ____/____/________")
     
-    # Data
-    c.drawString(margin_left + 10 * cm, y, "Data: _____/_____/_____")
-    
-    y -= 1.5 * cm
+    y -= 1.8 * cm
     
     # Assinatura
     c.setLineWidth(0.5)
     assin_line_width = 8 * cm
     c.line(margin_left, y, margin_left + assin_line_width, y)
-    c.drawString(margin_left, y - 0.4 * cm, "Assinatura:")
+    y -= 0.5 * cm
+    c.setFont("Helvetica", 8)
+    c.drawString(margin_left, y, "Assinatura:")
     
     # ==========================================
     # RODAPÉ - Código do documento
