@@ -207,3 +207,51 @@ async def gerar_registro_funcionario_pdf(funcionario_id: str, user: User = Depen
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Erro ao gerar PDF: {str(e)}")
+
+@router.post("/funcionarios/{funcionario_id}/gerar-formulario")
+async def gerar_formulario_template(
+    funcionario_id: str,
+    request_body: dict,
+    user: User = Depends(require_role([UserRole.admin, UserRole.rh]))
+):
+    """Gera um formulário baseado em um template do Controle de Formulários"""
+    try:
+        template_codigo = request_body.get('template_codigo')
+        if not template_codigo:
+            raise HTTPException(status_code=400, detail="template_codigo é obrigatório")
+        
+        # Buscar funcionário
+        funcionario = await db.funcionarios_rh.find_one({"id": funcionario_id}, {"_id": 0})
+        if not funcionario:
+            raise HTTPException(status_code=404, detail="Funcionário não encontrado")
+        
+        # Buscar template
+        template = await db.templates_formularios.find_one(
+            {"codigo": template_codigo, "status": "ativo"},
+            {"_id": 0}
+        )
+        if not template:
+            raise HTTPException(status_code=404, detail=f"Template {template_codigo} não encontrado ou inativo")
+        
+        # Importar gerador de PDF com template
+        from utils.pdf_form_generator import gerar_pdf_com_template
+        
+        # Gerar PDF usando o template
+        pdf_buffer = gerar_pdf_com_template(funcionario, template)
+        
+        # Nome do arquivo
+        nome_arquivo = f"{template['codigo']}_{funcionario['nome_completo'].replace(' ', '_')}.pdf"
+        
+        return StreamingResponse(
+            pdf_buffer,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f"attachment; filename={nome_arquivo}"
+            }
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Erro ao gerar PDF: {str(e)}")
