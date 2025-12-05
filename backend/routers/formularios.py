@@ -64,7 +64,7 @@ async def criar_formulario(
         "historico_revisoes": [],
         "created_at": now,
         "updated_at": now,
-        "created_by": user.get("id")
+        "created_by": user.id
     }
     
     await db.templates_formularios.insert_one(novo_formulario)
