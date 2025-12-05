@@ -17,7 +17,8 @@ import os
 
 def gerar_formulario_epi(funcionario, template, epis_entregues=None):
     """
-    Gera formulário de Controle e Entrega de EPI
+    Gera formulário de Controle e Entrega de EPI e EPC
+    Layout baseado no FO25
     
     Args:
         funcionario: Dados do funcionário
@@ -31,11 +32,11 @@ def gerar_formulario_epi(funcionario, template, epis_entregues=None):
     c = canvas.Canvas(buffer, pagesize=A4)
     width, height = A4
     
-    # Margens de 15mm
-    margin_left = 15 * mm
-    margin_right = width - 15 * mm
-    margin_top = height - 15 * mm
-    margin_bottom = 15 * mm
+    # Margens
+    margin_left = 20 * mm
+    margin_right = width - 20 * mm
+    margin_top = height - 20 * mm
+    margin_bottom = 20 * mm
     
     # ==========================================
     # CABEÇALHO
