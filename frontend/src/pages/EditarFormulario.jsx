@@ -380,6 +380,162 @@ const EditarFormulario = () => {
             </Card>
           </TabsContent>
 
+          {/* Aba: Editor de Conteúdo */}
+          <TabsContent value="conteudo" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Conteúdo do Formulário</CardTitle>
+                <p className="text-sm text-slate-500">Configure as seções e campos que aparecerão no formulário</p>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {formData.conteudo_secoes && formData.conteudo_secoes.length > 0 ? (
+                  <div className="space-y-4">
+                    {formData.conteudo_secoes
+                      .sort((a, b) => a.ordem - b.ordem)
+                      .map((secao, secaoIndex) => (
+                      <Card key={secaoIndex} className="border-2">
+                        <CardContent className="p-4">
+                          <div className="flex items-center justify-between mb-3">
+                            <Input
+                              value={secao.titulo}
+                              onChange={(e) => {
+                                const novasSecoes = [...formData.conteudo_secoes];
+                                novasSecoes[secaoIndex].titulo = e.target.value;
+                                handleChange('conteudo_secoes', novasSecoes);
+                              }}
+                              className="font-semibold text-lg flex-1 mr-2"
+                              placeholder="Título da Seção"
+                            />
+                            <div className="flex gap-2">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  const novasSecoes = [...formData.conteudo_secoes];
+                                  novasSecoes[secaoIndex].campos.push({
+                                    tipo: 'texto',
+                                    label: 'Novo Campo',
+                                    valor_padrao: '',
+                                    obrigatorio: false,
+                                    largura: '50%'
+                                  });
+                                  handleChange('conteudo_secoes', novasSecoes);
+                                }}
+                              >
+                                <Plus className="w-4 h-4 mr-1" />
+                                Campo
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  const novasSecoes = formData.conteudo_secoes.filter((_, i) => i !== secaoIndex);
+                                  handleChange('conteudo_secoes', novasSecoes);
+                                }}
+                              >
+                                <X className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          </div>
+
+                          <div className="space-y-2 pl-4 border-l-2">
+                            {secao.campos.map((campo, campoIndex) => (
+                              <div key={campoIndex} className="flex gap-2 items-start bg-slate-50 p-3 rounded">
+                                <div className="flex-1 grid grid-cols-2 gap-2">
+                                  <div>
+                                    <Label className="text-xs">Label do Campo</Label>
+                                    <Input
+                                      value={campo.label}
+                                      onChange={(e) => {
+                                        const novasSecoes = [...formData.conteudo_secoes];
+                                        novasSecoes[secaoIndex].campos[campoIndex].label = e.target.value;
+                                        handleChange('conteudo_secoes', novasSecoes);
+                                      }}
+                                      placeholder="Ex: Nome Completo"
+                                      className="h-8 text-sm"
+                                    />
+                                  </div>
+                                  <div>
+                                    <Label className="text-xs">Valor Padrão</Label>
+                                    <Input
+                                      value={campo.valor_padrao || ''}
+                                      onChange={(e) => {
+                                        const novasSecoes = [...formData.conteudo_secoes];
+                                        novasSecoes[secaoIndex].campos[campoIndex].valor_padrao = e.target.value;
+                                        handleChange('conteudo_secoes', novasSecoes);
+                                      }}
+                                      placeholder="Opcional"
+                                      className="h-8 text-sm"
+                                    />
+                                  </div>
+                                </div>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => {
+                                    const novasSecoes = [...formData.conteudo_secoes];
+                                    novasSecoes[secaoIndex].campos = novasSecoes[secaoIndex].campos.filter((_, i) => i !== campoIndex);
+                                    handleChange('conteudo_secoes', novasSecoes);
+                                  }}
+                                  className="mt-5"
+                                >
+                                  <X className="w-4 h-4 text-red-500" />
+                                </Button>
+                              </div>
+                            ))}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        const novasSecoes = [...(formData.conteudo_secoes || [])];
+                        novasSecoes.push({
+                          titulo: 'Nova Seção',
+                          campos: [],
+                          ordem: novasSecoes.length
+                        });
+                        handleChange('conteudo_secoes', novasSecoes);
+                      }}
+                      className="w-full"
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Adicionar Seção
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="text-center py-12">
+                    <FileText className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+                    <p className="text-slate-600 mb-4">Nenhum conteúdo definido</p>
+                    <Button
+                      type="button"
+                      onClick={() => {
+                        handleChange('conteudo_secoes', [
+                          {
+                            titulo: 'Seção 1',
+                            campos: [
+                              { tipo: 'texto', label: 'Campo 1', valor_padrao: '', obrigatorio: false, largura: '50%' }
+                            ],
+                            ordem: 0
+                          }
+                        ]);
+                      }}
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Criar Primeira Seção
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
           {/* Aba: Revisões */}
           <TabsContent value="revisoes" className="space-y-6">
             <Card>
