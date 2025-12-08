@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import axios from 'axios';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Navigation, Play, Pause, CheckCircle, MapPin } from 'lucide-react';
+import { Navigation, Play, Pause, CheckCircle, MapPin, Wifi, WifiOff, Battery } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -28,8 +28,31 @@ const TecnicoApp = ({ user }) => {
   });
   const [loading, setLoading] = useState(true);
 
+  // Estados de rastreamento GPS
+  const [rastreamentoAtivo, setRastreamentoAtivo] = useState(false);
+  const [localizacao, setLocalizacao] = useState(null);
+  const [precisao, setPrecisao] = useState(null);
+  const [ultimoEnvio, setUltimoEnvio] = useState(null);
+  const [dispositivoId, setDispositivoId] = useState(null);
+  const [conectado, setConectado] = useState(false);
+  const [bateria, setBateria] = useState(null);
+  const watchIdRef = useRef(null);
+  const wsRef = useRef(null);
+  const batteryIntervalRef = useRef(null);
+
   useEffect(() => {
     fetchOrdens();
+    inicializarRastreamento();
+    
+    return () => {
+      pararRastreamento();
+      if (wsRef.current) {
+        wsRef.current.close();
+      }
+      if (batteryIntervalRef.current) {
+        clearInterval(batteryIntervalRef.current);
+      }
+    };
   }, []);
 
   const fetchOrdens = async () => {
