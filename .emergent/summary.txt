@@ -1,148 +1,111 @@
 <analysis>**original_problem_statement:**
-O usuário solicitou inicialmente a criação de um aplicativo web completo de Gestão Empresarial e Gestão de Serviços em Campo (ERP/FSM). O escopo foi subsequentemente expandido com dois grandes módulos:
-1.  **Módulo de Gestão de RH:** Um sistema completo para cadastro e gestão de funcionários, baseado em um procedimento operacional detalhado (PO02).
-2.  **Módulo de Gestão de Frota:** Controle de veículos, jornadas, manutenções, despesas, multas e alertas. Recentemente, o usuário forneceu um prompt muito mais detalhado, expandindo significativamente os requisitos para este módulo, incluindo:
-    - Cadastro de veículos com mais campos (RENAVAM, Chassi, Seguro, etc.).
-    - Gestão de manutenções com agendamento e histórico.
-    - Controle de abastecimento com cálculo de consumo médio (km/l) e custo por km.
-    - Rastreamento de viagens e associação com ordens de serviço.
-    - Dashboards com indicadores chave e relatórios exportáveis.
+O usuário solicitou inicialmente a criação de um aplicativo web completo de Gestão Empresarial e Gestão de Serviços em Campo (ERP/FSM). O escopo foi expandido para incluir:
+1.  **Módulo de Gestão de RH:** Um sistema completo para cadastro e gestão de funcionários.
+2.  **Módulo de Gestão de Frota:** Controle de veículos, jornadas, manutenções, despesas.
+3.  **Módulo de Equipes:** Gestão de equipes de campo.
+4.  **Módulo de Controle de Formulários:** Um sistema centralizado para criar, importar, editar e gerar dinamicamente formulários em PDF (como Ficha de Funcionário e Controle de EPI), com cabeçalho e logo padronizados.
+5.  **Módulo de Rastreamento e Comunicação:** Um sistema para rastrear a localização de equipes em tempo real via celular e permitir comunicação P2P.
 
 **PRODUCT REQUIREMENTS:**
 - **Stack:** Frontend React (SPA), Backend FastAPI, Banco de Dados MongoDB.
-- **Perfis de Usuário:** Administrador, Supervisor, Financeiro, RH, Vendas, Técnico de Campo com permissões distintas.
-- **Autenticação:** JWT.
-- **UI/UX:** Layout moderno com painel lateral, header fixo, responsivo.
+- **UI/UX:** Layout moderno e responsivo com componentes Shadcn.
+- **Funcionalidades:** Geração de PDF dinâmica e fiel a modelos, upload de arquivos, dashboards, WebSockets para comunicação em tempo real.
 
 **User's preferred language**: O usuário se comunica em **Português (Brasil)**. O próximo agente DEVE responder em português.
 
 **what currently exists?**
-O projeto é um aplicativo full-stack (React/FastAPI/MongoDB).
-- **Backend:** O backend passou por uma refatoração massiva. O monolítico  (4400+ linhas) foi decomposto em uma estrutura modular usando s () e modelos Pydantic separados (). Todos os endpoints de RH, Frota e Despesas estão agora organizados e funcionais nesta nova estrutura.
-- **Módulo de RH:** Totalmente funcional (backend e frontend).
-- **Módulo de Despesas:** Totalmente funcional. Foi criada uma página unificada e otimizada para dispositivos móveis () que permite o lançamento de diferentes tipos de despesas, o upload de comprovantes e a visualização de um histórico com estatísticas. O backend suporta o upload de arquivos e a listagem filtrada.
-- **Módulo de Gestão de Frota (Frontend):** A implementação foi iniciada. A página principal de Veículos () foi recriada e páginas de placeholder para outros componentes da frota existem.
-- **Navegação:** O menu lateral do frontend foi completamente reorganizado em categorias expansíveis e seu estado é salvo, conforme solicitado pelo usuário.
-- **Dados de Teste:** O banco de dados foi populado com dados de teste para cargos, funcionários, equipes e veículos através de um script.
+A aplicação é um sistema full-stack (React/FastAPI/MongoDB) funcional. Foram implementados os módulos de RH, Frota e Equipes. Mais recentemente, foi concluído um robusto **Módulo de Controle de Formulários**, que permite cadastrar, importar de arquivos PDF/DOCX e editar templates de formulários. A geração de PDFs, como o de Controle de EPI (FO25), agora é dinâmica, utilizando esses templates e preenchendo-os com os dados dos funcionários selecionados. O fluxo completo de geração de formulários foi validado e está funcionando. O bug no formulário de edição de funcionário foi corrigido.
 
 **Last working item**:
-- **Last item agent was working:** Investigando a reclamação do usuário de que nada está funcionando e os dados simulados não estão sendo carregados. O agente confirmou que os dados de teste existem no banco de dados e que o serviço de backend está rodando, mas as tentativas anteriores de testar endpoints autenticados via  e fazer login via  falharam.
-    - **Reasoning:** A causa mais provável é um problema de autenticação no frontend após a grande refatoração do backend. Embora o endpoint de login retorne sucesso, os tokens/sessões subsequentes não estão funcionando, impedindo o frontend de carregar qualquer dado de endpoints protegidos. Isso bloqueia completamente o uso da aplicação.
+- **Last item agent was working:** Início da implementação do novo **módulo de Rastreamento e Comunicação em Tempo Real**. O agente estava construindo a base do backend.
+    - **Reasoning:** Atendendo a um novo requisito do usuário para rastrear equipes de campo via GPS do celular e permitir comunicação P2P.
 - **Status:** IN PROGRESS
 - **Agent Testing Done:** N
-- **Which testing method agent to use?** Manual testing by  to debug the authentication flow, then screenshot tool.
+- **Which testing method agent to use?** Backend testing agent (para os endpoints e WebSocket) e Frontend testing agent (para o mapa e chat).
 - **User Testing Done:** N
 
 **All Pending/In progress Issue list**:
-- **Issue 1: Falha na autenticação do Frontend após refatoração do Backend (P0 - BLOCKER)**
-    - **Description:** O usuário não consegue ver nenhum dado (veículos, equipes, etc.) na interface. O agente confirmou que os dados existem no banco de dados, mas as chamadas de API autenticadas estão falhando.
-    - **Attempted fixes:** O agente verificou que os dados estão no MongoDB e que o backend está em execução. Tentativas de usar  com um token falharam com Invalid token, e o login via  não navegou para a página do dashboard.
-    - **Next debug checklist:**
-        1.  **Analisar  e :** Revisar a lógica de  e, mais importante, a dependência  para entender por que um token válido aparentemente está sendo rejeitado.
-        2.  **Inspecionar  ou contexto de autenticação:** Verificar como o token é recebido, armazenado (localStorage, context) e enviado nos cabeçalhos das requisições . É provável que o formato da resposta de login tenha mudado ou o mecanismo de envio do token esteja quebrado.
-        3.  **Testar o fluxo de login com :** Fazer login e armazenar o  retornado. Em seguida, usar esse token em uma chamada  para um endpoint protegido como , garantindo que o cabeçalho  está correto.
-    - **Why fix this issue and what will be achieved with the fix?** Este é um bloqueador crítico. Sem autenticação funcional, o aplicativo é inutilizável. A correção permitirá que os dados sejam carregados no frontend e desbloqueará todo o desenvolvimento futuro.
-    - **Status:** IN PROGRESS
-    - **Is recurring issue?** N
-    - **Should Test frontend/backend/both after fix?** Both
-    - **Blocked on other issue:** None. This is the main blocker.
+Nenhum bug conhecido. O único item em andamento é a nova feature de rastreamento.
 
 **In progress Task List**:
-- **Task 1: Concluir implementação do Frontend do Módulo de Gestão de Frota (P1)**
-    - **Where to resume:** Após a correção do problema de autenticação, continuar o desenvolvimento das páginas de frota, começando por garantir que a página  consiga listar os veículos de teste cadastrados. Em seguida, implementar as páginas , , , etc.
-    - **What will be achieved with this?** Um módulo de Gestão de Frota funcional, alinhado com os requisitos detalhados fornecidos pelo usuário.
-    - **Status:** BLOCKED (pela Issue 1)
-    - **Should Test frontend/backend/both after fix?** Both
-    - **Blocked on something:** Issue 1: Falha na autenticação do Frontend.
+- **Task 1: Implementar o Módulo de Rastreamento e Comunicação (P0)**
+    - **Description:** Concluir o desenvolvimento do sistema de rastreamento de equipes de campo e comunicação P2P.
+    - **Where to resume:** O agente já criou os modelos Pydantic (, ) e o router FastAPI () com um endpoint WebSocket (). O próximo passo é desenvolver a lógica no backend para gerenciar as conexões WebSocket, salvar os dados de localização e retransmitir mensagens. Após isso, construir a interface no frontend.
+    - **What will be achieved with this?** Permitirá que o administrador veja a localização das equipes em um mapa em tempo real e troque mensagens diretas.
+    - **Status:** IN PROGRESS
+    - **Should Test frontend/backend/both after fix?** Both.
+    - **Blocked on something:** None.
 
 **Upcoming and Future Tasks**
 - **Upcoming Tasks:**
-    - **P1:** Implementar os dashboards e relatórios exportáveis (PDF/Excel) para o módulo de frota.
-    - **P2:** Implementar a lógica de cálculo de consumo de combustível (Km/L) e custo por Km nos relatórios.
-    - **P2:** Implementar o sistema de alertas para vencimentos (documentação, revisões) no dashboard.
-    - **P2:** Concluir a implementação das permissões de usuário (restringir a visão do perfil Técnico / Motorista).
+    - **P1:** Criar a interface do frontend para o módulo de Rastreamento, incluindo um mapa para visualização das equipes e um componente de chat.
+    - **P2:** Implementar a gestão de dependentes no cadastro de funcionários.
+    - **P3:** Implementar relatórios para o módulo de frota (consumo de combustível, custo por km, etc.).
+    - **P3:** Criar um sistema de alertas para vencimentos (documentação de veículos, CNH, manutenções) no dashboard.
 - **Future Tasks:**
     - Habilitar funcionalidade PWA (Progressive Web App).
     - Módulo de Roteirização com Mapas.
     - Expansão dos módulos Financeiro e Inventário.
 
 **Completed work in this session**
-- **Backend Refactoring (DONE):** Refatoração completa do monolito  (4413 linhas) para uma arquitetura modular com  e , resultando em um  de apenas 67 linhas.
-- **Menu/Navigation Rework (DONE):** Reorganização completa do menu de navegação do frontend em categorias expansíveis e com estado persistente.
-- **Expenses Module (DONE):**
-    - Criação de uma página unificada e mobile-first para lançamento de despesas ().
-    - Implementação do backend para upload de comprovantes de despesas via .
-    - Adição de um histórico de despesas com estatísticas no frontend.
-- **Test Data Seeding (DONE):** Criação de um script () para popular o banco de dados com dados de teste realistas (cargos, funcionários, equipes e veículos), conforme solicitado pelo usuário.
+- **Correção do Formulário de Edição de Funcionário:** O formulário , que estava quebrado, foi completamente reconstruído, espelhando a estrutura de 7 abas do formulário de criação e corrigindo o bug.
+- **Implementação do Módulo de Controle de Formulários:** Criado um sistema completo (backend e frontend) para gerenciar templates de formulários, permitindo cadastro, edição de conteúdo, revisões e upload de logo.
+- **Implementação da Geração Dinâmica de PDF:** O fluxo de geração de formulários de RH foi modificado para usar um modal de seleção, permitindo ao usuário escolher um template do Controle de Formulários para gerar um PDF preenchido com os dados do funcionário.
+- **Implementação do Formulário de EPI (FO25):** Criado um gerador de PDF que replica fielmente o layout de um arquivo  fornecido pelo usuário para o formulário de Controle de EPI.
+- **Integração do FO25:** O formulário de EPI foi totalmente integrado ao Controle de Formulários, tornando-o editável e gerenciável pela interface.
+- **Correção de Inconsistência de Banco de Dados:** Identificado e resolvido um problema crítico onde scripts de teste estavam gravando dados em um banco de dados incorreto ( em vez de ), o que causava a não aparição de dados na API.
+- **Validação E2E com Testing Agent:** O fluxo completo de geração de formulários e o layout do PDF de EPI foram testados e validados com sucesso pelo .
 
 **Earlier issues found/mentioned but not fixed**
-- Nenhum. A questão crítica da refatoração do  foi resolvida nesta sessão.
+- Nenhum.
 
 **Known issue recurrence from previous fork**
-- **Issue recurrence in previous fork:** Erros de serialização de  do MongoDB.
-- **Recurrence count:** 5+
-- **Status:** RESOLVED (nos fluxos atuais).
-- **Note:** O próximo agente deve continuar vigilante e sempre excluir o campo  das respostas da API () para evitar a quebra de novos endpoints.
+- **Issue recurrence in previous fork:** Erros de serialização de  e problemas de permissão de usuário ( vs /).
+- **Recurrence count:** 2+ (nesta sessão)
+- **Status:** RESOLVED (por enquanto).
+- **Note:** Houve um problema recorrente de scripts e testes sendo executados em um banco de dados incorreto ( vs ). O nome correto do banco é ****, e toda a atenção deve ser dada a isso. As permissões de usuário também são um ponto de atenção para testes de API.
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
-- **Backend:** FastAPI, Pydantic, MongoDB (), JWT, .
-- **Frontend:** React, React Router, Axios, TailwindCSS, Shadcn, , .
+- **Frontend:** React, , Componentes Shadcn (Tabs, Modal, etc.).
+- **Backend:** FastAPI, Pydantic, Motor (MongoDB), , **WebSockets**.
+- **Autenticação:** Sessão baseada em Cookies HTTP-Only.
 
 **key DB schema**
-- **Coleções Principais:** , , , , , , , , , , .
+- ****: (NOVO) Armazena os templates de formulários, com campos , , ,  e  para edição.
+- ****: (NOVO) Armazenará o histórico de coordenadas GPS das equipes.
+- ****: (NOVO) Armazenará o histórico de chat entre o admin e as equipes.
 
-**changes in tech stack**
-- Nenhuma.
-
-**All files**
-- : Substituído por uma versão refatorada que apenas importa e registra os routers.
-- : **Novos arquivos**. Contêm a lógica de todos os endpoints da API, separados por módulo.
-- : **Novos arquivos**. Contêm os modelos Pydantic, separados por módulo.
-- , : **Novos arquivos** para configurações e dependências reutilizáveis.
-- : **Modificado extensivamente** para implementar o novo menu de navegação por categorias.
-- : **Novo arquivo** que implementa o fluxo completo de lançamento e histórico de despesas.
-- , : **Novos arquivos** para iniciar a implementação do frontend da frota.
-
-**Areas that need refactoring**:
-- Nenhuma no momento. A dívida técnica mais crítica () foi paga com sucesso.
-
-**key api endpoints**
-- **Auth:** , 
-- **Frota:** , , , etc.
-- **Despesas:**  (agora aceita ),  (com paginação), 
-- **RH:** , 
+**All files of reference**
+- : Arquivo principal para continuar o desenvolvimento do backend de rastreamento.
+- : Modelos de dados para o novo módulo.
+- : Arquivo que define o nome do banco de dados ().
+- : Arquivo que define as dependências de autenticação ().
 
 **Critical Info for New Agent**
-- **Prioridade Máxima:** A tarefa mais urgente é corrigir o problema de autenticação do frontend (Issue 1). Nada mais funcionará até que o frontend possa fazer chamadas de API autenticadas com sucesso para o backend refatorado.
-- **Backend Refatorado:** Esteja ciente de que a lógica do backend não está mais em um único , mas distribuída entre os arquivos nas pastas  e .
-- **Dados de Teste Disponíveis:** O banco de dados já contém dados de teste para veículos, equipes e funcionários, que devem aparecer na interface assim que o bug de autenticação for corrigido.
+- **Database Name:** A aplicação utiliza o banco de dados . Vários problemas na sessão anterior ocorreram porque scripts e testes estavam direcionados a um banco de dados diferente por engano. Sempre verifique se qualquer operação no banco de dados está configurada para usar .
+- **User Permissions:** Para testar endpoints de API que exigem privilégios, certifique-se de usar um usuário com as roles corretas (, ). O usuário padrão  pode não ter todas as permissões necessárias e pode precisar ter sua role atualizada no banco se os testes falharem por  ou .
 
-**documents created in this job**
-- : Script Python criado para popular o banco de dados com dados de teste.
-
-**Last 5 User Messages and any pending user messages**
-1.  **User:** Pediu para continuar com o frontend da frota e a refatoração. **Status: IN PROGRESS**
-2.  **User:** Escolheu a opção de refatorar o backend primeiro. **Status: COMPLETED**
-3.  **User:** Após a refatoração, pediu para implementar o frontend da frota. **Status: STARTED**
-4.  **User:** Pediu para cadastrar dados de teste (equipes e veículos) para testar o funcionamento. **Status: COMPLETED (dados no DB)**
-5.  **User:** Reportou que nada está funcionando e os dados de teste não estão sendo carregados na interface. **Status: PENDING (causa raiz da )**
+**Last 10 User Messages and any pending user messages**
+1.  **User:** Pediu para o formulário de EPI ser gerenciável pelo Controle de Formulários. **Status: COMPLETED**
+2.  **User:** Reportou que o fluxo de geração de PDF com dados do funcionário não estava funcionando como esperado. **Status: COMPLETED** (Fluxo foi testado e validado pelo testing agent).
+3.  **User:** Pediu para ajustar o layout do PDF de EPI para evitar sobreposição de texto. **Status: COMPLETED** (Layout foi refinado e validado).
+4.  **User:** Solicitou uma nova feature principal: rastreamento em tempo real de equipes de campo e comunicação P2P. **Status: IN PROGRESS** (É o ).
+5.  **User:** (Implícito) Aguardando a implementação do sistema de rastreamento.
 
 **Project Health Check:**
-- **Broken:** YES. O usuário final não consegue visualizar nenhum dado autenticado no frontend, tornando a aplicação inoperante do ponto de vista do usuário.
-- **Mocked:** N/A
+- **Broken:** NO. O projeto está estável e as últimas funcionalidades solicitadas foram testadas e validadas. Uma nova feature está sendo desenvolvida.
+
+**3rd Party Integrations**
+- Nenhuma integração com chaves de API externas foi configurada até o momento.
 
 **Testing status**
-- **Testing agent used after significant changes:** NO (nesta sessão).
-- **Troubleshoot agent used after agent stuck in loop:** NO
-- **Test files created:** []
-- **Known regressions:** A autenticação do frontend está quebrada após a refatoração do backend.
-
-**Credentials to test flow:**
-- **Usuário:** 
-- **Senha:** 
+- **Testing agent used after significant changes:** YES. O  foi usado com sucesso para validar o fluxo de geração de PDF de ponta a ponta e para verificar a renderização visual do PDF após os ajustes de layout.
+- **Troubleshoot agent used after agent stuck in loop:** NO.
+- **Test files created:** Vários scripts em  para popular o banco de dados e testar funcionalidades (e.g., , ).
+- **Known regressions:** Nenhuma.
 
 **What agent forgot to execute**
-- O agente não esqueceu, mas a refatoração do backend quebrou a integração com o frontend no que diz respeito à autenticação. O agente identificou os sintomas (falhas em  e screenshots) mas não chegou a diagnosticar e corrigir a causa raiz antes do final da sessão. A próxima etapa é focar nisso.</analysis>
+O agente inicialmente cometeu erros ao criar dados de teste (funcionários, templates) no banco de dados errado, o que causou confusão e retrabalho para depurar por que os dados não apareciam na interface. A questão foi resolvida, mas destaca a importância de verificar a configuração do banco.</analysis>
