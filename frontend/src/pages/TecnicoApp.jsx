@@ -71,6 +71,251 @@ const TecnicoApp = ({ user }) => {
     }
   };
 
+  // ========================================
+  // FUNÇÕES DE RASTREAMENTO GPS
+  // ========================================
+
+  const inicializarRastreamento = async () => {
+    // Buscar equipe do usuário
+    const equipeId = await buscarEquipeDoUsuario();
+    if (!equipeId) {
+      console.log('Usuário não está em uma equipe');
+      return;
+    }
+
+    // Buscar ou criar dispositivo
+    await buscarOuCriarDispositivo(equipeId);
+
+    // Iniciar rastreamento automático
+    iniciarRastreamentoGPS();
+
+    // Conectar WebSocket
+    conectarWebSocket(equipeId);
+
+    // Monitorar bateria
+    atualizarBateria();
+    batteryIntervalRef.current = setInterval(atualizarBateria, 60000);
+  };
+
+  const buscarEquipeDoUsuario = async () => {
+    try {
+      const response = await axios.get(`${API}/equipes`, { withCredentials: false });
+      // Procurar equipe que contenha este usuário nos técnicos
+      const minhaEquipe = response.data.find(equipe =>
+        equipe.tecnicos?.some(tec => tec.nome === user.name)
+      );
+      return minhaEquipe?.id || null;
+    } catch (error) {
+      console.error('Erro ao buscar equipe:', error);
+      return null;
+    }
+  };
+
+  const buscarOuCriarDispositivo = async (equipeId) => {
+    try {
+      // Tentar buscar dispositivo existente
+      const response = await axios.get(`${API}/rastreamento/equipe/dispositivo/${equipeId}`, {
+        withCredentials: false
+      });
+      setDispositivoId(response.data.id);
+    } catch (error) {
+      if (error.response?.status === 404) {
+        // Criar novo dispositivo
+        await criarDispositivo(equipeId);
+      }
+    }
+  };
+
+  const criarDispositivo = async (equipeId) => {
+    try {
+      const userAgent = navigator.userAgent;
+      const modelo = /Android/.test(userAgent) ? 'Android' : 
+                    /iPhone|iPad/.test(userAgent) ? 'iOS' : 'Web';
+      
+      const response = await axios.post(`${API}/rastreamento/equipe/dispositivo`, {
+        equipe_id: equipeId,
+        numero_celular: user.email || 'N/A',
+        modelo: modelo,
+        sistema_operacional: navigator.platform
+      }, {
+        withCredentials: false
+      });
+
+      setDispositivoId(response.data.id);
+    } catch (error) {
+      console.error('Erro ao criar dispositivo:', error);
+    }
+  };
+
+  const iniciarRastreamentoGPS = () => {
+    if (!navigator.geolocation) {
+      console.error('Geolocalização não suportada');
+      return;
+    }
+
+    const options = {
+      enableHighAccuracy: true,
+      timeout: 10000,
+      maximumAge: 0
+    };
+
+    // Obter posição inicial
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const coords = {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+          precisao: position.coords.accuracy,
+          altitude: position.coords.altitude,
+          velocidade: position.coords.speed,
+          direcao: position.coords.heading
+        };
+        
+        setLocalizacao(coords);
+        setPrecisao(position.coords.accuracy);
+        setRastreamentoAtivo(true);
+        setConectado(true);
+        
+        // Enviar primeira localização
+        enviarLocalizacao(coords);
+      },
+      (error) => {
+        console.error('Erro ao obter localização:', error);
+        setConectado(false);
+      },
+      options
+    );
+
+    // Monitorar posição continuamente
+    watchIdRef.current = navigator.geolocation.watchPosition(
+      (position) => {
+        const coords = {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+          precisao: position.coords.accuracy,
+          altitude: position.coords.altitude,
+          velocidade: position.coords.speed,
+          direcao: position.coords.heading
+        };
+        
+        setLocalizacao(coords);
+        setPrecisao(position.coords.accuracy);
+        setConectado(true);
+        
+        // Enviar localização a cada 30 segundos
+        const agora = Date.now();
+        if (!ultimoEnvio || (agora - ultimoEnvio > 30000)) {
+          enviarLocalizacao(coords);
+        }
+      },
+      (error) => {
+        console.error('Erro ao monitorar localização:', error);
+        setConectado(false);
+      },
+      options
+    );
+  };
+
+  const pararRastreamento = () => {
+    if (watchIdRef.current) {
+      navigator.geolocation.clearWatch(watchIdRef.current);
+      watchIdRef.current = null;
+    }
+    setRastreamentoAtivo(false);
+  };
+
+  const enviarLocalizacao = async (coords) => {
+    if (!dispositivoId) return;
+
+    try {
+      await axios.post(`${API}/rastreamento/equipe/localizacao`, {
+        dispositivo_id: dispositivoId,
+        latitude: coords.latitude,
+        longitude: coords.longitude,
+        precisao: coords.precisao,
+        altitude: coords.altitude,
+        velocidade: coords.velocidade,
+        direcao: coords.direcao
+      }, {
+        withCredentials: false
+      });
+
+      setUltimoEnvio(Date.now());
+
+      // Enviar via WebSocket também
+      if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+        wsRef.current.send(JSON.stringify({
+          tipo: 'localizacao',
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+          timestamp: new Date().toISOString()
+        }));
+      }
+    } catch (error) {
+      console.error('Erro ao enviar localização:', error);
+    }
+  };
+
+  const conectarWebSocket = (equipeId) => {
+    const wsUrl = BACKEND_URL.replace('https://', 'wss://').replace('http://', 'ws://');
+    const ws = new WebSocket(`${wsUrl}/api/rastreamento/ws/equipe/${equipeId}`);
+
+    ws.onopen = () => {
+      console.log('WebSocket conectado');
+      setConectado(true);
+    };
+
+    ws.onerror = (error) => {
+      console.error('Erro no WebSocket:', error);
+      setConectado(false);
+    };
+
+    ws.onclose = () => {
+      console.log('WebSocket desconectado');
+      setConectado(false);
+      
+      // Tentar reconectar após 5 segundos
+      setTimeout(() => {
+        if (equipeId) {
+          conectarWebSocket(equipeId);
+        }
+      }, 5000);
+    };
+
+    wsRef.current = ws;
+
+    // Ping a cada 30 segundos
+    const pingInterval = setInterval(() => {
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ tipo: 'ping' }));
+      }
+    }, 30000);
+
+    ws.addEventListener('close', () => clearInterval(pingInterval));
+  };
+
+  const atualizarBateria = async () => {
+    try {
+      if ('getBattery' in navigator) {
+        const battery = await navigator.getBattery();
+        const nivel = Math.round(battery.level * 100);
+        setBateria(nivel);
+        
+        if (dispositivoId && conectado) {
+          await axios.put(`${API}/rastreamento/equipe/dispositivo/${dispositivoId}/status`, null, {
+            params: {
+              status: 'ativo',
+              bateria: nivel
+            },
+            withCredentials: false
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Erro ao obter bateria:', error);
+    }
+  };
+
   const updateStatus = async (osId, newStatus) => {
     try {
       await axios.patch(`${API}/os/${osId}/status`, { status: newStatus });
