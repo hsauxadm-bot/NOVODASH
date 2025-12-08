@@ -393,6 +393,52 @@ const TecnicoApp = ({ user }) => {
 
   return (
     <div className="space-y-6 pb-20">
+      {/* Indicador de Rastreamento GPS */}
+      {rastreamentoAtivo && (
+        <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
+          <CardContent className="pt-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="relative">
+                  <MapPin className="w-5 h-5 text-green-600" />
+                  <div className="absolute -top-1 -right-1 w-2 h-2 bg-green-600 rounded-full animate-pulse"></div>
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-green-900">Rastreamento Ativo</p>
+                  <p className="text-xs text-green-700">
+                    {localizacao ? `Precisão: ${precisao?.toFixed(0)}m` : 'Aguardando GPS...'}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 text-xs">
+                {conectado ? (
+                  <div className="flex items-center gap-1 text-green-700">
+                    <Wifi className="w-4 h-4" />
+                    <span>Online</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-1 text-slate-500">
+                    <WifiOff className="w-4 h-4" />
+                    <span>Offline</span>
+                  </div>
+                )}
+                {bateria !== null && (
+                  <div className="flex items-center gap-1 text-green-700">
+                    <Battery className="w-4 h-4" />
+                    <span>{bateria}%</span>
+                  </div>
+                )}
+              </div>
+            </div>
+            {ultimoEnvio && (
+              <p className="text-xs text-green-600 mt-2">
+                Última atualização: {new Date(ultimoEnvio).toLocaleTimeString('pt-BR')}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
       <div>
         <h1 className="text-3xl font-bold text-slate-900" data-testid="tecnico-app-title">Minhas Ordens de Serviço</h1>
         <p className="text-slate-600 mt-1">Gerencie suas OS em campo</p>
