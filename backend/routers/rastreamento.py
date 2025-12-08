@@ -54,7 +54,170 @@ class ConnectionManager:
 manager = ConnectionManager()
 
 # ==========================================
-# DISPOSITIVOS
+# ENDPOINTS PÚBLICOS PARA EQUIPES (SEM AUTH)
+# ==========================================
+
+@router.post("/equipe/dispositivo", response_model=Dispositivo)
+async def cadastrar_dispositivo_equipe(dispositivo: DispositivoCreate):
+    """Cadastra dispositivo de uma equipe (endpoint público)"""
+    
+    # Verificar se equipe existe
+    equipe = await db.equipes.find_one({"id": dispositivo.equipe_id}, {"_id": 0})
+    if not equipe:
+        raise HTTPException(status_code=404, detail="Equipe não encontrada")
+    
+    # Verificar se já existe dispositivo para essa equipe
+    existe = await db.dispositivos.find_one({"equipe_id": dispositivo.equipe_id})
+    if existe:
+        # Retornar o existente
+        return existe
+    
+    now = datetime.now(timezone.utc).isoformat()
+    
+    novo_dispositivo = {
+        "id": str(uuid4()),
+        **dispositivo.dict(),
+        "status": "ativo",
+        "ultima_conexao": None,
+        "bateria": None,
+        "versao_app": None,
+        "created_at": now,
+        "updated_at": now
+    }
+    
+    await db.dispositivos.insert_one(novo_dispositivo)
+    
+    return novo_dispositivo
+
+@router.get("/equipe/dispositivo/{equipe_id}")
+async def obter_dispositivo_equipe(equipe_id: str):
+    """Obtém dispositivo de uma equipe (endpoint público)"""
+    
+    dispositivo = await db.dispositivos.find_one(
+        {"equipe_id": equipe_id},
+        {"_id": 0}
+    )
+    
+    if not dispositivo:
+        raise HTTPException(status_code=404, detail="Dispositivo não encontrado")
+    
+    return dispositivo
+
+@router.post("/equipe/localizacao")
+async def registrar_localizacao_equipe(localizacao: LocalizacaoCreate):
+    """Registra localização de equipe (endpoint público)"""
+    
+    # Buscar dispositivo
+    dispositivo = await db.dispositivos.find_one(
+        {"id": localizacao.dispositivo_id},
+        {"_id": 0}
+    )
+    
+    if not dispositivo:
+        raise HTTPException(status_code=404, detail="Dispositivo não encontrado")
+    
+    now = datetime.now(timezone.utc).isoformat()
+    
+    nova_localizacao = {
+        "id": str(uuid4()),
+        "equipe_id": dispositivo["equipe_id"],
+        **localizacao.dict(),
+        "timestamp": now,
+        "created_at": now
+    }
+    
+    await db.localizacoes.insert_one(nova_localizacao)
+    
+    # Atualizar última conexão do dispositivo
+    await db.dispositivos.update_one(
+        {"id": localizacao.dispositivo_id},
+        {"$set": {"ultima_conexao": now}}
+    )
+    
+    # Enviar atualização via WebSocket para dashboard
+    await manager.broadcast({
+        "tipo": "localizacao",
+        "equipe_id": dispositivo["equipe_id"],
+        "latitude": localizacao.latitude,
+        "longitude": localizacao.longitude,
+        "timestamp": now
+    })
+    
+    return nova_localizacao
+
+@router.put("/equipe/dispositivo/{dispositivo_id}/status")
+async def atualizar_status_dispositivo_equipe(
+    dispositivo_id: str,
+    status: str,
+    bateria: int = None
+):
+    """Atualiza status do dispositivo de equipe (endpoint público)"""
+    
+    update_data = {
+        "status": status,
+        "ultima_conexao": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    if bateria is not None:
+        update_data["bateria"] = bateria
+    
+    result = await db.dispositivos.update_one(
+        {"id": dispositivo_id},
+        {"$set": update_data}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Dispositivo não encontrado")
+    
+    return {"message": "Status atualizado"}
+
+@router.post("/equipe/mensagem")
+async def enviar_mensagem_equipe(mensagem: MensagemCreate):
+    """Envia mensagem de equipe (endpoint público)"""
+    
+    now = datetime.now(timezone.utc).isoformat()
+    
+    nova_mensagem = {
+        "id": str(uuid4()),
+        **mensagem.dict(),
+        "lida": False,
+        "lida_em": None,
+        "timestamp": now,
+        "created_at": now
+    }
+    
+    await db.mensagens.insert_one(nova_mensagem)
+    
+    # Enviar via WebSocket se destinatário estiver online
+    destinatario_ws_id = f"{mensagem.destinatario_tipo}_{mensagem.destinatario_id}"
+    await manager.send_personal_message({
+        "tipo": "mensagem",
+        "mensagem": nova_mensagem
+    }, destinatario_ws_id)
+    
+    return nova_mensagem
+
+@router.get("/equipe/mensagens/{equipe_id}")
+async def obter_mensagens_equipe(equipe_id: str, limite: int = 50):
+    """Obtém mensagens de uma equipe (endpoint público)"""
+    
+    mensagens = await db.mensagens.find(
+        {
+            "$or": [
+                {"remetente_id": equipe_id, "remetente_tipo": "equipe"},
+                {"destinatario_id": equipe_id, "destinatario_tipo": "equipe"}
+            ]
+        },
+        {"_id": 0},
+        sort=[("timestamp", -1)],
+        limit=limite
+    ).to_list(limite)
+    
+    return list(reversed(mensagens))
+
+# ==========================================
+# DISPOSITIVOS (COM AUTENTICAÇÃO)
 # ==========================================
 
 @router.get("/dispositivos", response_model=List[Dispositivo])
