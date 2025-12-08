@@ -145,12 +145,18 @@ const TecnicoApp = ({ user }) => {
       const response = await axios.get(`${API}/rastreamento/equipe/dispositivo/${equipeId}`, {
         withCredentials: false
       });
-      setDispositivoId(response.data.id);
+      const deviceId = response.data.id;
+      setDispositivoId(deviceId);
+      console.log('✅ Dispositivo encontrado:', deviceId);
+      return deviceId;
     } catch (error) {
       if (error.response?.status === 404) {
         // Criar novo dispositivo
-        await criarDispositivo(equipeId);
+        const deviceId = await criarDispositivo(equipeId);
+        return deviceId;
       }
+      console.error('❌ Erro ao buscar dispositivo:', error);
+      return null;
     }
   };
 
