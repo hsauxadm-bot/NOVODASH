@@ -116,15 +116,56 @@ async def criar_equipe(equipe: Equipe, user: User = Depends(require_role([UserRo
 
 @router.put("/equipes/{equipe_id}")
 async def atualizar_equipe(equipe_id: str, equipe: dict, user: User = Depends(require_role([UserRole.admin, UserRole.supervisor]))):
-    """Atualizar equipe"""
+    """Atualizar equipe e sincronizar com usuário técnico"""
     from config import pwd_context
+    
+    # Buscar equipe atual
+    equipe_atual = await db.equipes.find_one({"id": equipe_id}, {"_id": 0})
+    if not equipe_atual:
+        raise HTTPException(status_code=404, detail="Equipe não encontrada")
+    
+    senha_original = None
+    email_novo = equipe.get('email')
     
     # Hash da senha se fornecida
     if equipe.get('senha'):
-        equipe['senha_hash'] = pwd_context.hash(equipe['senha'])
+        senha_original = equipe['senha']
+        equipe['senha_hash'] = pwd_context.hash(senha_original)
         del equipe['senha']
     
+    # Atualizar equipe
     await db.equipes.update_one({"id": equipe_id}, {"$set": equipe})
+    
+    # Sincronizar usuário técnico se existir
+    email_equipe = email_novo or equipe_atual.get('email')
+    
+    if email_equipe:
+        usuario = await db.users.find_one({"email": email_equipe})
+        
+        if usuario:
+            # Atualizar usuário existente
+            update_user = {}
+            
+            # Atualizar senha se foi alterada
+            if senha_original:
+                update_user['password_hash'] = pwd_context.hash(senha_original)
+            
+            # Atualizar nome se foi alterado
+            if equipe.get('nome'):
+                update_user['name'] = equipe['nome']
+            
+            if update_user:
+                await db.users.update_one(
+                    {"id": usuario["id"]},
+                    {"$set": update_user}
+                )
+                
+                return {
+                    "success": True,
+                    "message": "Equipe e usuário técnico atualizados",
+                    "user_synced": True
+                }
+    
     return {"success": True}
 
 
