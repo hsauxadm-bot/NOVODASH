@@ -43,7 +43,13 @@ const Login = ({ setUser }) => {
       // Clean URL
       window.history.replaceState(null, '', window.location.pathname);
       
-      navigate('/');
+      // Redirecionar técnicos para o app de campo
+      if (user.role === 'tecnico') {
+        navigate('/tecnico');
+      } else {
+        navigate('/');
+      }
+      
       toast.success('Login realizado com sucesso!');
     } catch (error) {
       console.error('Auth error:', error);
