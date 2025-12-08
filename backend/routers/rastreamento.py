@@ -146,6 +146,8 @@ async def registrar_localizacao_equipe(localizacao: LocalizacaoCreate):
         "timestamp": now
     })
     
+    # Remover _id antes de retornar
+    nova_localizacao.pop('_id', None)
     return nova_localizacao
 
 @router.put("/equipe/dispositivo/{dispositivo_id}/status")
@@ -338,6 +340,8 @@ async def registrar_localizacao(
         "timestamp": now
     })
     
+    # Remover _id antes de retornar
+    nova_localizacao.pop('_id', None)
     return nova_localizacao
 
 @router.get("/localizacao/equipe/{equipe_id}/ultima")
