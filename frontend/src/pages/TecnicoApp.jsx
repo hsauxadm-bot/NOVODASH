@@ -77,38 +77,45 @@ const TecnicoApp = ({ user }) => {
 
   const inicializarRastreamento = async () => {
     try {
+      console.log('🔄 Inicializando rastreamento...');
+      
       // Buscar equipe do usuário
       const equipeId = await buscarEquipeDoUsuario();
       if (!equipeId) {
-        console.log('Usuário não está em uma equipe');
+        console.error('❌ Usuário não está em uma equipe');
         return;
       }
 
       console.log('✅ Equipe encontrada:', equipeId);
 
-      // Buscar ou criar dispositivo e AGUARDAR
-      await buscarOuCriarDispositivo(equipeId);
+      // Buscar ou criar dispositivo e AGUARDAR retorno do ID
+      const deviceId = await buscarOuCriarDispositivo(equipeId);
       
-      // Aguardar 1 segundo para garantir que dispositivoId foi setado
-      await new Promise(resolve => setTimeout(resolve, 1000));
-
-      // Verificar se dispositivo foi criado
-      if (!dispositivoId) {
+      if (!deviceId) {
         console.error('❌ Dispositivo não foi criado - rastreamento não pode iniciar');
         return;
       }
 
-      console.log('✅ Dispositivo pronto:', dispositivoId);
+      console.log('✅ Dispositivo pronto:', deviceId);
+      
+      // Forçar update do state e aguardar
+      setDispositivoId(deviceId);
+      await new Promise(resolve => setTimeout(resolve, 500));
 
       // Iniciar rastreamento automático
+      console.log('📍 Iniciando GPS...');
       iniciarRastreamentoGPS();
 
       // Conectar WebSocket
+      console.log('🌐 Conectando WebSocket...');
       conectarWebSocket(equipeId);
 
       // Monitorar bateria
+      console.log('🔋 Monitorando bateria...');
       atualizarBateria();
       batteryIntervalRef.current = setInterval(atualizarBateria, 60000);
+      
+      console.log('✅ Rastreamento inicializado com sucesso!');
     } catch (error) {
       console.error('❌ Erro ao inicializar rastreamento:', error);
     }
