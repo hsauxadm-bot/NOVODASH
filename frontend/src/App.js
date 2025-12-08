@@ -45,6 +45,7 @@ import NovoFormulario from '@/pages/NovoFormulario';
 import EditarFormulario from '@/pages/EditarFormulario';
 import Rastreamento from '@/pages/Rastreamento';
 import Configuracoes from '@/pages/Configuracoes';
+import EquipeTracking from '@/pages/EquipeTracking';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
