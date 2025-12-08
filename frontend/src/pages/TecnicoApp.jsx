@@ -175,9 +175,13 @@ const TecnicoApp = ({ user }) => {
         withCredentials: false
       });
 
-      setDispositivoId(response.data.id);
+      const deviceId = response.data.id;
+      setDispositivoId(deviceId);
+      console.log('✅ Dispositivo criado:', deviceId);
+      return deviceId;
     } catch (error) {
-      console.error('Erro ao criar dispositivo:', error);
+      console.error('❌ Erro ao criar dispositivo:', error);
+      return null;
     }
   };
 
