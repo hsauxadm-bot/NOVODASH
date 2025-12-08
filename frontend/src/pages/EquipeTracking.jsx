@@ -137,7 +137,9 @@ function EquipeTracking() {
   const buscarDispositivo = async (equipeId) => {
     try {
       // Buscar dispositivos da equipe
-      const response = await axios.get(`${API}/rastreamento/dispositivos`);
+      const response = await axios.get(`${API}/rastreamento/dispositivos`, {
+        withCredentials: false
+      });
       const dispositivos = response.data;
       
       const meuDispositivo = dispositivos.find(d => d.equipe_id === equipeId);
