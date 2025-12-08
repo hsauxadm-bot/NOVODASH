@@ -155,6 +155,7 @@ const TecnicoApp = ({ user }) => {
       });
       const deviceId = response.data.id;
       setDispositivoId(deviceId);
+      dispositivoIdRef.current = deviceId; // Salvar na ref também
       console.log('✅ Dispositivo encontrado:', deviceId);
       return deviceId;
     } catch (error) {
