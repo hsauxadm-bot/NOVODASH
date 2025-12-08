@@ -128,6 +128,7 @@ function App() {
                     <Route path="/admin/formularios/novo" element={<NovoFormulario user={user} />} />
                     <Route path="/admin/formularios/editar/:id" element={<EditarFormulario user={user} />} />
                     <Route path="/rastreamento" element={<Rastreamento user={user} />} />
+                    <Route path="/configuracoes" element={<Configuracoes user={user} />} />
                   </Routes>
                 </Layout>
               ) : (
