@@ -17,6 +17,33 @@ from dependencies import require_auth, require_role
 router = APIRouter(prefix="", tags=["financeiro"])
 
 
+@router.post("/equipes/login")
+async def login_equipe(credentials: dict):
+    """Login de equipe para rastreamento"""
+    from config import pwd_context
+    
+    email = credentials.get('email')
+    senha = credentials.get('senha')
+    
+    if not email or not senha:
+        raise HTTPException(status_code=400, detail="Email e senha são obrigatórios")
+    
+    # Buscar equipe pelo email
+    equipe = await db.equipes.find_one({"email": email}, {"_id": 0})
+    
+    if not equipe:
+        raise HTTPException(status_code=401, detail="Email ou senha inválidos")
+    
+    # Verificar senha
+    senha_hash = equipe.get('senha_hash', '')
+    if not senha_hash or not pwd_context.verify(senha, senha_hash):
+        raise HTTPException(status_code=401, detail="Email ou senha inválidos")
+    
+    # Retornar dados da equipe (sem senha)
+    equipe.pop('senha_hash', None)
+    return equipe
+
+
 @router.get("/equipes")
 async def listar_equipes(user: User = Depends(require_auth)):
     """Listar equipes"""
