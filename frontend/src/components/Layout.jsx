@@ -190,6 +190,7 @@ const Layout = ({ children, user, setUser }) => {
           { name: 'Controle de Formulários', href: '/admin/formularios', icon: FileCog, roles: ['admin', 'rh'] },
           { name: 'Dashboard Obras', href: '/dashboard-obras', icon: Building2, roles: ['admin'] },
           { name: 'Equipes', href: '/equipes', icon: Users, roles: ['admin'] },
+          { name: 'Configurações', href: '/configuracoes', icon: Settings, roles: ['admin'] },
         ]
       }
     ],
