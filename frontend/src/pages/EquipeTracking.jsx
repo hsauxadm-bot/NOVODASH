@@ -372,8 +372,8 @@ function EquipeTracking() {
     if (!equipeData) return;
 
     try {
-      const response = await axios.get(`${API}/rastreamento/mensagens/conversa`, {
-        params: { equipe_id: equipeData.id }
+      const response = await axios.get(`${API}/rastreamento/equipe/mensagens/${equipeData.id}`, {
+        withCredentials: false
       });
       setMensagens(response.data);
     } catch (error) {
