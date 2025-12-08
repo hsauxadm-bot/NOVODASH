@@ -157,11 +157,13 @@ function EquipeTracking() {
       const modelo = /Android/.test(userAgent) ? 'Android' : 
                     /iPhone|iPad/.test(userAgent) ? 'iOS' : 'Web';
       
-      const response = await axios.post(`${API}/rastreamento/dispositivos`, {
+      const response = await axios.post(`${API}/rastreamento/equipe/dispositivo`, {
         equipe_id: equipeId,
         numero_celular: equipeData?.telefone || 'N/A',
         modelo: modelo,
         sistema_operacional: navigator.platform
+      }, {
+        withCredentials: false
       });
 
       setDispositivoId(response.data.id);
