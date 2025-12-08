@@ -98,7 +98,11 @@ function App() {
               user ? (
                 <Layout user={user} setUser={setUser}>
                   <Routes>
-                    <Route path="/" element={<DashboardAdm user={user} />} />
+                    <Route path="/" element={
+                      user.role === 'tecnico' ? 
+                        <Navigate to="/tecnico" replace /> : 
+                        <DashboardAdm user={user} />
+                    } />
                     <Route path="/clientes" element={<Clientes />} />
                     <Route path="/equipes" element={<Equipes />} />
                     <Route path="/os" element={<OrdemServico user={user} />} />
