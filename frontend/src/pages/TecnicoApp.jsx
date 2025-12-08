@@ -270,10 +270,18 @@ const TecnicoApp = ({ user }) => {
   };
 
   const enviarLocalizacao = async (coords) => {
-    if (!dispositivoId) return;
+    if (!dispositivoId) {
+      console.error('❌ Não pode enviar localização: dispositivoId não está definido');
+      return;
+    }
 
     try {
-      await axios.post(`${API}/rastreamento/equipe/localizacao`, {
+      console.log('📡 Enviando localização...', {
+        dispositivo_id: dispositivoId,
+        coords: `${coords.latitude.toFixed(6)}, ${coords.longitude.toFixed(6)}`
+      });
+
+      const response = await axios.post(`${API}/rastreamento/equipe/localizacao`, {
         dispositivo_id: dispositivoId,
         latitude: coords.latitude,
         longitude: coords.longitude,
@@ -286,6 +294,7 @@ const TecnicoApp = ({ user }) => {
       });
 
       setUltimoEnvio(Date.now());
+      console.log('✅ Localização enviada com sucesso!');
 
       // Enviar via WebSocket também
       if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
@@ -295,9 +304,11 @@ const TecnicoApp = ({ user }) => {
           longitude: coords.longitude,
           timestamp: new Date().toISOString()
         }));
+        console.log('✅ Localização enviada via WebSocket');
       }
     } catch (error) {
-      console.error('Erro ao enviar localização:', error);
+      console.error('❌ Erro ao enviar localização:', error);
+      console.error('Detalhes:', error.response?.data);
     }
   };
 
