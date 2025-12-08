@@ -43,6 +43,7 @@ import CusteioDespesas from '@/pages/CusteioDespesas';
 import ControleFormularios from '@/pages/ControleFormularios';
 import NovoFormulario from '@/pages/NovoFormulario';
 import EditarFormulario from '@/pages/EditarFormulario';
+import Rastreamento from '@/pages/Rastreamento';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
