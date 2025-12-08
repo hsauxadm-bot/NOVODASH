@@ -100,10 +100,21 @@ const TecnicoApp = ({ user }) => {
   const buscarEquipeDoUsuario = async () => {
     try {
       const response = await axios.get(`${API}/equipes`, { withCredentials: false });
-      // Procurar equipe que contenha este usuário nos técnicos
+      
+      // Procurar equipe pelo EMAIL do usuário (mais confiável)
       const minhaEquipe = response.data.find(equipe =>
-        equipe.tecnicos?.some(tec => tec.nome === user.name)
+        equipe.email === user.email
       );
+      
+      // Fallback: procurar nos técnicos ou membros pelo nome
+      if (!minhaEquipe) {
+        const equipePorNome = response.data.find(equipe =>
+          equipe.tecnicos?.some(tec => tec.nome === user.name) ||
+          equipe.membros?.some(membro => membro.nome === user.name)
+        );
+        return equipePorNome?.id || null;
+      }
+      
       return minhaEquipe?.id || null;
     } catch (error) {
       console.error('Erro ao buscar equipe:', error);
