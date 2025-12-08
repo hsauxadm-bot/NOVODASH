@@ -136,22 +136,17 @@ function EquipeTracking() {
 
   const buscarDispositivo = async (equipeId) => {
     try {
-      // Buscar dispositivos da equipe
-      const response = await axios.get(`${API}/rastreamento/dispositivos`, {
+      // Buscar dispositivo da equipe (endpoint público)
+      const response = await axios.get(`${API}/rastreamento/equipe/dispositivo/${equipeId}`, {
         withCredentials: false
       });
-      const dispositivos = response.data;
-      
-      const meuDispositivo = dispositivos.find(d => d.equipe_id === equipeId);
-      
-      if (meuDispositivo) {
-        setDispositivoId(meuDispositivo.id);
-      } else {
-        // Criar dispositivo se não existir
-        await criarDispositivo(equipeId);
-      }
+      setDispositivoId(response.data.id);
     } catch (error) {
       console.error('Erro ao buscar dispositivo:', error);
+      // Se não existe, criar
+      if (error.response?.status === 404) {
+        await criarDispositivo(equipeId);
+      }
     }
   };
 
