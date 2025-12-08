@@ -315,7 +315,7 @@ function EquipeTracking() {
     if (!dispositivoId) return;
 
     try {
-      await axios.post(`${API}/rastreamento/localizacao`, {
+      await axios.post(`${API}/rastreamento/equipe/localizacao`, {
         dispositivo_id: dispositivoId,
         latitude: coords.latitude,
         longitude: coords.longitude,
@@ -323,6 +323,8 @@ function EquipeTracking() {
         altitude: coords.altitude,
         velocidade: coords.velocidade,
         direcao: coords.direcao
+      }, {
+        withCredentials: false
       });
 
       setUltimoEnvio(Date.now());
