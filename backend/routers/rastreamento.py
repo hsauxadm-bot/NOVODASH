@@ -489,17 +489,33 @@ async def obter_status_equipes(user = Depends(require_auth)):
             "lida": False
         })
         
-        # Gerar nome da equipe baseado nos técnicos ou email
+        # Gerar nome da equipe com prioridade: nome > código > membros > técnicos > email
         equipe_nome = equipe.get("nome")
+        
         if not equipe_nome:
-            # Usar nomes dos técnicos se disponível
-            tecnicos = equipe.get("tecnicos", [])
-            if tecnicos:
-                nomes_tecnicos = [t.get("nome", "") for t in tecnicos if t.get("nome")]
-                equipe_nome = f"Equipe {', '.join(nomes_tecnicos[:2])}"
+            # Tentar usar código
+            codigo = equipe.get("codigo")
+            if codigo:
+                equipe_nome = f"Equipe {codigo}"
             else:
-                # Fallback para email
-                equipe_nome = equipe.get("email", "Equipe sem nome")
+                # Tentar usar nomes dos membros (estrutura nova)
+                membros = equipe.get("membros", [])
+                if membros:
+                    nomes_membros = [m.get("nome", "") for m in membros if m.get("nome")]
+                    if nomes_membros:
+                        equipe_nome = f"Equipe {', '.join(nomes_membros[:2])}"
+                
+                # Se não tem membros, tentar técnicos (estrutura antiga)
+                if not equipe_nome:
+                    tecnicos = equipe.get("tecnicos", [])
+                    if tecnicos:
+                        nomes_tecnicos = [t.get("nome", "") for t in tecnicos if t.get("nome")]
+                        if nomes_tecnicos:
+                            equipe_nome = f"Equipe {', '.join(nomes_tecnicos[:2])}"
+                
+                # Último fallback: email ou "Sem nome"
+                if not equipe_nome:
+                    equipe_nome = equipe.get("email", "Equipe sem nome")
         
         status_list.append({
             "equipe_id": equipe["id"],
