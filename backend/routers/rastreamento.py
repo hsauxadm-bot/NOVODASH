@@ -67,7 +67,10 @@ async def cadastrar_dispositivo_equipe(dispositivo: DispositivoCreate):
         raise HTTPException(status_code=404, detail="Equipe não encontrada")
     
     # Verificar se já existe dispositivo para essa equipe
-    existe = await db.dispositivos.find_one({"equipe_id": dispositivo.equipe_id})
+    existe = await db.dispositivos.find_one(
+        {"equipe_id": dispositivo.equipe_id},
+        {"_id": 0}  # Excluir _id para evitar erro de serialização
+    )
     if existe:
         # Retornar o existente
         return existe
