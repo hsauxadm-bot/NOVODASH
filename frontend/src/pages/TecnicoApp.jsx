@@ -273,19 +273,22 @@ const TecnicoApp = ({ user }) => {
   };
 
   const enviarLocalizacao = async (coords) => {
-    if (!dispositivoId) {
+    const deviceId = dispositivoIdRef.current; // Usar REF em vez de state
+    
+    if (!deviceId) {
       console.error('❌ Não pode enviar localização: dispositivoId não está definido');
+      console.error('State:', dispositivoId, 'Ref:', dispositivoIdRef.current);
       return;
     }
 
     try {
       console.log('📡 Enviando localização...', {
-        dispositivo_id: dispositivoId,
+        dispositivo_id: deviceId,
         coords: `${coords.latitude.toFixed(6)}, ${coords.longitude.toFixed(6)}`
       });
 
       const response = await axios.post(`${API}/rastreamento/equipe/localizacao`, {
-        dispositivo_id: dispositivoId,
+        dispositivo_id: deviceId,
         latitude: coords.latitude,
         longitude: coords.longitude,
         precisao: coords.precisao,
