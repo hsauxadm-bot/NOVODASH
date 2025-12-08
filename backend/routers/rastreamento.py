@@ -457,9 +457,10 @@ async def marcar_mensagem_lida(
 
 @router.get("/status/equipes", response_model=List[StatusEquipe])
 async def obter_status_equipes(user = Depends(require_auth)):
-    """Obtém status em tempo real de todas as equipes"""
+    """Obtém status em tempo real de todas as equipes ativas"""
     
-    equipes = await db.equipes.find({}, {"_id": 0}).to_list(1000)
+    # Filtrar apenas equipes ativas (criadas pela interface de gestão)
+    equipes = await db.equipes.find({"ativa": True}, {"_id": 0}).to_list(1000)
     status_list = []
     
     for equipe in equipes:
