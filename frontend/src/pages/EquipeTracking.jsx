@@ -106,10 +106,12 @@ function EquipeTracking() {
 
     setLoggingIn(true);
     try {
-      // Login de equipe (vamos usar o endpoint de equipes)
+      // Login de equipe (não requer credenciais de admin)
       const response = await axios.post(`${API}/equipes/login`, {
         email: email,
         senha: senha
+      }, {
+        withCredentials: false  // Não enviar cookies de admin
       });
 
       const equipe = response.data;
@@ -125,7 +127,8 @@ function EquipeTracking() {
       await buscarDispositivo(equipe.id);
     } catch (error) {
       console.error('Erro no login:', error);
-      toast.error(error.response?.data?.detail || 'Erro ao fazer login');
+      console.error('Resposta:', error.response);
+      toast.error(error.response?.data?.detail || 'Erro ao fazer login. Verifique as credenciais.');
     } finally {
       setLoggingIn(false);
     }
