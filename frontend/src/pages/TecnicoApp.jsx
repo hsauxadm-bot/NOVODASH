@@ -39,6 +39,7 @@ const TecnicoApp = ({ user }) => {
   const watchIdRef = useRef(null);
   const wsRef = useRef(null);
   const batteryIntervalRef = useRef(null);
+  const dispositivoIdRef = useRef(null); // REF para acesso imediato
 
   useEffect(() => {
     fetchOrdens();
