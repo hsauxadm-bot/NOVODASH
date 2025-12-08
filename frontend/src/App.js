@@ -89,6 +89,9 @@ function App() {
         <Routes>
           <Route path="/login" element={user ? <Navigate to="/" /> : <Login setUser={setUser} />} />
           
+          {/* Rota pública para equipes (não requer autenticação central) */}
+          <Route path="/equipe-tracking" element={<EquipeTracking />} />
+          
           <Route
             path="/*"
             element={
