@@ -53,18 +53,64 @@ async def listar_equipes(user: User = Depends(require_auth)):
 
 @router.post("/equipes")
 async def criar_equipe(equipe: Equipe, user: User = Depends(require_role([UserRole.admin, UserRole.supervisor]))):
-    """Criar equipe"""
+    """Criar equipe e cria automaticamente um usuário técnico para login"""
     from config import pwd_context
+    from uuid import uuid4
     
     equipe_dict = equipe.model_dump()
     equipe_dict['created_at'] = equipe_dict['created_at'].isoformat()
     
-    # Hash da senha se fornecida
-    if equipe_dict.get('senha'):
-        equipe_dict['senha_hash'] = pwd_context.hash(equipe_dict['senha'])
+    # Guardar senha para criar usuário técnico
+    senha_original = equipe_dict.get('senha')
+    email_equipe = equipe_dict.get('email')
+    nome_equipe = equipe_dict.get('nome', 'Equipe')
+    
+    # Hash da senha para a equipe
+    if senha_original:
+        equipe_dict['senha_hash'] = pwd_context.hash(senha_original)
         del equipe_dict['senha']
     
+    # Inserir equipe
     await db.equipes.insert_one(equipe_dict)
+    
+    # Criar usuário técnico automaticamente se email e senha foram fornecidos
+    if email_equipe and senha_original:
+        # Verificar se já existe usuário com este email
+        usuario_existente = await db.users.find_one({"email": email_equipe})
+        
+        if not usuario_existente:
+            # Criar novo usuário técnico
+            novo_usuario = {
+                "id": str(uuid4()),
+                "email": email_equipe,
+                "password_hash": pwd_context.hash(senha_original),
+                "name": nome_equipe,  # Usar nome da equipe
+                "role": "tecnico",
+                "picture": None,
+                "created_at": equipe_dict['created_at']
+            }
+            await db.users.insert_one(novo_usuario)
+            
+            # Atualizar equipe com referência ao usuário técnico
+            await db.equipes.update_one(
+                {"id": equipe_dict['id']},
+                {"$set": {"user_id": novo_usuario["id"]}}
+            )
+            
+            return {
+                "success": True, 
+                "id": equipe_dict['id'],
+                "message": "Equipe e usuário técnico criados com sucesso",
+                "user_created": True
+            }
+        else:
+            return {
+                "success": True, 
+                "id": equipe_dict['id'],
+                "message": "Equipe criada. Usuário com este email já existe.",
+                "user_created": False
+            }
+    
     return {"success": True, "id": equipe_dict['id']}
 
 
