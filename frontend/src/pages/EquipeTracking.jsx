@@ -394,7 +394,9 @@ function EquipeTracking() {
         conteudo: novaMensagem
       };
 
-      const response = await axios.post(`${API}/rastreamento/mensagens`, mensagemData);
+      const response = await axios.post(`${API}/rastreamento/equipe/mensagem`, mensagemData, {
+        withCredentials: false
+      });
       setMensagens(prev => [...prev, response.data]);
       setNovaMensagem('');
       
