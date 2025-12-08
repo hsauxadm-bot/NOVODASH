@@ -64,8 +64,16 @@ const Login = ({ setUser }) => {
         password: formData.password
       });
       
-      setUser(response.data.user);
-      navigate('/');
+      const user = response.data.user;
+      setUser(user);
+      
+      // Redirecionar técnicos para o app de campo
+      if (user.role === 'tecnico') {
+        navigate('/tecnico');
+      } else {
+        navigate('/');
+      }
+      
       toast.success('Login realizado com sucesso!');
     } catch (error) {
       console.error('Login error:', error);
