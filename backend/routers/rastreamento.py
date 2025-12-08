@@ -326,9 +326,21 @@ async def obter_status_equipes(user = Depends(require_auth)):
             "lida": False
         })
         
+        # Gerar nome da equipe baseado nos técnicos ou email
+        equipe_nome = equipe.get("nome")
+        if not equipe_nome:
+            # Usar nomes dos técnicos se disponível
+            tecnicos = equipe.get("tecnicos", [])
+            if tecnicos:
+                nomes_tecnicos = [t.get("nome", "") for t in tecnicos if t.get("nome")]
+                equipe_nome = f"Equipe {', '.join(nomes_tecnicos[:2])}"
+            else:
+                # Fallback para email
+                equipe_nome = equipe.get("email", "Equipe sem nome")
+        
         status_list.append({
             "equipe_id": equipe["id"],
-            "equipe_nome": equipe["nome"],
+            "equipe_nome": equipe_nome,
             "online": online,
             "ultima_localizacao": ultima_loc,
             "ultima_atualizacao": dispositivo.get("ultima_conexao") if dispositivo else None,
