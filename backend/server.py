@@ -10,7 +10,7 @@ import logging
 from pathlib import Path
 
 # Importar routers
-from routers import auth, frota, rh, clientes, financeiro, formularios
+from routers import auth, frota, rh, clientes, financeiro, formularios, rastreamento
 
 # Configurar logging
 logging.basicConfig(level=logging.INFO)
