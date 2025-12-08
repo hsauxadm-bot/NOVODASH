@@ -363,8 +363,9 @@ const TecnicoApp = ({ user }) => {
         const nivel = Math.round(battery.level * 100);
         setBateria(nivel);
         
-        if (dispositivoId && conectado) {
-          await axios.put(`${API}/rastreamento/equipe/dispositivo/${dispositivoId}/status`, null, {
+        const deviceId = dispositivoIdRef.current; // Usar REF
+        if (deviceId && conectado) {
+          await axios.put(`${API}/rastreamento/equipe/dispositivo/${deviceId}/status`, null, {
             params: {
               status: 'ativo',
               bateria: nivel
