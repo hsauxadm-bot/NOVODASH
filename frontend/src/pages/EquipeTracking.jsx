@@ -354,11 +354,12 @@ function EquipeTracking() {
         
         // Atualizar no backend se conectado
         if (dispositivoId && conectado) {
-          await axios.put(`${API}/rastreamento/dispositivos/${dispositivoId}/status`, null, {
+          await axios.put(`${API}/rastreamento/equipe/dispositivo/${dispositivoId}/status`, null, {
             params: {
               status: 'ativo',
               bateria: nivel
-            }
+            },
+            withCredentials: false
           });
         }
       }
