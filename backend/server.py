@@ -47,6 +47,7 @@ app.include_router(formularios.router)
 app.include_router(rastreamento.router)
 app.include_router(configuracoes.router)
 app.include_router(os.router)
+app.include_router(notificacoes.router)
 
 # Servir arquivos estáticos (fotos dos funcionários)
 UPLOAD_DIR = Path("/app/backend/uploads")
