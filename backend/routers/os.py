@@ -38,7 +38,11 @@ async def criar_os(
     """Criar nova Ordem de Serviço"""
     
     # Validar prazo não pode ser no passado
-    if os_data.prazo_final < datetime.now(timezone.utc):
+    prazo_final = os_data.prazo_final
+    if prazo_final.tzinfo is None:
+        prazo_final = prazo_final.replace(tzinfo=timezone.utc)
+    
+    if prazo_final < datetime.now(timezone.utc):
         raise HTTPException(
             status_code=400,
             detail="Prazo final não pode ser no passado"
