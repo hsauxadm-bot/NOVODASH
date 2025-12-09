@@ -289,6 +289,21 @@ async def iniciar_atendimento(
         os_id=os_id
     )
     
+    # Enviar email para gestores
+    try:
+        gestores = await db.users.find({"role": {"$in": ["admin", "supervisor"]}}, {"_id": 0}).to_list(100)
+        emails_gestores = [g.get("email") for g in gestores if g.get("email")]
+        
+        if emails_gestores:
+            enviar_notificacao_os_iniciada(
+                emails_gestores=emails_gestores,
+                numero_os=os['numero_os'],
+                equipe_nome=os.get('equipe_nome', ''),
+                cliente_nome=os.get('cliente_nome', '')
+            )
+    except Exception as e:
+        print(f"Erro ao enviar email: {e}")
+    
     return {"message": "Atendimento iniciado com sucesso", "os_id": os_id}
 
 # ==========================================
