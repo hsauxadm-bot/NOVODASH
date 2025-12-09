@@ -102,6 +102,20 @@ async def criar_os(
         os_id=nova_os["id"]
     )
     
+    # Enviar email para a equipe
+    try:
+        prazo_formatado = datetime.fromisoformat(nova_os["prazo_final"]).strftime("%d/%m/%Y %H:%M")
+        enviar_notificacao_nova_os(
+            email_equipe=equipe.get("email", ""),
+            numero_os=numero_os,
+            tipo_servico=os_data.tipo_servico.value,
+            cliente_nome=cliente.get("nome", ""),
+            prazo_final=prazo_formatado,
+            descricao=os_data.descricao or ""
+        )
+    except Exception as e:
+        print(f"Erro ao enviar email: {e}")
+    
     return nova_os
 
 # ==========================================
