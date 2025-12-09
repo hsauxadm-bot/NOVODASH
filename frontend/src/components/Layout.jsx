@@ -145,7 +145,7 @@ const Layout = ({ children, user, setUser }) => {
         roles: ['admin', 'vendas'],
         items: [
           { name: 'Lista de Clientes', href: '/clientes', icon: Users, roles: ['admin', 'vendas'] },
-          { name: 'Ordens de Serviço', href: '/ordens-servico', icon: ClipboardList, roles: ['admin', 'vendas'] },
+          { name: 'Ordens de Serviço', href: '/os', icon: ClipboardList, roles: ['admin', 'vendas', 'supervisor'] },
           { name: 'Leads', href: '/leads', icon: UserPlus, roles: ['admin', 'vendas'] },
           { name: 'Orçamentos', href: '/orcamentos', icon: FileCheck, roles: ['admin', 'vendas'] },
         ]
