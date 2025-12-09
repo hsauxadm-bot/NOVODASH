@@ -358,6 +358,9 @@ const Layout = ({ children, user, setUser }) => {
             <div className="flex-1" />
             
             <div className="ml-4 flex items-center md:ml-6 space-x-4">
+              {/* Notificações */}
+              <NotificationBell />
+              
               <div className="hidden md:block text-right">
                 <p className="text-sm font-medium text-slate-900" data-testid="user-name">{user?.name}</p>
                 <p className="text-xs text-slate-500 capitalize">{user?.role}</p>
