@@ -38,6 +38,7 @@ function ListaOS({ user }) {
   useEffect(() => {
     carregarOS();
     carregarEquipes();
+    carregarEstatisticas();
   }, []);
 
   useEffect(() => {
