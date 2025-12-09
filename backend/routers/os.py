@@ -78,7 +78,7 @@ async def criar_os(
         "cliente_nome": cliente.get("nome", ""),
         "equipe_id": os_data.equipe_id,
         "equipe_nome": equipe.get("nome", equipe.get("email", "")),
-        "prazo_final": os_data.prazo_final.isoformat(),
+        "prazo_final": prazo_final.isoformat(),
         "descricao": os_data.descricao,
         "observacoes": os_data.observacoes,
         "status": StatusOS.PENDENTE.value,
