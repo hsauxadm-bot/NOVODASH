@@ -152,6 +152,86 @@ function ListaOS({ user }) {
         </Button>
       </div>
 
+      {/* Dashboard de Estatísticas */}
+      {estatisticas && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+          {/* Pendentes */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-slate-600 flex items-center gap-2">
+                <Clock className="w-4 h-4 text-yellow-600" />
+                Pendentes
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-yellow-600">
+                {estatisticas.total_pendentes}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Em Atendimento */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-slate-600 flex items-center gap-2">
+                <PlayCircle className="w-4 h-4 text-blue-600" />
+                Em Atendimento
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-blue-600">
+                {estatisticas.total_em_atendimento}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Finalizadas */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-slate-600 flex items-center gap-2">
+                <CheckCircle className="w-4 h-4 text-green-600" />
+                Finalizadas
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-green-600">
+                {estatisticas.total_finalizadas}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Atrasadas */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-slate-600 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-red-600" />
+                Atrasadas
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-red-600">
+                {estatisticas.total_atrasadas}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* NI Concluídas */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-slate-600 flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-purple-600" />
+                NI Concluídas
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-purple-600">
+                {estatisticas.total_ni_concluidas}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
       {/* Filtros */}
       <Card>
         <CardContent className="pt-6">
