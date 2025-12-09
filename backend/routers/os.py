@@ -18,6 +18,11 @@ from models.os import (
     StatusOS,
     TipoServico
 )
+from services.email_service import (
+    enviar_notificacao_nova_os,
+    enviar_notificacao_os_iniciada,
+    enviar_notificacao_os_finalizada
+)
 
 router = APIRouter(prefix="/api/os", tags=["Ordem de Serviço"])
 
