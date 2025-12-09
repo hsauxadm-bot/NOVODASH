@@ -33,6 +33,7 @@ function ListaOS({ user }) {
   const [equipes, setEquipes] = useState([]);
   const [filtroEquipe, setFiltroEquipe] = useState('todas');
   const [tabAtiva, setTabAtiva] = useState('todas');
+  const [estatisticas, setEstatisticas] = useState(null);
 
   useEffect(() => {
     carregarOS();
