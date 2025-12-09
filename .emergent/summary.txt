@@ -1,111 +1,127 @@
 <analysis>**original_problem_statement:**
-O usuário solicitou inicialmente a criação de um aplicativo web completo de Gestão Empresarial e Gestão de Serviços em Campo (ERP/FSM). O escopo foi expandido para incluir:
-1.  **Módulo de Gestão de RH:** Um sistema completo para cadastro e gestão de funcionários.
-2.  **Módulo de Gestão de Frota:** Controle de veículos, jornadas, manutenções, despesas.
-3.  **Módulo de Equipes:** Gestão de equipes de campo.
-4.  **Módulo de Controle de Formulários:** Um sistema centralizado para criar, importar, editar e gerar dinamicamente formulários em PDF (como Ficha de Funcionário e Controle de EPI), com cabeçalho e logo padronizados.
-5.  **Módulo de Rastreamento e Comunicação:** Um sistema para rastrear a localização de equipes em tempo real via celular e permitir comunicação P2P.
+O usuário solicitou a criação de um aplicativo web completo de Gestão Empresarial (ERP) e Gestão de Serviços em Campo (FSM). O escopo foi detalhado para incluir:
+1.  **Módulos de RH, Frota e Equipes.**
+2.  **Módulo de Controle de Formulários:** Sistema para criar, importar e gerar dinamicamente formulários em PDF.
+3.  **Módulo de Rastreamento e Comunicação:** Sistema para rastrear a localização de equipes em tempo real via celular e permitir comunicação P2P.
+4.  **(NOVO)** **Módulo de Ordem de Serviço (OS):** Um fluxo completo para criação, atribuição, acompanhamento e finalização de ordens de serviço, com regras específicas para status, notificações e comprovação com fotos.
 
 **PRODUCT REQUIREMENTS:**
 - **Stack:** Frontend React (SPA), Backend FastAPI, Banco de Dados MongoDB.
 - **UI/UX:** Layout moderno e responsivo com componentes Shadcn.
-- **Funcionalidades:** Geração de PDF dinâmica e fiel a modelos, upload de arquivos, dashboards, WebSockets para comunicação em tempo real.
+- **Funcionalidades:**
+    - Geração de PDF dinâmica.
+    - WebSockets para comunicação e rastreamento em tempo real.
+    - Upload de arquivos (fotos de comprovação de serviço).
+    - Dashboards com indicadores em tempo real.
+    - Lógica de negócio para diferentes tipos de OS (e.g., Nova Instalação).
 
 **User's preferred language**: O usuário se comunica em **Português (Brasil)**. O próximo agente DEVE responder em português.
 
 **what currently exists?**
-A aplicação é um sistema full-stack (React/FastAPI/MongoDB) funcional. Foram implementados os módulos de RH, Frota e Equipes. Mais recentemente, foi concluído um robusto **Módulo de Controle de Formulários**, que permite cadastrar, importar de arquivos PDF/DOCX e editar templates de formulários. A geração de PDFs, como o de Controle de EPI (FO25), agora é dinâmica, utilizando esses templates e preenchendo-os com os dados dos funcionários selecionados. O fluxo completo de geração de formulários foi validado e está funcionando. O bug no formulário de edição de funcionário foi corrigido.
+A aplicação é um sistema full-stack (React/FastAPI/MongoDB) com módulos funcionais de RH, Frota, Equipes e um robusto sistema de Controle de Formulários.
+
+Nesta sessão, foi concluído com sucesso um complexo **módulo de Rastreamento GPS em Tempo Real**. A funcionalidade foi integrada diretamente ao PWA dos técnicos (), iniciando o rastreamento automaticamente após o login. Um painel de administração () exibe o status (online/offline) e a bateria das equipes ativas. Diversos bugs complexos relacionados à sincronização de dados, estado do React ( vs ) e lógica de autenticação foram resolvidos.
+
+Adicionalmente, foi iniciada a implementação do novo **Módulo de Ordem de Serviço (OS)**. As estruturas de dados no backend (), os endpoints da API () e os arquivos de placeholder para as páginas do frontend (, , ) foram criados.
 
 **Last working item**:
-- **Last item agent was working:** Início da implementação do novo **módulo de Rastreamento e Comunicação em Tempo Real**. O agente estava construindo a base do backend.
-    - **Reasoning:** Atendendo a um novo requisito do usuário para rastrear equipes de campo via GPS do celular e permitir comunicação P2P.
+- **Last item agent was working:** Início da implementação do novo **Módulo de Ordem de Serviço (OS)**, conforme solicitado pelo usuário.
+    - **Reasoning:** Atendendo a uma nova e detalhada solicitação do usuário para adicionar um fluxo completo de gestão de ordens de serviço ao sistema. O agente criou a estrutura base (backend e frontend) para começar o desenvolvimento.
 - **Status:** IN PROGRESS
 - **Agent Testing Done:** N
-- **Which testing method agent to use?** Backend testing agent (para os endpoints e WebSocket) e Frontend testing agent (para o mapa e chat).
+- **Which testing method agent to use?** both
 - **User Testing Done:** N
 
 **All Pending/In progress Issue list**:
-Nenhum bug conhecido. O único item em andamento é a nova feature de rastreamento.
+Nenhum bug conhecido. Todos os problemas relacionados ao módulo de Rastreamento foram resolvidos.
 
 **In progress Task List**:
-- **Task 1: Implementar o Módulo de Rastreamento e Comunicação (P0)**
-    - **Description:** Concluir o desenvolvimento do sistema de rastreamento de equipes de campo e comunicação P2P.
-    - **Where to resume:** O agente já criou os modelos Pydantic (, ) e o router FastAPI () com um endpoint WebSocket (). O próximo passo é desenvolver a lógica no backend para gerenciar as conexões WebSocket, salvar os dados de localização e retransmitir mensagens. Após isso, construir a interface no frontend.
-    - **What will be achieved with this?** Permitirá que o administrador veja a localização das equipes em um mapa em tempo real e troque mensagens diretas.
+- **Task 1: Implementar o Módulo de Ordem de Serviço (OS) (P0)**
+    - **Description:** Desenvolver o fluxo completo de criação, visualização, início e finalização de Ordens de Serviço, conforme os requisitos detalhados do usuário.
+    - **Where to resume:** O backend (modelos e rotas) e os arquivos de página do frontend já foram criados. O próximo passo é desenvolver a interface do formulário de criação em , incluindo a busca de dados para os campos de seleção (Clientes, Equipes) a partir dos endpoints da API. Em seguida, implementar a listagem em  e a tela de detalhes e ações em .
+    - **What will be achieved with this?** Um módulo central para a gestão de serviços de campo, permitindo que gestores criem e atribuam tarefas e que as equipes de campo as executem e reportem a finalização.
     - **Status:** IN PROGRESS
     - **Should Test frontend/backend/both after fix?** Both.
     - **Blocked on something:** None.
 
 **Upcoming and Future Tasks**
 - **Upcoming Tasks:**
-    - **P1:** Criar a interface do frontend para o módulo de Rastreamento, incluindo um mapa para visualização das equipes e um componente de chat.
+    - **P1:** Concluir a implementação do frontend para o módulo de Rastreamento, integrando a API do Google Maps para exibir o mapa real (atualmente, mostra apenas o status em lista).
     - **P2:** Implementar a gestão de dependentes no cadastro de funcionários.
     - **P3:** Implementar relatórios para o módulo de frota (consumo de combustível, custo por km, etc.).
     - **P3:** Criar um sistema de alertas para vencimentos (documentação de veículos, CNH, manutenções) no dashboard.
 - **Future Tasks:**
-    - Habilitar funcionalidade PWA (Progressive Web App).
+    - Habilitar funcionalidade PWA (Progressive Web App) completa.
     - Módulo de Roteirização com Mapas.
     - Expansão dos módulos Financeiro e Inventário.
 
 **Completed work in this session**
-- **Correção do Formulário de Edição de Funcionário:** O formulário , que estava quebrado, foi completamente reconstruído, espelhando a estrutura de 7 abas do formulário de criação e corrigindo o bug.
-- **Implementação do Módulo de Controle de Formulários:** Criado um sistema completo (backend e frontend) para gerenciar templates de formulários, permitindo cadastro, edição de conteúdo, revisões e upload de logo.
-- **Implementação da Geração Dinâmica de PDF:** O fluxo de geração de formulários de RH foi modificado para usar um modal de seleção, permitindo ao usuário escolher um template do Controle de Formulários para gerar um PDF preenchido com os dados do funcionário.
-- **Implementação do Formulário de EPI (FO25):** Criado um gerador de PDF que replica fielmente o layout de um arquivo  fornecido pelo usuário para o formulário de Controle de EPI.
-- **Integração do FO25:** O formulário de EPI foi totalmente integrado ao Controle de Formulários, tornando-o editável e gerenciável pela interface.
-- **Correção de Inconsistência de Banco de Dados:** Identificado e resolvido um problema crítico onde scripts de teste estavam gravando dados em um banco de dados incorreto ( em vez de ), o que causava a não aparição de dados na API.
-- **Validação E2E com Testing Agent:** O fluxo completo de geração de formulários e o layout do PDF de EPI foram testados e validados com sucesso pelo .
+- **Módulo de Rastreamento GPS em Tempo Real (DONE):**
+    - Integração do rastreamento automático no PWA do técnico (), que inicia ao fazer login.
+    - Criação de um dashboard administrativo () para monitorar o status (Online/Offline) e a bateria das equipes.
+    - Implementação da lógica de autenticação e roteamento para redirecionar usuários  para o PWA correto.
+    - Correção de múltiplos bugs críticos, incluindo problemas de estado assíncrono no React (substituindo  por  para o ), serialização de  do MongoDB e inconsistências de dados na coleção de .
+- **Sincronização de Login de Equipe (DONE):**
+    - O backend foi atualizado para que, ao criar/editar uma equipe na área administrativa, um usuário do tipo  seja criado/atualizado automaticamente, permitindo que a equipe faça login no PWA com as mesmas credenciais.
+- **Estrutura do Módulo de Ordem de Serviço (DONE):**
+    - Criação dos modelos, rotas da API e arquivos de página iniciais para o novo módulo de OS.
 
 **Earlier issues found/mentioned but not fixed**
 - Nenhum.
 
 **Known issue recurrence from previous fork**
-- **Issue recurrence in previous fork:** Erros de serialização de  e problemas de permissão de usuário ( vs /).
-- **Recurrence count:** 2+ (nesta sessão)
-- **Status:** RESOLVED (por enquanto).
-- **Note:** Houve um problema recorrente de scripts e testes sendo executados em um banco de dados incorreto ( vs ). O nome correto do banco é ****, e toda a atenção deve ser dada a isso. As permissões de usuário também são um ponto de atenção para testes de API.
+- **Issue recurrence in previous fork:** Erros de serialização de  do MongoDB.
+- **Recurrence count:** 1 (nesta sessão)
+- **Status:** RESOLVED
+- **Note:** A inconsistência de dados na coleção  (ausência do campo , nomes diferentes para membros) foi uma fonte significativa de bugs. O código foi robustecido, mas a estrutura da coleção pode precisar de uma padronização futura.
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
-- **Frontend:** React, , Componentes Shadcn (Tabs, Modal, etc.).
-- **Backend:** FastAPI, Pydantic, Motor (MongoDB), , **WebSockets**.
-- **Autenticação:** Sessão baseada em Cookies HTTP-Only.
+- **Frontend:** React, React Hooks (, , ), . O uso de  foi crucial para resolver um bug de estado assíncrono no rastreamento.
+- **Backend:** FastAPI, Pydantic, Motor (MongoDB), WebSockets.
+- **Autenticação:** Roteamento e permissões baseados em  do usuário ( vs. ).
 
 **key DB schema**
-- ****: (NOVO) Armazena os templates de formulários, com campos , , ,  e  para edição.
-- ****: (NOVO) Armazenará o histórico de coordenadas GPS das equipes.
-- ****: (NOVO) Armazenará o histórico de chat entre o admin e as equipes.
+- ****: (NOVO) Armazena as OS. Campos principais: , , , ,  (, , ), , .
+- ****: (NOVO) Armazena os dispositivos de rastreamento vinculados às equipes.
+- ****: (NOVO) Armazena o histórico de coordenadas GPS dos dispositivos.
 
 **All files of reference**
-- : Arquivo principal para continuar o desenvolvimento do backend de rastreamento.
-- : Modelos de dados para o novo módulo.
-- : Arquivo que define o nome do banco de dados ().
-- : Arquivo que define as dependências de autenticação ().
+- : Principal arquivo do PWA do técnico, agora com a lógica de rastreamento integrada.
+- : Contém a lógica de API para receber dados de GPS e fornecer status das equipes.
+- : Contém a lógica de criação de equipe que agora também cria um usuário.
+- : Ponto de partida para continuar o desenvolvimento do novo módulo.
+- : Endpoints da API para o novo módulo de OS.
 
 **Critical Info for New Agent**
-- **Database Name:** A aplicação utiliza o banco de dados . Vários problemas na sessão anterior ocorreram porque scripts e testes estavam direcionados a um banco de dados diferente por engano. Sempre verifique se qualquer operação no banco de dados está configurada para usar .
-- **User Permissions:** Para testar endpoints de API que exigem privilégios, certifique-se de usar um usuário com as roles corretas (, ). O usuário padrão  pode não ter todas as permissões necessárias e pode precisar ter sua role atualizada no banco se os testes falharem por  ou .
+- **Rastreamento e :** O bug mais difícil de resolver no módulo de rastreamento foi um problema de closure do React, onde  capturava um valor de estado () obsoleto. A solução foi usar  em vez de  para o  dentro de . Esteja ciente deste padrão ao trabalhar com intervalos e estado assíncrono.
+- **Sincronização Equipe-Usuário:** A criação de uma  agora dispara a criação de um  com . Toda a lógica de login e associação do técnico à sua equipe no PWA () depende da correspondência do  do usuário logado.
+- **Dados Inconsistentes:** A coleção  tinha inconsistências (algumas ativas, outras não; estruturas de membros diferentes). O código foi adaptado para lidar com isso, mas a fonte dos dados pode precisar de uma limpeza ou padronização no futuro. O filtro  é agora essencial ao buscar equipes para exibição.
+
+**documents created in this job**
+- /app/RASTREAMENTO_GUIA_COMPLETO.md
+- /app/GUIA_TESTE_RASTREAMENTO.md
 
 **Last 10 User Messages and any pending user messages**
-1.  **User:** Pediu para o formulário de EPI ser gerenciável pelo Controle de Formulários. **Status: COMPLETED**
-2.  **User:** Reportou que o fluxo de geração de PDF com dados do funcionário não estava funcionando como esperado. **Status: COMPLETED** (Fluxo foi testado e validado pelo testing agent).
-3.  **User:** Pediu para ajustar o layout do PDF de EPI para evitar sobreposição de texto. **Status: COMPLETED** (Layout foi refinado e validado).
-4.  **User:** Solicitou uma nova feature principal: rastreamento em tempo real de equipes de campo e comunicação P2P. **Status: IN PROGRESS** (É o ).
-5.  **User:** (Implícito) Aguardando a implementação do sistema de rastreamento.
+1.  **User:** O cadastro e login da nova equipe funcionam, mas o rastreamento não e o usuário não aparece online. **Status: RESOLVED**
+2.  **User:** Criou a equipe HS EQUIPE 03 e reportou que, apesar de logar e ver Rastreamento Ativo, o status no dashboard continuava Offline. Pediu uma correção definitiva. **Status: RESOLVED**
+3.  **User:** Solicitou a criação de um módulo completo de Ordem de Serviço (OS) com regras detalhadas. **Status: IN PROGRESS**
+4.  **User:** Confirmou para o agente continuar a implementação do módulo de OS. **Status: IN PROGRESS**
 
 **Project Health Check:**
-- **Broken:** NO. O projeto está estável e as últimas funcionalidades solicitadas foram testadas e validadas. Uma nova feature está sendo desenvolvida.
+- **Broken:** NO. O projeto está estável. O módulo de Rastreamento foi finalizado e está funcional. Um novo módulo de OS está em fase inicial de desenvolvimento.
 
 **3rd Party Integrations**
-- Nenhuma integração com chaves de API externas foi configurada até o momento.
+- **Google Maps:** A aplicação está preparada para usar a API do Google Maps. Foi criada uma página de configuração () para o usuário inserir sua chave de API. A implementação do mapa visual ainda não foi feita.
 
 **Testing status**
-- **Testing agent used after significant changes:** YES. O  foi usado com sucesso para validar o fluxo de geração de PDF de ponta a ponta e para verificar a renderização visual do PDF após os ajustes de layout.
+- **Testing agent used after significant changes:** NO. O módulo de rastreamento foi testado extensivamente pelo agente via , scripts de diagnóstico no banco de dados, análise de logs do console do navegador e .
 - **Troubleshoot agent used after agent stuck in loop:** NO.
-- **Test files created:** Vários scripts em  para popular o banco de dados e testar funcionalidades (e.g., , ).
+- **Test files created:** Diversos scripts em  para criar usuários, equipes e dados de teste, e para diagnosticar o estado do rastreamento.
 - **Known regressions:** Nenhuma.
 
 **What agent forgot to execute**
-O agente inicialmente cometeu erros ao criar dados de teste (funcionários, templates) no banco de dados errado, o que causou confusão e retrabalho para depurar por que os dados não apareciam na interface. A questão foi resolvida, mas destaca a importância de verificar a configuração do banco.</analysis>
+- O agente não implementou a visualização do mapa no dashboard de rastreamento (), embora tenha preparado a página de configuração da API Key do Google Maps. A página de rastreamento atualmente apenas lista as equipes e seu status.
+- O módulo de Ordem de Serviço foi apenas iniciado, com a criação da estrutura de arquivos. A implementação da lógica e da interface do usuário ainda está pendente.</analysis>

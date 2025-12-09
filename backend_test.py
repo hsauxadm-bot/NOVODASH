@@ -11,7 +11,7 @@ from datetime import datetime
 import os
 
 # Configuration
-BASE_URL = "https://realtime-fleet-3.preview.emergentagent.com/api"
+BASE_URL = "https://field-service-erp.preview.emergentagent.com/api"
 ADMIN_EMAIL = "admin@gastech.com"
 ADMIN_PASSWORD = "admin123"
 TECNICO_EMAIL = "tecnico@gastech.com"

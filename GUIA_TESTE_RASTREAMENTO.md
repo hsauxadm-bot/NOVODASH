@@ -15,7 +15,7 @@ Seu sistema está 100% configurado:
 
 ### Passo 1: Acessar o Sistema
 ```
-🌐 URL: https://realtime-fleet-3.preview.emergentagent.com
+🌐 URL: https://field-service-erp.preview.emergentagent.com
 ```
 
 Abra o navegador **Chrome** ou **Safari** no celular.
@@ -95,7 +95,7 @@ Após permitir a localização, em poucos segundos aparecerá um **card verde** 
 ### Passo 1: Acessar Dashboard
 ```
 1. Abra o navegador no computador
-2. Acesse: https://realtime-fleet-3.preview.emergentagent.com
+2. Acesse: https://field-service-erp.preview.emergentagent.com
 3. Faça login como admin:
    📧 Email: admin@gastech.com
    🔒 Senha: admin123

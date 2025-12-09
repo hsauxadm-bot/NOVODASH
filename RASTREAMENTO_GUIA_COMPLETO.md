@@ -67,7 +67,7 @@
 #### 📱 **No Celular da Equipe:**
 
 1. Abra o navegador (Chrome, Safari, etc.)
-2. Acesse: `https://realtime-fleet-3.preview.emergentagent.com/equipe-tracking`
+2. Acesse: `https://field-service-erp.preview.emergentagent.com/equipe-tracking`
 3. Faça login:
    - **Email:** `equipe.teste@gastech.com`
    - **Senha:** `teste123`

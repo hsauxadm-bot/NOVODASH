@@ -29,7 +29,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "https://realtime-fleet-3.preview.emergentagent.com",
+        "https://field-service-erp.preview.emergentagent.com",
         "http://localhost:3000",
     ],
     allow_credentials=True,
