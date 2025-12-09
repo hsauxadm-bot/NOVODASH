@@ -66,6 +66,15 @@ function ListaOS({ user }) {
     }
   };
 
+  const carregarEstatisticas = async () => {
+    try {
+      const response = await axios.get(`${API}/os/estatisticas/dashboard`);
+      setEstatisticas(response.data);
+    } catch (error) {
+      console.error('Erro ao carregar estatísticas:', error);
+    }
+  };
+
   const aplicarFiltros = () => {
     let resultado = [...osList];
 
