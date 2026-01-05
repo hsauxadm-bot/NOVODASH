@@ -136,3 +136,4 @@ frontend/node_modules/.cache/default-development/9.pack
 *.env.*
 .ideavo/project
 *.log
+.env
