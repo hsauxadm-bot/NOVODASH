@@ -53,6 +53,11 @@ function setupDevServer(config) {
         return true;
       }
 
+      // Allow all e2b.app subdomains (for preview/tunnel)
+      if (origin.match(/^https:\/\/([a-zA-Z0-9-]+\.)*e2b\.app$/)) {
+        return true;
+      }
+
       return false;
     };
 

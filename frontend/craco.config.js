@@ -83,6 +83,9 @@ if (config.enableVisualEdits) {
 // Setup dev server with visual edits and/or health check
 if (config.enableVisualEdits || config.enableHealthCheck) {
   webpackConfig.devServer = (devServerConfig) => {
+    // Allow external hostnames (e2b.app, emergentagent.com, etc.)
+    devServerConfig.allowedHosts = 'all';
+
     // Apply visual edits dev server setup if enabled
     if (config.enableVisualEdits && setupDevServer) {
       devServerConfig = setupDevServer(devServerConfig);

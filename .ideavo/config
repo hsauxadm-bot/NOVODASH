@@ -1,0 +1,52 @@
+{
+  "systemSetup": [],
+  "templateName": "custom",
+  "projectDependencies": [
+    {
+      "name": "Install frontend dependencies",
+      "command": "cd /home/user/project/frontend && yarn install"
+    },
+    {
+      "name": "Setup backend Python environment",
+      "command": "cd /home/user/project/backend && python3 -m venv venv --upgrade-deps 2>/dev/null || echo 'Note: Use system Python directly if venv unavailable'"
+    },
+    {
+      "name": "Install backend dependencies",
+      "command": "cd /home/user/project/backend && source venv/bin/activate 2>/dev/null && pip install -r requirements.txt || python3 -m pip install --break-system-packages -r requirements.txt || echo 'Backend dependencies require manual setup'"
+    }
+  ],
+  "codeChecks": [
+    {
+      "name": "Lint frontend code",
+      "command": "cd /home/user/project/frontend && npm run lint"
+    }
+  ],
+  "buildSteps": [
+    {
+      "name": "Build frontend",
+      "command": "cd /home/user/project/frontend && yarn build"
+    }
+  ],
+  "runStep": [
+    {
+      "name": "Run frontend dev server",
+      "command": "cd /home/user/project/frontend && DANGEROUSLY_DISABLE_HOST_CHECK=true yarn start --port 3000",
+      "port": "3000"
+    },
+    {
+      "name": "Run backend server",
+      "command": "cd /home/user/project/backend && (source venv/bin/activate 2>/dev/null; python server.py) || python3 server.py",
+      "port": "8001"
+    }
+  ],
+  "deploySteps": [],
+  "cleanupFiles": [
+    "/home/user/project/frontend/build",
+    "/home/user/project/frontend/node_modules",
+    "/home/user/project/backend/__pycache__",
+    "/home/user/project/backend/venv",
+    "/home/user/project/.pytest_cache"
+  ],
+  "packageManager": "yarn",
+  "envPath": "/home/user/project/backend/.env"
+}
