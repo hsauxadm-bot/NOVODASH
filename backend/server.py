@@ -1,4 +1,4 @@
-"""
+""" 
 Server FastAPI Refatorado - ERP/FSM GasTech
 Estrutura modular com routers separados
 """
@@ -52,7 +52,8 @@ app.include_router(os.router)
 app.include_router(notificacoes.router)
 
 # Servir arquivos estáticos (fotos dos funcionários)
-UPLOAD_DIR = Path("/app/backend/uploads")
+# Use path relativo ao diretório do backend para maior compatibilidade entre ambiente local e container
+UPLOAD_DIR = Path(__file__).parent / "uploads"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
 
@@ -106,7 +107,6 @@ async def seed_test_accounts():
     except Exception as e:
         logger.error(f"❌ Error initializing test accounts: {str(e)}")
 
-
 @app.on_event("startup")
 async def startup_event():
     """
@@ -127,11 +127,9 @@ async def root():
         "routers": ["auth", "frota", "rh", "clientes", "financeiro"]
     })
 
-
 @app.get("/health")
 async def health_check():
     return {"status": "healthy", "version": "2.0.0"}
-
 
 # Tratamento de erros global
 @app.exception_handler(Exception)
@@ -141,7 +139,6 @@ async def global_exception_handler(request, exc):
         status_code=500,
         content={"detail": "Internal server error"}
     )
-
 
 if __name__ == "__main__":
     import uvicorn
